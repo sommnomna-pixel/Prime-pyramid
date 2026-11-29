@@ -531,6 +531,45 @@ window.ppMersenneAddressCore=(()=>{
  return Object.freeze({address,bitLength,scientific,MAX_EXPONENT});
 })();
 </script>
+<script id="prime-relationship-core">
+/* Typed relationship graph data for selection, cross-highlighting and the future 3D inspector. */
+window.ppRelationshipCore=(()=>{
+ 'use strict';
+ function analyze(n,origin=1,trackRadius=2,primeSearchLimit=10000){
+  if(!Number.isSafeInteger(n)||n<origin||n<1||!Number.isSafeInteger(origin)||origin<1||!Number.isSafeInteger(trackRadius)||trackRadius<0||trackRadius>1000||!Number.isSafeInteger(primeSearchLimit)||primeSearchLimit<1)return null;
+  const address=window.ppArithmeticCore.pyramidAddress(n,origin);
+  if(!address)return null;
+  const column=address.slot-6*address.r+2;
+  const track=[];
+  const first=Math.max(window.ppArithmeticCore.columnStart(column),address.r-trackRadius);
+  for(let ring=first;ring<=address.r+trackRadius;ring++){
+   const slot=window.ppArithmeticCore.columnSlot(ring,column);
+   if(slot===null)continue;
+   const value=window.ppArithmeticCore.pyramidValueAtSlot(ring,slot,origin);
+   track.push({value,ring,slot,offset:ring-address.r,selected:value===n,prime:window.ppPrimeClassificationCore.isPrime(value)});
+  }
+  let previousPrime=null,nextPrime=null;
+  for(let distance=1;distance<=primeSearchLimit&&(!previousPrime||!nextPrime);distance++){
+   if(previousPrime===null&&n-distance>=2&&window.ppPrimeClassificationCore.isPrime(n-distance))previousPrime=n-distance;
+   if(nextPrime===null&&n+distance<=Number.MAX_SAFE_INTEGER&&window.ppPrimeClassificationCore.isPrime(n+distance))nextPrime=n+distance;
+  }
+  const factorization=window.ppFactorCore.factor(BigInt(n));
+  const residues=window.ppArithmeticCore.residueSignature(n);
+  let mersenne=null;
+  const power=BigInt(n)+1n;
+  if(power>1n&&(power&(power-1n))===0n){
+   const exponent=power.toString(2).length-1;
+   if(window.ppPrimeClassificationCore.isPrime(exponent))mersenne={exponent,expression:'2^'+exponent+'-1',isKnown:window.ppMersenneCatalogue.set.has(exponent)};
+  }
+  const nodes=[{id:'selected:'+n,value:n,kind:'selected'}],edges=[];
+  for(const peer of track)if(peer.value!==n){const id='track:'+peer.value;nodes.push({id,value:peer.value,kind:'quadratic-track',prime:peer.prime});edges.push({from:'selected:'+n,to:id,kind:'same-quadratic-track',tierOffset:peer.offset})}
+  for(const factor of factorization.factors){const id='factor:'+factor.prime;nodes.push({id,value:Number(factor.prime),kind:'prime-factor',power:factor.power});edges.push({from:'selected:'+n,to:id,kind:'prime-factor',power:factor.power})}
+  for(const [value,kind] of [[previousPrime,'previous-prime'],[nextPrime,'next-prime']])if(value!==null){const id=kind+':'+value;nodes.push({id,value,kind});edges.push({from:'selected:'+n,to:id,kind})}
+  return {selected:{value:n,prime:window.ppPrimeClassificationCore.isPrime(n),address},column,track,primeNeighbors:{previous:previousPrime,next:nextPrime,gap:previousPrime!==null&&nextPrime!==null?nextPrime-previousPrime:null},factorization,residues,mersenne,nodes,edges};
+ }
+ return Object.freeze({analyze});
+})();
+</script>
 <script>(()=>{
 const canvas=document.getElementById('pyramid'),ctx=canvas.getContext('2d'),tiersEl=document.getElementById('tiers'),trackEl=document.getElementById('track');
 const W=canvas.width,H=canvas.height,apex={x:0,y:-1.25,z:0},base=[{x:-1,y:1,z:-1},{x:1,y:1,z:-1},{x:1,y:1,z:1},{x:-1,y:1,z:1}];
@@ -2463,45 +2502,7 @@ window.ppPrattCore=(()=>{
  return Object.freeze({gcd,powmod,factorFully,buildPrattCertificate,verifyPrattCertificate});
 })();
 </script>
-<script id="prime-relationship-core">
-/* Typed relationship graph data for selection, cross-highlighting and the future 3D inspector. */
-window.ppRelationshipCore=(()=>{
- 'use strict';
- function analyze(n,origin=1,trackRadius=2,primeSearchLimit=10000){
-  if(!Number.isSafeInteger(n)||n<origin||n<1||!Number.isSafeInteger(origin)||origin<1||!Number.isSafeInteger(trackRadius)||trackRadius<0||trackRadius>1000||!Number.isSafeInteger(primeSearchLimit)||primeSearchLimit<1)return null;
-  const address=window.ppArithmeticCore.pyramidAddress(n,origin);
-  if(!address)return null;
-  const column=address.slot-6*address.r+2;
-  const track=[];
-  const first=Math.max(window.ppArithmeticCore.columnStart(column),address.r-trackRadius);
-  for(let ring=first;ring<=address.r+trackRadius;ring++){
-   const slot=window.ppArithmeticCore.columnSlot(ring,column);
-   if(slot===null)continue;
-   const value=window.ppArithmeticCore.pyramidValueAtSlot(ring,slot,origin);
-   track.push({value,ring,slot,offset:ring-address.r,selected:value===n,prime:window.ppPrimeClassificationCore.isPrime(value)});
-  }
-  let previousPrime=null,nextPrime=null;
-  for(let distance=1;distance<=primeSearchLimit&&(!previousPrime||!nextPrime);distance++){
-   if(previousPrime===null&&n-distance>=2&&window.ppPrimeClassificationCore.isPrime(n-distance))previousPrime=n-distance;
-   if(nextPrime===null&&n+distance<=Number.MAX_SAFE_INTEGER&&window.ppPrimeClassificationCore.isPrime(n+distance))nextPrime=n+distance;
-  }
-  const factorization=window.ppFactorCore.factor(BigInt(n));
-  const residues=window.ppArithmeticCore.residueSignature(n);
-  let mersenne=null;
-  const power=BigInt(n)+1n;
-  if(power>1n&&(power&(power-1n))===0n){
-   const exponent=power.toString(2).length-1;
-   if(window.ppPrimeClassificationCore.isPrime(exponent))mersenne={exponent,expression:'2^'+exponent+'-1',isKnown:window.ppMersenneCatalogue.set.has(exponent)};
-  }
-  const nodes=[{id:'selected:'+n,value:n,kind:'selected'}],edges=[];
-  for(const peer of track)if(peer.value!==n){const id='track:'+peer.value;nodes.push({id,value:peer.value,kind:'quadratic-track',prime:peer.prime});edges.push({from:'selected:'+n,to:id,kind:'same-quadratic-track',tierOffset:peer.offset})}
-  for(const factor of factorization.factors){const id='factor:'+factor.prime;nodes.push({id,value:Number(factor.prime),kind:'prime-factor',power:factor.power});edges.push({from:'selected:'+n,to:id,kind:'prime-factor',power:factor.power})}
-  for(const [value,kind] of [[previousPrime,'previous-prime'],[nextPrime,'next-prime']])if(value!==null){const id=kind+':'+value;nodes.push({id,value,kind});edges.push({from:'selected:'+n,to:id,kind})}
-  return {selected:{value:n,prime:window.ppPrimeClassificationCore.isPrime(n),address},column,track,primeNeighbors:{previous:previousPrime,next:nextPrime,gap:previousPrime!==null&&nextPrime!==null?nextPrime-previousPrime:null},factorization,residues,mersenne,nodes,edges};
- }
- return Object.freeze({analyze});
-})();
-</script>
+
 <script id="prime-evidence-core">
 /* Evidence labels separate mathematical classification from independent reproduction. */
 window.ppEvidenceCore=(()=>{
