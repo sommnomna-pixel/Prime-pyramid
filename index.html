@@ -1456,6 +1456,13 @@ window.ppLocateIntegerWindow=function(n){
  build();document.getElementById('find').value=n;inspect(n);focusOnNumber(n);draw();
  return {ok:true,origin,max:origin+total-1,tiers:T,number:n};
 };
+ window.ppPyramidAPI=Object.freeze({
+  draw,project,facePoint,address,isPrime,
+  addDrawHook(fn){if(typeof fn==='function'&&!drawHooks.includes(fn))drawHooks.push(fn)},
+  get origin(){return origin},
+  get maxN(){return maxN},
+  getPoint(index){if(!Number.isSafeInteger(index)||index<0||index>=posX.length)return null;return{x:posX[index],y:posY[index],z:posZ[index]}}
+ });
 })();</script>
 
 <style>
@@ -2906,13 +2913,6 @@ self.onmessage=async function(event){
   event.preventDefault();event.stopImmediatePropagation();job++;cleanup();run.disabled=false;
   status.textContent='Lucas–Lehmer worker stopped. No conclusion about primality.';
  },true);
- window.ppPyramidAPI=Object.freeze({
-  draw,project,facePoint,address,isPrime,
-  addDrawHook(fn){if(typeof fn==='function'&&!drawHooks.includes(fn))drawHooks.push(fn)},
-  get origin(){return origin},
-  get maxN(){return maxN},
-  getPoint(index){if(!Number.isSafeInteger(index)||index<0||index>=posX.length)return null;return{x:posX[index],y:posY[index],z:posZ[index]}}
- });
  window.addEventListener('beforeunload',cleanup);
 })();
 </script>
