@@ -273,3 +273,40 @@ test('production factor core completely factors and verifies safe-integer compos
   }
   assert.throws(() => core.factor(1n << 64n), /below 2\^64/);
 });
+
+
+test('discovery evidence schema separates candidates, local results and invalid records', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const primeMatch = html.match(/<script id="prime-classification-core">([\s\S]*?)<\/script>/);
+  const prattMatch = html.match(/<script id="pratt-certificate-core">([\s\S]*?)<\/script>/);
+  const evidenceMatch = html.match(/<script id="prime-evidence-core">([\s\S]*?)<\/script>/);
+  assert.ok(primeMatch && prattMatch && evidenceMatch);
+  const window = {};
+  const context = { window, Number, BigInt, Object, String, Map, Array };
+  vm.runInNewContext(primeMatch[1], context);
+  vm.runInNewContext(prattMatch[1], context);
+  vm.runInNewContext(evidenceMatch[1], context);
+  const normalize = window.ppEvidenceCore.normalize;
+  const integer = normalize({ family: 'integer', number: 97, method: 'test' });
+  assert.equal(integer.mathematicalStatus, 'prime');
+  assert.equal(integer.verificationState, 'deterministic-local-classification');
+  assert.equal(normalize({ family: 'integer', number: 91 }), null);
+  assert.equal(normalize({ family: 'integer', number: Number.MAX_SAFE_INTEGER + 1 }), null);
+  const candidate = normalize({ family: 'Mersenne', exponent: 7 });
+  assert.equal(candidate.mathematicalStatus, 'candidate');
+  const prime = normalize({ family: 'Mersenne', exponent: 7, lucasLehmer: {
+    iterations: 5, finalResidue: '0', modulusExpression: '2^7-1'
+  } });
+  assert.equal(prime.mathematicalStatus, 'prime');
+  assert.equal(prime.verificationState, 'single-local-run-awaiting-independent-reproduction');
+  const composite = normalize({ family: 'Mersenne', exponent: 11, lucasLehmer: {
+    iterations: 9, finalResidue: '1736', modulusExpression: '2^11-1'
+  } });
+  assert.equal(composite.mathematicalStatus, 'composite');
+  const malformed = normalize({ family: 'Mersenne', exponent: 7, lucasLehmer: {
+    iterations: 5, finalResidue: '999999', modulusExpression: '2^7-1'
+  } });
+  assert.equal(malformed.mathematicalStatus, 'candidate');
+  assert.equal(normalize({ family: 'Mersenne', exponent: 9 }), null);
+  assert.equal(normalize({ family: 'other', number: 97 }), null);
+});
