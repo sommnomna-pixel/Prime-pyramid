@@ -60,3 +60,5 @@ The shared arithmetic core now provides the ordinary pyramid integer-to-ring/slo
 ## Production Mersenne address core
 
 The native Mersenne integer address logic is now isolated as a testable production core. It computes the exact BigInt value, index, ring, slot, face and within-face coordinate, using an exponent-derived square-root seed and BigInt bit-length comparisons. The UI's scale lens consumes this exact address; it does not substitute the exponent for the Mersenne integer. The diagnostics report the known bit length p directly and no longer create a full binary string simply to count its bits.
+
+Quadratic column navigation also shares a tested column-to-slot function and a formula for the first valid tier. The research trail and deep-column analysis use the same column start and slot arithmetic as the pyramid's ring layout.
