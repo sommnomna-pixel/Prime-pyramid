@@ -628,3 +628,23 @@ test('constellation core enumerates only supplied twin pairs and prime triplet p
   assert.equal(JSON.stringify(core.enumerate([5, 7, 11], 1, 10)), JSON.stringify([{ a: 5, b: 7, kind: 'twin' }]));
   assert.throws(() => core.enumerate([2, 3.5], 1, 20), /positive safe integers/);
 });
+
+
+test('largest supported Mersenne exponent has an exact BigInt pyramid address within the resource budget', { timeout: 60000 }, () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const match = html.match(/<script id="prime-mersenne-address-core">([\s\S]*?)<\/script>/);
+  assert.ok(match);
+  const window = {};
+  vm.runInNewContext(match[1], { window, Number, BigInt, Math, Object, RangeError });
+  const start = performance.now();
+  const address = window.ppMersenneAddressCore.address(136279841, 1n);
+  const elapsed = performance.now() - start;
+  assert.ok(address);
+  assert.equal(address.p, 136279841);
+  assert.equal(address.exact, false);
+  assert.equal(address.index, address.value);
+  assert.ok(address.ring > 0n);
+  assert.ok(address.slot >= 1n && address.slot <= address.count);
+  assert.equal(address.count, 12n * address.ring - 6n);
+  assert.ok(elapsed < 30000, `136-million-bit address took ${elapsed.toFixed(0)} ms`);
+});
