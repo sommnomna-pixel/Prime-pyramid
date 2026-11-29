@@ -1,0 +1,1247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07101d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Prime Pyramid — Local Research Observatory v5.4</title>
+<style>
+:root{color-scheme:dark;--bg:#07101d;--panel:#101d30;--line:#29415f;--text:#eaf2ff;--muted:#9bb0ca;--gold:#ffd166;--blue:#48a9ff;--green:#73e0b0;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#17375d 0,#07101d 48%,#040912 100%);color:var(--text);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{text-align:center;padding:20px 14px 10px}h1{font-size:clamp(25px,4vw,40px);margin:0}header p{color:var(--muted);margin:5px auto;max-width:950px}
+main{max-width:1500px;margin:auto;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:13px}.panel{background:linear-gradient(155deg,#13243bfa,#091321fa);border:1px solid var(--line);border-radius:15px;box-shadow:0 10px 35px #0005;overflow:hidden}
+.controls{display:flex;flex-wrap:wrap;align-items:end;gap:8px;padding:11px;border-bottom:1px solid var(--line)}.zoombar{display:flex;align-items:center;gap:7px;flex:1 1 230px;padding:5px 8px;background:#0a1728;border:1px solid #365273;border-radius:9px}.zoombar input{flex:1;min-width:80px;padding:0;accent-color:#ffd166}.zoombar span{font-size:11px;color:var(--muted);white-space:nowrap}label{display:flex;flex-direction:column;gap:3px;color:var(--muted);font-size:11px}input,select,button{font:inherit;color:var(--text);background:#0a1728;border:1px solid #365273;border-radius:8px;padding:7px 9px}button{cursor:pointer;background:#17375a}button:hover{background:#22517e}
+#view{padding:5px;position:relative}#verticalControl{position:absolute;z-index:3;right:12px;top:50%;transform:translateY(-50%);height:270px;display:flex;align-items:center;gap:8px;padding:9px 7px;background:#07101ddd;border:1px solid #365273;border-radius:10px;box-shadow:0 4px 16px #0008}#verticalControl input{writing-mode:vertical-lr;direction:rtl;appearance:slider-vertical;width:24px;height:205px;padding:0;accent-color:#ffd166;touch-action:pan-y}#verticalControl span{font-size:10px;white-space:nowrap}#selectedCorner{position:absolute;z-index:2;top:16px;left:16px;min-width:120px;padding:8px 12px;background:#07101ddd;border:1px solid #ffd16699;border-radius:10px;box-shadow:0 4px 16px #0008;pointer-events:none}#selectedCorner span{display:block;color:var(--muted);font-size:10px;letter-spacing:.08em}#selectedCorner strong{display:block;color:var(--gold);font-size:24px;line-height:1.25;font-variant-numeric:tabular-nums}#selectedCorner .cornerStatus{font-size:12px;font-weight:800;letter-spacing:.03em;margin-top:3px}#selectedCorner .cornerMeta{font-size:10px;color:#c2d8ee;margin-top:3px;line-height:1.35}canvas{width:100%;height:auto;display:block;touch-action:none}#viewhint{padding:0 12px 10px;color:var(--muted);font-size:11px}
+.legend{display:flex;flex-wrap:wrap;gap:13px;padding:0 13px 12px;color:var(--muted);font-size:11px}.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:4px;vertical-align:middle}
+.side{padding:13px}.side h2{margin:0 0 8px;font-size:17px}.side h3{font-size:13px;color:#c8dcf5;margin:15px 0 5px}.stat{background:#0a1728;border:1px solid #263e5c;border-radius:9px;padding:9px;margin:6px 0}.big{font-size:25px;font-weight:800}.muted{color:var(--muted)}.gold{color:var(--gold)}.blue{color:var(--blue)}.green{color:var(--green)}#detail{white-space:pre-wrap;min-height:55px}.pill{display:inline-block;border:1px solid #385879;border-radius:99px;padding:2px 7px;margin:2px;font-size:10px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:7px}.metric{padding:8px;background:#0a1728;border-radius:8px;border:1px solid #263e5c}.metric b{font-size:17px;display:block}.foot{padding:11px 13px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+@media(max-width:950px){main{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.side h2,.side h3,#detail,.metrics{grid-column:1/-1}}
+@media(max-width:560px){.side{display:block}}
+/* Celestial observatory visual layer */
+:root{--gold:#ffd77a;--cyan:#69e7ff;--violet:#b99aff}
+header{padding-top:24px}header h1{letter-spacing:.035em;text-shadow:0 0 18px #ffd16655,0 0 42px #53caff33}
+header p{max-width:820px}
+.panel{backdrop-filter:blur(12px);background:linear-gradient(145deg,#14233beF,#081322f5);border-color:#385477}
+#view{background:radial-gradient(ellipse at 50% 58%,#16365b66,transparent 68%),linear-gradient(145deg,#071425,#0b1d33 48%,#06101d)}
+.panel{border-color:#426287;box-shadow:0 16px 46px #0008, inset 0 1px #b4dfff12}
+.controls{background:linear-gradient(90deg,#0a1728aa,#10243aaa,#0a1728aa)}
+.trailMetric{box-shadow:inset 0 1px #c5e7ff12,0 4px 14px #0003}
+#trailHistory{box-shadow:inset 0 1px #c5e7ff0d}
+.legend{padding-top:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#selectedCorner{box-shadow:0 0 18px #ffd16622,0 4px 16px #0008;animation:cornerBreath 3.8s ease-in-out infinite}
+@keyframes cornerBreath{0%,100%{box-shadow:0 0 12px #ffd16622,0 4px 16px #0008}50%{box-shadow:0 0 25px #ffd16666,0 0 48px #ffd16622,0 4px 16px #0008}}
+button{transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+button:hover{transform:translateY(-1px);box-shadow:0 0 16px #56cfff33;border-color:#78cfff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#trailDashboard{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 13px 10px}
+.trailMetric{padding:8px 10px;border:1px solid #3c5675;border-radius:9px;background:linear-gradient(145deg,#14253b,#091321)}
+.trailMetric b{display:block;font-size:20px;color:#ffe09a;font-variant-numeric:tabular-nums}
+.trailMetric span{font-size:10px;color:#a9bfd8;text-transform:uppercase;letter-spacing:.08em}
+#trailHistory{margin:0 13px 12px;padding:10px 12px;border:1px solid #3c5675;border-radius:10px;background:#081525;max-height:150px;overflow:auto;font-size:11px}
+.historyRow{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #223b57}
+.historyPrime{color:#ffd77a}.historyComposite{color:#8da5c1}
+.soundControl{display:flex;align-items:center;gap:7px;padding:5px 8px;border:1px solid #3b5879;border-radius:9px;background:#0a1728;color:#b9cde3;font-size:11px}
+@media(max-width:560px){#trailDashboard{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+
+<style id="iphone-native-layout">
+html,body{min-height:100%;overscroll-behavior:none}
+body{padding-bottom:env(safe-area-inset-bottom)}
+header{padding-top:calc(10px + env(safe-area-inset-top))}
+main{grid-template-columns:minmax(0,1fr) 350px}
+#view canvas{display:block;width:100%;height:auto;max-height:72vh;touch-action:pan-x pan-y}
+button,input,select{min-height:40px}
+#iphoneResearch{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+@media(max-width:760px){
+ header{padding:calc(8px + env(safe-area-inset-top)) 10px 6px}
+ header h1{font-size:23px}
+ header p{font-size:12px}
+ main{display:flex;flex-direction:column;padding:7px;gap:8px}
+ main>.panel{width:100%;min-width:0}
+ #view{padding:0}
+ #view canvas{width:100%;height:auto;max-height:58vh;object-fit:contain}
+ .controls{gap:6px;padding:8px}
+ .controls label{flex:1 1 105px}
+ .controls input,.controls select{width:100%;max-width:100%}
+ #verticalControl{height:180px;right:5px}
+ #iphoneResearch{left:7px;right:7px;bottom:calc(7px + env(safe-area-inset-bottom));max-height:42vh}
+}
+@media(orientation:landscape) and (max-height:500px){
+ header{display:none}
+ main{grid-template-columns:minmax(0,1fr) 290px;padding:4px}
+ #view canvas{max-height:82vh}
+ #iphoneResearch{max-height:40vh}
+}
+</style>
+
+</head>
+<body>
+<header><h1>Prime Number Pyramid</h1><p>Version 5.4 · Rolling-window autopilot · Adaptive learning explorer · train/holdout validation · quadratic, modular and constellation overlays · adaptive autopilot · persistent discovery history · typed-array engine · viewport-aware rendering · Animated discovery effects · glass-like facets · Candidate ranking · validated prime and twin-prime tracks · apex or number-location view · connected prime tracks · column validation</p><p style="color:#73e0b0;font-weight:700">LOCAL EDITION · Calculations run on this device · No server connection required</p><p style="color:#73e0b0;font-weight:700">BRAVE LOCAL EDITION · Runs calculations on this device · No hosting or cloud required</p><p style="color:#73e0b0;font-weight:700">BRAVE LOCAL EDITION · If calculations do not start, the visual fallback should still appear below.</p></header>
+<main>
+<section class="panel">
+<div class="controls">
+<label>Pyramid tiers<select id="tiers"><option>6</option><option selected>10</option><option>14</option><option>18</option><option>22</option><option>26</option><option>30</option><option>50</option><option>75</option><option>100</option><option>125</option><option>150</option><option>200</option></select></label>
+<label>Discovery span<select id="discoverySpan"><option value="30">±30 columns</option><option value="150" selected>±150 columns</option><option value="500">±500 columns</option><option value="1000">±1,000 columns</option></select></label><button id="discoverPatterns">Discover patterns</button>
+<label>Compare columns <input id="compareColumns" type="text" value="27, 13, -437, -435, -353, -351, -347" style="width:190px" title="Comma-separated quadratic column numbers"></label><button id="scanAlignments">Scan alignments</button>
+<label>Relationship overlay<select id="relationshipMode"><option value="off">Off</option><option value="quadratic" selected>Quadratic column</option><option value="residue">Same residue mod 30</option><option value="twin">Twin-prime neighbours ±2</option><option value="constellation">Constellation offsets +2, +6</option><option value="all">All relationships</option></select></label>
+<label>Track overlay<select id="track"><option value="all">All numbers</option><option value="column">Selected vertical column</option><option value="6:1">Prime candidates · mod 6 = 1</option><option value="6:5">Prime candidates · mod 6 = 5</option><option value="30:1">Wheel 30 · remainder 1</option><option value="30:7">Wheel 30 · remainder 7</option><option value="30:11">Wheel 30 · remainder 11</option><option value="30:13">Wheel 30 · remainder 13</option><option value="30:17">Wheel 30 · remainder 17</option><option value="30:19">Wheel 30 · remainder 19</option><option value="30:23">Wheel 30 · remainder 23</option><option value="30:29">Wheel 30 · remainder 29</option></select></label>
+<button id="searchMode" aria-pressed="false">Search mode: OFF</button>
+<label>Trail strategy <select id="trailStrategy"><option value="column">Fixed quadratic column</option><option value="prime-rich">Prime-rich route</option><option value="twin">Twin-prime route (+2)</option><option value="triplet">Prime triplet route (+2, +6)</option><option value="alignment">Multi-track prime alignment</option><option value="discovered-pair">Discovered relationship pair</option><option value="discovered-triple">Discovered relationship triple</option><option value="adaptive">Adaptive learning search</option></select></label>
+<label>Trail column <input id="trailColumn" type="number" value="27" step="1" style="width:72px"></label>
+<label>Autopilot speed <select id="trailSpeed"><option value="1400">Slow</option><option value="850" selected>Normal</option><option value="450">Fast</option></select></label>
+<button id="trailStart">Follow trail</button><button id="trailStop" disabled>Stop</button><label class="soundControl" title="Subtle synthesized chimes for selections and confirmed discoveries"><input id="soundEnabled" type="checkbox" checked style="accent-color:#ffd166"> Ethereal sound</label><label>Sound level<input id="soundVolume" type="range" min="0" max="100" value="28" style="width:82px"></label>
+<label>Find integer<input id="find" type="number" min="1" value="1" style="width:110px"></label>
+<button id="locate">Locate</button><button id="zoomOut" aria-label="Zoom out">−</button><div class="zoombar"><span>ZOOM</span><input id="zoom" type="range" min="0.65" max="100" step="0.05" value="1"><span id="zoomLabel">100%</span></div><button id="zoomIn" aria-label="Zoom in">+</button><button id="reset">Reset view</button><label>Top number<input id="origin" type="range" min="1" max="100000" step="1" value="1" style="width:150px"></label><span id="originLabel" class="muted">1</span>
+<label>Slider start<input id="originMin" type="number" min="1" max="1000000000" value="1" style="width:90px"></label>
+<label>Slider finish<input id="originMax" type="number" min="1" max="1000000000" value="100000" style="width:100px"></label>
+<label>Viewing mode<select id="viewMode"><option value="apex" selected>Change apex number</option><option value="location">View from selected number</option></select></label>
+<button id="viewSelected">View selected location</button>
+</div>
+<div id="view"><label id="verticalControl">Y AXIS<input id="verticalPosition" type="range" min="-450" max="450" step="5" value="0"><span id="verticalLabel" class="muted">0 px</span></label><div id="selectedCorner" aria-live="polite"><span>SELECTED INTEGER</span><strong id="selectedCornerValue">1</strong><div id="cornerStatus" class="cornerStatus muted">NEITHER PRIME NOR COMPOSITE</div><div id="cornerMeta" class="cornerMeta">Tier 1 · mod 6: 1 · mod 30: 1</div></div>
+<style>
+#braveStaticFallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at 50% 65%,#14365b88,transparent 65%)}
+#braveStaticFallback .pyr{position:relative;width:min(76vw,560px);height:min(68vw,500px);max-height:55vh;filter:drop-shadow(0 0 22px #42caff55)}
+#braveStaticFallback .face{position:absolute;inset:0;clip-path:polygon(50% 3%,4% 92%,50% 78%);background:linear-gradient(145deg,#8beaff88,#0d355d99 70%);border:1px solid #9ceaff}
+#braveStaticFallback .f2{clip-path:polygon(50% 3%,50% 78%,96% 92%);background:linear-gradient(215deg,#b1f4ff66,#0b294fdd)}
+#braveStaticFallback .f3{clip-path:polygon(4% 92%,50% 78%,96% 92%);background:linear-gradient(0deg,#07182ddd,#2a6d9b88)}
+#braveStaticFallback .edge{position:absolute;inset:0;border:2px solid #8deaff;clip-path:polygon(50% 3%,4% 92%,50% 78%,96% 92%);opacity:.85}
+#braveStaticFallback .label{position:absolute;left:0;right:0;bottom:0;text-align:center;color:#d9f5ff;font:600 12px system-ui;letter-spacing:.14em;text-shadow:0 0 12px #43caff}
+#braveStaticFallback .dots{position:absolute;inset:14% 13% 22%;background-image:radial-gradient(circle,#ffe39a 1.4px,transparent 2px),radial-gradient(circle,#80dfff 1px,transparent 2px);background-size:23px 19px,17px 23px;background-position:0 0,8px 10px;opacity:.6;clip-path:polygon(50% 0,0 100%,100% 100%)}
+#pyramid{position:relative;z-index:1}
+</style>
+<div id="braveStaticFallback" aria-label="Static three-dimensional pyramid visual fallback">
+ <div class="pyr"><div class="face"></div><div class="face f2"></div><div class="face f3"></div><div class="dots"></div><div class="edge"></div><div class="label">PRIME NUMBER PYRAMID</div></div>
+</div>
+<canvas id="pyramid" width="1120" height="1140" aria-label="Four-face three-dimensional prime pyramid. The selected integer is displayed in the upper-left corner. Tap a numbered position to inspect it."></canvas></div>
+<div id="viewhint">Tap a visible number to inspect it · Drag to rotate · Pinch to zoom · The engine stores compact numeric arrays and renders a zoom-aware sample; every integer remains addressable using Find integer.</div>
+<div id="trailDashboard" aria-label="Autopilot discovery statistics">
+<div class="trailMetric"><b id="metricSteps">0</b><span>Trail steps</span></div>
+<div class="trailMetric"><b id="metricTests">0</b><span>Exact tests</span></div>
+<div class="trailMetric"><b id="metricPrimes">0</b><span>Primes found</span></div>
+<div class="trailMetric"><b id="metricComposites">0</b><span>Composites found</span></div>
+</div>
+<div id="trailHistory"><strong style="color:#d7e8fa">Discovery history</strong><div id="historyRows" class="muted" style="padding-top:5px">Your route discoveries will appear here.</div></div>
+<div id="trailStatus" role="status" style="margin:0 13px 10px;padding:8px 11px;border:1px solid #35516d;border-radius:9px;background:#0a1425;color:#c7def4;font-size:12px">Trail autopilot is idle. Adaptive learning uses prior exact-tested results to balance promising tracks with unexplored ones.</div>
+<div id="searchLegend" style="display:none;margin:0 13px 10px;padding:9px 11px;border:1px solid #45617f;border-radius:9px;background:#0a1425;color:#d6e7fa;font-size:12px">Search mode: verified primes are muted; surviving candidates glow according to a prior-tier column enrichment index. The glow is a ranking aid, not a probability or proof of primality.</div>
+<div class="legend"><span><i class="dot" style="background:var(--gold)"></i>Prime</span><span><i class="dot" style="background:#d58cff"></i>Survives factors through 97</span><span><i class="dot" style="background:#24466d"></i>Composite: factor ≤29</span><span><i class="dot" style="background:#9aa8b8"></i>1 (neither)</span><span><i class="dot" style="background:var(--green)"></i>Selected residue track</span></div>
+<div style="margin:0 13px 12px;padding:10px 12px;border:1px solid #604b79;border-radius:10px;background:#1a1530;color:#e8d9ff;font-size:12px">
+<strong>Candidate-location layer:</strong> Only numbers surviving divisibility checks through 97 receive a non-zero candidate score. Colour intensity ranks those survivors: bright cyan means a stronger score; dark purple means weaker. Scores combine the sieve with the historical performance of the same column in earlier tiers only. Numbers eliminated by any prime through 97 are not candidates. Gold marks exact primes. Scores are not calibrated probabilities and are calculated without using the current number’s exact-prime result.
+</div>
+
+
+</section>
+<aside class="panel side">
+<h2>Selected integer</h2><div class="stat"><div class="muted">Number</div><div class="big" id="num">1</div><div id="class" class="muted">NEITHER PRIME NOR COMPOSITE</div></div>
+<div class="stat"><div class="muted">Pyramid address</div><div id="address">Tier 1 · position 1 · column −2</div></div>
+<div class="metrics"><div class="metric"><span class="muted">Previous prime</span><b id="prev">—</b></div><div class="metric"><span class="muted">Next prime</span><b id="next">2</b></div><div class="metric"><span class="muted">Prime gap</span><b id="gap">—</b></div><div class="metric"><span class="muted">√n</span><b id="root">1.00</b></div></div>
+<h3>Automatic pattern discovery</h3><div id="discoveryReport" class="stat">Search a wider family of wheel-compatible quadratic columns, then compare earlier tiers with a held-out tier range.</div>
+<h3>Cross-track relationship discovery</h3><div id="pairReport" class="stat">Run pattern discovery to identify recurring pairs of prime-bearing quadratic tracks, then validate their co-occurrence on held-out tiers.</div><h3>Prime-track network explorer</h3><div id="networkReport" class="stat">Run pattern discovery to build a network of tracks connected by recurring same-tier prime hits.</div><h3>Multi-track alignment explorer</h3><div id="alignmentReport" class="stat">Choose several quadratic columns and run an exact alignment scan. Results are limited to the currently displayed tier range.</div>
+<h3>Mathematical relationships</h3><div id="relationshipInfo" class="stat">Select a number to illuminate its quadratic column, modular family and nearby prime patterns.</div>
+<h3>Exact classification</h3><div id="detail">1 is neither prime nor composite.</div>
+<h3>Divisibility / modular sieve</h3><div id="sieve"></div>
+<h3>Candidate prediction window</h3><div id="prediction"></div><h3>Next positions on this column</h3><div id="columnfuture"></div><h3>Vertical-column statistics</h3><div id="columnstats"></div><h3>Local divisibility signature</h3><div id="localsig"></div><h3>Deep-range column experiment</h3><div style="display:flex;gap:7px;align-items:end;flex-wrap:wrap"><label>Analyse through tier<select id="deepTier"><option>100</option><option>500</option><option>1000</option><option selected>2000</option></select></label><button id="deepRun">Run exact test</button></div><div id="deepResult" class="muted">Run a deeper exact test on the selected quadratic column, independently of the visible pyramid size.</div><h3>Same-residue column comparison</h3><div id="columncompare"></div><h3>Next-tier candidate scan</h3><div id="nexttier"></div>
+<h3>Validated research discoveries · origin 1</h3>
+<div class="stat">
+ <b class="gold">Prime-rich vertical track · c = 27</b>
+ <div class="muted">n(r) = 6r(r − 1) + 31</div>
+ <p>Exact primes: <b>57,788 / 199,991</b> terms through tier 200,000 (28.895%). The extended Bateman–Horn estimate was 57,686.85 (observed / expected = 1.0018).</p>
+ <p class="muted">Unseen upper holdout, tiers 100,001–200,000: 27,030 actual vs 27,057 expected.</p>
+ <button id="showPrimeRichTrack">Select this track in pyramid</button>
+</div>
+<div class="stat">
+ <b class="green">Twin-prime paired tracks · c = −437 / −435</b>
+ <div class="muted">n(r) = 6r(r − 1) − 433 and n(r) + 2</div>
+ <p>Exact twin-prime pairs: <b>10,173 / 199,991</b> tiers (5.087%). Pair heuristic: 10,175.25 (observed / expected = 0.9998).</p>
+ <p class="muted">Upper holdout, tiers 100,001–200,000: 4,483 actual vs 4,426 expected.</p>
+</div>
+<div class="stat">
+ <b class="gold">Three-prime constellation · c = −353 / −351 / −347</b>
+ <div class="muted">n(r) = 6r(r − 1) − 349; then n(r) + 2 and n(r) + 6</div>
+ <p>Exact three-prime occurrences: <b>1,083 / 199,991</b> tested tiers. Bateman–Horn-style estimate: 1,083.90 (observed / expected = 0.9992).</p>
+ <p class="muted">Holdout tiers 20,001–200,000 combined: 864 actual vs 870.97 expected. The two separate holdout bands differ modestly, so this is a frequency match, not a pointwise predictor.</p>
+</div>
+<div class="stat">
+ <b class="green">Highest raw count in the screened shortlist · c = 7,567 / 7,569 / 7,573</b>
+ <div class="muted">n(r) = 6r(r − 1) + 7,571; then n(r) + 2 and n(r) + 6</div>
+ <p>Exact occurrences: <b>1,284 / 199,991</b>; estimate 1,234.72 (ratio 1.0399). Its upper holdout is 530 actual vs 491.49 expected, so the higher raw count does not make it the better calibrated track.</p>
+</div>
+<p class="muted">These are finite-range discoveries, not proofs that any quadratic sequence contains infinitely many primes. Column shortlist used local factors through p ≤ 97; final expected counts used local factors through p ≤ 10,000. Exact counts use SymPy's exact primality test. Results are selected from a screened search, not an exhaustive proof of a global optimum.</p><p class="muted">Downloadable research table: prime-triplet tracks, exact counts and holdout comparisons (tiers 10–200,000).</p><h3>Quadratic track experiment</h3><div id="quadratic"></div>
+<h3>Model notes</h3><p class="muted">Prime candidates above 5 must be coprime to 30, so only eight residues modulo 30 survive the 2·3·5 wheel. Surviving the wheel does not prove primality; every candidate is checked exactly by trial division.</p>
+</aside>
+</main>
+<script>(()=>{
+const canvas=document.getElementById('pyramid'),ctx=canvas.getContext('2d'),tiersEl=document.getElementById('tiers'),trackEl=document.getElementById('track');
+const W=canvas.width,H=canvas.height,apex={x:0,y:-1.25,z:0},base=[{x:-1,y:1,z:-1},{x:1,y:1,z:-1},{x:1,y:1,z:1},{x:-1,y:1,z:1}];
+let T=10,maxN=600,origin=1,selected=1,selectedCol=0,nodes={length:0},screenNodes=[],yaw=-.55,pitch=.12,zoom=1,focusPoint={x:0,y:-1.25,z:0},verticalOffset=0,drag=null,primes=[],primeFlags,deepFlags=null,deepLimit=0;
+let posX=new Float32Array(0),posY=new Float32Array(0),posZ=new Float32Array(0),colData=new Int16Array(0),primeState=new Uint8Array(0),screenX=new Float32Array(0),screenY=new Float32Array(0),screenIndex=new Int32Array(0),screenCount=0;
+const wheel30=[1,7,11,13,17,19,23,29];
+function sieve(limit){let a=new Uint8Array(limit+1);a.fill(1);a[0]=a[1]=0;for(let p=2;p*p<=limit;p++)if(a[p])for(let k=p*p;k<=limit;k+=p)a[k]=0;return a}
+const predictionPrimes=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97];
+function candidateStage(n){if(n<2)return 0;for(let i=0;i<predictionPrimes.length;i++){const p=predictionPrimes[i];if(n===p)return 3;if(n%p===0)return i<10?0:1}return 2}
+function passesWheel(n){return candidateStage(n)>0}
+function candidateLabel(stage){return stage===3?'Small prime exception':stage===2?'Survives factors through 97':stage===1?'Survives wheel; removed by 31–97':'Eliminated by a prime factor through 29'}
+function mixHex(a,b,t){const x=parseInt(a.slice(1),16),y=parseInt(b.slice(1),16),r=Math.round(((x>>16)&255)*(1-t)+((y>>16)&255)*t),g=Math.round(((x>>8)&255)*(1-t)+((y>>8)&255)*t),bl=Math.round((x&255)*(1-t)+(y&255)*t);return '#'+[r,g,bl].map(v=>v.toString(16).padStart(2,'0')).join('')}
+function scoreColour(score){return score<1?'#24466d':mixHex('#39265f','#47e5d1',Math.max(0,Math.min(1,score/100)))}
+function scoreFromLift(n,stage,lift){
+ if(n<2||stage!==2)return 0;
+ // 50 is neutral (lift=1); values above/below 50 indicate historical
+ // enrichment/depletion. This is an index, never a probability.
+ return Math.max(0,Math.min(100,Math.round(50+25*Math.log2(lift))));
+}
+function candidateScore(n,c,r,stage){return scoreFromLift(n,stage,priorTrackLift(c,r))}
+function priorTrackStats(c,r){
+ let hits=0,expected=0,terms=0,start=columnStart(c);
+ for(let rr=start;rr<r;rr++){
+  const v=origin-1+6*rr*(rr-1)+4+c;
+  if(v>2){terms++;expected+=1/Math.log(v);if(isPrimeExact(v))hits++}
+ }
+ const lift=(hits+2)/(expected+2);
+ return {hits,expected,terms,lift};
+}
+function priorTrackLift(c,r){
+ const stats=priorTrackStats(c,r);
+ return Math.max(.45,Math.min(2.2,stats.lift));
+}
+function modPowBig(a,e,m){let r=1n;a%=m;while(e>0n){if(e&1n)r=r*a%m;a=a*a%m;e>>=1n}return r}
+function isPrimeExact(n){
+ if(!Number.isSafeInteger(n)||n<2)return false;
+ if(primeFlags&&n<primeFlags.length)return !!primeFlags[n];
+ const small=[2,3,5,7,11,13,17,19,23,29,31,37];
+ for(const p of small){if(n===p)return true;if(n%p===0)return false}
+ if(n>=18446744073709551616)return false;
+ const N=BigInt(n);let d=N-1n,s=0;while((d&1n)===0n){d>>=1n;s++}
+ for(const a0 of [2n,325n,9375n,28178n,450775n,9780504n,1795265022n]){
+  const a=a0%N;if(a===0n)continue;let x=modPowBig(a,d,N);if(x===1n||x===N-1n)continue;
+  let witness=true;for(let r=1;r<s;r++){x=x*x%N;if(x===N-1n){witness=false;break}}
+  if(witness)return false;
+ }
+ return true
+}
+function isPrime(n){return isPrimeExact(n)}
+function factor(n){
+ let parts=[],x=n;
+ if(n<=100000000){
+  for(let p=2;p*p<=x;p+=(p===2?1:2))while(x%p===0){parts.push(p);x/=p}
+  if(x>1)parts.push(x);
+  return {parts,complete:true};
+ }
+ for(const p of predictionPrimes)while(x%p===0&&x>1){parts.push(p);x/=p}
+ if(x>1)parts.push(`unresolved cofactor ${x.toLocaleString()}`);
+ return {parts,complete:false};
+}
+function address(n){const index=n-origin+1;if(index<1)return null;let r=Math.max(1,Math.ceil(Math.sqrt(index/6)));while(6*r*r<index)r++;while(r>1&&6*(r-1)*(r-1)>=index)r--;let start=6*(r-1)*(r-1)+1;return{r,slot:index-start+1,start:origin+start-1,end:origin+6*r*r-1}}
+function project(p){p={x:p.x-focusPoint.x,y:p.y-focusPoint.y,z:p.z-focusPoint.z};let cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);let x=p.x*cy-p.z*sy,z=p.x*sy+p.z*cy,y=p.y*cp-z*sp,z2=p.y*sp+z*cp;let k=1/(1.75+z2*.16);return{x:W/2+(x*330*k)*zoom,y:570+(y*275*k)*zoom+verticalOffset,z:z2}}
+function facePoint(face,t,u){let b1=base[face],b2=base[(face+1)%4],edge={x:b1.x+(b2.x-b1.x)*u,y:1,z:b1.z+(b2.z-b1.z)*u};return{x:apex.x+(edge.x-apex.x)*t,y:apex.y+(edge.y-apex.y)*t,z:apex.z+(edge.z-apex.z)*t}}
+function build(){
+ T=+tiersEl.value;maxN=origin+6*T*T-1;
+ // Compact geometry only: no per-integer JS objects, no full-range primality pass.
+ const total=6*T*T;
+ nodes={length:total};
+ posX=new Float32Array(total);posY=new Float32Array(total);posZ=new Float32Array(total);
+ colData=new Int16Array(total);primeState=new Uint8Array(total);
+ screenX=new Float32Array(total);screenY=new Float32Array(total);screenIndex=new Int32Array(total);screenCount=0;
+ primeFlags=(maxN<=5000000)?sieve(maxN):null;primes=[];searchScoreCache.clear();
+ if(primeFlags){for(let v=2;v<primeFlags.length;v++)if(primeFlags[v])primes.push(v)}
+ let idx=0;
+ for(let r=1;r<=T;r++){
+  const count=12*r-6,start=6*(r-1)*(r-1)+1,t=count/(12*T-6);
+  const sideCounts=[3*r-1,3*r-2,3*r-1,3*r-2];
+  const sideStarts=[0,sideCounts[0],sideCounts[0]+sideCounts[1],sideCounts[0]+sideCounts[1]+sideCounts[2]];
+  for(let j=0;j<count;j++,idx++){
+   let face=0;while(face<3&&j>=sideStarts[face]+sideCounts[face])face++;
+   const local=j-sideStarts[face],u=(local+.5)/sideCounts[face];
+   const b1=base[face],b2=base[(face+1)%4];
+   const ex=b1.x+(b2.x-b1.x)*u,ez=b1.z+(b2.z-b1.z)*u;
+   posX[idx]=apex.x+(ex-apex.x)*t;posY[idx]=apex.y+(1-apex.y)*t;posZ[idx]=apex.z+(ez-apex.z)*t;
+   colData[idx]=j-(6*r-3);
+  }
+ }
+ draw();inspect(Math.max(origin,Math.min(selected,maxN)));
+}
+let searchMode=false;const searchScoreCache=new Map();let trailTimer=null,trailRunId=0,trailTier=1,trailColumn=27,trailStrategy='column';
+const testedCandidates=new Map();
+const trailPath=[],trailHistory=[],discoveryParticles=[];
+function burstDiscovery(x,y){
+ const count=34;
+ for(let i=0;i<count;i++){const a=Math.PI*2*i/count+(Math.random()-.5)*.16,speed=0.7+Math.random()*3.1;
+  discoveryParticles.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:1,decay:.010+Math.random()*.012,size:1+Math.random()*2.4,hue:Math.random()<.72?'gold':'cyan'});
+ }
+ if(discoveryParticles.length>260)discoveryParticles.splice(0,discoveryParticles.length-260);
+}
+function drawDiscoveryParticles(){
+ if(!discoveryParticles.length)return;
+ ctx.save();ctx.globalCompositeOperation='lighter';
+ for(let i=discoveryParticles.length-1;i>=0;i--){
+  const p=discoveryParticles[i];p.x+=p.vx;p.y+=p.vy;p.vx*=.986;p.vy=p.vy*.986-.012;p.life-=p.decay;
+  if(p.life<=0){discoveryParticles.splice(i,1);continue}
+  ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.hue==='gold'?'#ffe39a':'#7cecff';ctx.shadowColor=p.hue==='gold'?'#ffc857':'#4edfff';ctx.shadowBlur=10;
+  ctx.beginPath();ctx.arc(p.x,p.y,p.size*p.life,0,Math.PI*2);ctx.fill();
+ }
+ ctx.restore();
+}
+let trailSteps=0,trailTests=0,trailPrimes=0,trailComposites=0;
+try{const saved=JSON.parse(localStorage.getItem('primePyramidTested')||'{}');for(const [k,v] of Object.entries(saved))testedCandidates.set(+k,v)}catch(e){}
+try{const savedHistory=JSON.parse(localStorage.getItem('primePyramidHistory')||'[]');if(Array.isArray(savedHistory))trailHistory.push(...savedHistory.slice(-100))}catch(e){}
+function rememberTest(n,isPrime){testedCandidates.set(n,isPrime?'prime':'composite');try{localStorage.setItem('primePyramidTested',JSON.stringify(Object.fromEntries(testedCandidates)))}catch(e){}}
+function updateTrailDashboard(){
+ document.getElementById('metricSteps').textContent=trailSteps.toLocaleString();
+ document.getElementById('metricTests').textContent=trailTests.toLocaleString();
+ document.getElementById('metricPrimes').textContent=trailPrimes.toLocaleString();
+ document.getElementById('metricComposites').textContent=trailComposites.toLocaleString();
+ const rows=trailHistory.slice(-12).reverse();
+ document.getElementById('historyRows').innerHTML=rows.length?rows.map(x=>`<div class="historyRow"><span>Tier ${x.tier} · ${x.n.toLocaleString()}</span><b class="${x.result==='prime'?'historyPrime':'historyComposite'}">${x.result.toUpperCase()}</b></div>`).join(''):'Your route discoveries will appear here.';
+}
+function addTrailHistory(tier,n,result){
+ trailHistory.push({tier,n,result});if(trailHistory.length>500)trailHistory.splice(0,trailHistory.length-500);
+ try{localStorage.setItem('primePyramidHistory',JSON.stringify(trailHistory))}catch(e){}
+ updateTrailDashboard();
+}
+function candidateColumns(r){const lo=Math.max(-(6*r-3),-30),hi=Math.min(6*r-4,30),cols=[];for(let c=lo;c<=hi;c++)if(((c%6)+6)%6===1||((c%6)+6)%6===3)cols.push(c);return cols}
+function adaptiveRouteChoice(r){
+ // UCB-style exploration over wheel-compatible central columns.
+ // Evidence comes only from previously exact-tested terms in earlier tiers.
+ let total=0;const arms=[];
+ for(let c=-30;c<=30;c++){
+  if(!([1,5].includes((((origin+3+c)%6)+6)%6)))continue;
+  const ix=trailIndexFor(c,r);if(ix<0)continue;
+  const n=origin+ix;if(n<2||candidateStage(n)!==2)continue;
+  let wins=0,losses=0;
+  for(let prior=1;prior<r;prior++){
+   const pi=trailIndexFor(c,prior);if(pi<0)continue;
+   const oldN=origin+pi,known=testedCandidates.get(oldN);
+   if(known==='prime')wins++;else if(known==='composite')losses++;
+  }
+  const count=wins+losses;total+=count;
+  arms.push({c,n,wins,losses,count});
+ }
+ if(!arms.length)return null;
+ const log=Math.log(total+2);
+ let best=null;
+ for(const a of arms){
+  const exploitation=(a.wins+1)/(a.count+2);
+  const exploration=Math.sqrt(2*log/(a.count+1));
+  const score=exploitation+exploration;
+  if(!best||score>best.score)best={c:a.c,offsets:[0],ns:[a.n],score,learning:{wins:a.wins,losses:a.losses,score}};
+ }
+ return best;
+}
+function routeChoice(r,strategy,baseCol){
+ if(strategy==='adaptive')return adaptiveRouteChoice(r);
+ if(strategy==='discovered-triple'){
+  if(!discoveredTriple)return null;
+  const cols=[discoveredTriple.a,discoveredTriple.b,discoveredTriple.c],ns=cols.map(c=>{const ix=trailIndexFor(c,r);return ix<0?null:origin+ix});
+  if(ns.some(n=>n===null||n<2||!isPrimeExact(n)))return null;
+  return {c:cols[0],offsets:[0],ns,score:3};
+ }
+ if(strategy==='discovered-pair'){
+  if(!discoveredPair)return null;
+  const cols=[discoveredPair.a,discoveredPair.b],ns=cols.map(c=>{const ix=trailIndexFor(c,r);return ix<0?null:origin+ix});
+  if(ns.some(n=>n===null||n<2||!isPrimeExact(n)))return null;
+  return {c:cols[0],offsets:[0],ns,score:2};
+ }
+ if(strategy==='alignment'){
+  const cols=getComparedColumns(),hits=[];
+  for(const c of cols){const ix=trailIndexFor(c,r);if(ix<0)continue;const n=origin+ix;if(n>1&&isPrimeExact(n))hits.push({c,n})}
+  if(!hits.length)return null;
+  const chosen=hits[0];return {c:chosen.c,offsets:[0],ns:hits.map(h=>h.n),score:hits.length};
+ }
+ if(strategy==='column'){const ix=trailIndexFor(baseCol,r);return ix<0?null:{c:baseCol,offsets:[0],ns:[origin+ix]};}
+ if(strategy==='twin'||strategy==='triplet'){
+  const offsets=strategy==='twin'?[0,2]:[0,2,6],c=baseCol;
+  if(offsets.some(o=>trailIndexFor(c+o,r)<0))return null;
+  const ns=offsets.map(o=>origin+trailIndexFor(c+o,r));
+  if(ns.some(n=>candidateStage(n)!==2))return null;
+  return {c,offsets,ns,score:scoreFromLift(ns[0],2,priorTrackLift(c,r))};
+ }
+ let best=null;
+ for(const c of candidateColumns(r)){
+  const ix=trailIndexFor(c,r);if(ix<0)continue;
+  const n=origin+ix;if(candidateStage(n)!==2)continue;
+  const score=scoreFromLift(n,2,priorTrackLift(c,r));
+  if(!best||score>best.score)best={c,offsets:[0],ns:[n],score};
+ }
+ return best;
+}
+let drawPending=false;function scheduleDraw(){if(drawPending)return;drawPending=true;requestAnimationFrame(()=>{drawPending=false;draw()})}
+function wheelCompatibleColumns(span){
+ const out=[];
+ // n(r,c) = origin - 1 + 6r(r-1) + 4 + c. Since 6r(r-1) is divisible by 6,
+ // admissible c residues depend on the chosen origin; exclude multiples of 2 and 3.
+ for(let c=-span;c<=span;c++){
+  const residue=((origin+3+c)%6+6)%6;
+  if(residue===1||residue===5)out.push(c);
+ }
+ return out;
+}
+function discoverRecurringPatterns(){
+ const span=+document.getElementById('discoverySpan').value||150;
+ const cols=wheelCompatibleColumns(span);
+ const trainEnd=Math.max(1,Math.floor(T*.67)), holdStart=trainEnd+1;
+ const trackStats=[], hitsByTier=new Map(), hitSets=new Map();
+ const report=document.getElementById('discoveryReport');
+ report.innerHTML=`Scanning ${cols.length.toLocaleString()} admissible columns across ${T} tiers…`;
+ for(const c of cols){
+  let trainHits=0,holdHits=0,trainExpected=0,holdExpected=0,trainTested=0,holdTested=0;
+  const trainTiers=[],holdTiers=[];
+  for(let r=1;r<=T;r++){
+   const ix=trailIndexFor(c,r);if(ix<0)continue;
+   const n=origin+ix;if(n<2)continue;
+   const isTrain=r<=trainEnd, stage=candidateStage(n);
+   // Exact tests are only needed for terms surviving the small-prime screen.
+   // The small primes themselves are handled explicitly.
+   const prime=stage===3 || (stage===2 && isPrimeExact(n));
+   if(stage===2){
+    const expected=1/Math.log(n);
+    if(isTrain){trainExpected+=expected;trainTested++}else{holdExpected+=expected;holdTested++}
+   }
+   if(prime){
+    if(isTrain){trainHits++;trainTiers.push(r)}else{
+     holdHits++;holdTiers.push(r);
+     if(!hitsByTier.has(r))hitsByTier.set(r,[]);
+     hitsByTier.get(r).push({c,n});
+    }
+   }
+  }
+  trackStats.push({c,trainHits,holdHits,trainExpected,holdExpected,trainTested,holdTested,trainTiers,holdTiers});
+  hitSets.set(c,{train:new Set(trainTiers),hold:new Set(holdTiers)});
+ }
+ // Rank tracks on training evidence only.
+ const ranked=[...trackStats].sort((a,b)=>(b.trainHits/Math.max(.01,b.trainExpected))-(a.trainHits/Math.max(.01,a.trainExpected))).slice(0,30);
+ const leaders=ranked.slice(0,24);
+ const pairs=[];
+ for(let i=0;i<leaders.length;i++)for(let j=i+1;j<leaders.length;j++){
+  const a=leaders[i],b=leaders[j],A=hitSets.get(a.c),B=hitSets.get(b.c);
+  let trainBoth=0,holdBoth=0,trainExp=0,holdExp=0;
+  for(let r=1;r<=T;r++){
+   const ia=trailIndexFor(a.c,r),ib=trailIndexFor(b.c,r);
+   if(ia<0||ib<0)continue;
+   const na=origin+ia,nb=origin+ib;
+   if(na<2||nb<2)continue;
+   const train=r<=trainEnd;
+   // Independent-density reference only; it does not correct for local singular-series effects.
+   if(train)trainExp+=(1/Math.log(na))*(1/Math.log(nb));
+   else holdExp+=(1/Math.log(na))*(1/Math.log(nb));
+   if(train ? (A.train.has(r)&&B.train.has(r)) : (A.hold.has(r)&&B.hold.has(r))){
+    if(train)trainBoth++;else holdBoth++;
+   }
+  }
+  pairs.push({a:a.c,b:b.c,trainBoth,holdBoth,trainExp,holdExp});
+ }
+ pairs.sort((x,y)=>(y.trainBoth/Math.max(.001,y.trainExp))-(x.trainBoth/Math.max(.001,x.trainExp)));
+ const topPairs=pairs.slice(0,8);
+ const triples=[];
+ const triplePool=leaders.slice(0,12);
+ for(let i=0;i<triplePool.length;i++)for(let j=i+1;j<triplePool.length;j++)for(let k=j+1;k<triplePool.length;k++){
+  const a=triplePool[i],b=triplePool[j],c=triplePool[k];
+  const A=hitSets.get(a.c),B=hitSets.get(b.c),C=hitSets.get(c.c);
+  let trainBoth=0,holdBoth=0,trainExp=0,holdExp=0;
+  for(let r=1;r<=T;r++){
+   const ia=trailIndexFor(a.c,r),ib=trailIndexFor(b.c,r),ic=trailIndexFor(c.c,r);
+   if(ia<0||ib<0||ic<0)continue;
+   const na=origin+ia,nb=origin+ib,nc=origin+ic;
+   if(na<2||nb<2||nc<2)continue;
+   const train=r<=trainEnd,e=1/Math.log(na)/Math.log(nb)/Math.log(nc);
+   if(train)trainExp+=e;else holdExp+=e;
+   if(train ? A.train.has(r)&&B.train.has(r)&&C.train.has(r) : A.hold.has(r)&&B.hold.has(r)&&C.hold.has(r)){
+    if(train)trainBoth++;else holdBoth++;
+   }
+  }
+  triples.push({a:a.c,b:b.c,c:c.c,trainBoth,holdBoth,trainExp,holdExp});
+ }
+ triples.sort((x,y)=>(y.trainBoth/Math.max(.0001,y.trainExp))-(x.trainBoth/Math.max(.0001,x.trainExp)));
+ const topTriples=triples.slice(0,6); discoveredTriple=topTriples[0]||null;
+
+ discoveredPair=topPairs[0]||null;
+ const topHtml=ranked.slice(0,15).map(x=>{
+  const lift=x.trainHits/Math.max(.01,x.trainExpected),holdLift=x.holdHits/Math.max(.01,x.holdExpected);
+  return `<div class="historyRow"><span>c=${x.c} · train ${x.trainHits}/${x.trainTested}</span><b>${lift.toFixed(2)}×</b><span>holdout ${x.holdHits}/${x.holdTested} · ${holdLift.toFixed(2)}×</span></div>`;
+ }).join('');
+ const pairHtml=topPairs.map((p,i)=>`<div class="historyRow"><span>${i+1}. c=${p.a} / c=${p.b}</span><b>${p.trainBoth} co-hits</b><span>holdout ${p.holdBoth} · rough ref ${(p.holdBoth/Math.max(.001,p.holdExp)).toFixed(2)}×</span></div>`).join('');
+ const tierGroups=[...hitsByTier.entries()].filter(([r,h])=>h.length>=2).sort((a,b)=>b[1].length-a[1].length).slice(0,10);
+ const groupHtml=tierGroups.map(([r,h])=>`<div class="historyRow"><span>Tier ${r}</span><b class="historyPrime">${h.length} primes</b><span>${h.slice(0,8).map(x=>`c${x.c}: ${x.n.toLocaleString()}`).join(' · ')}</span></div>`).join('');
+ document.getElementById('discoveryReport').innerHTML=
+ `<b class="gold">Scanned ${cols.length.toLocaleString()} wheel-compatible columns · ${T} tiers</b>
+ <div class="muted" style="margin:5px 0">Training tiers 1–${trainEnd}; held-out tiers ${holdStart}–${T}. Exact tests are restricted to candidates surviving factors through 97 (plus the small primes). The per-track 1/ln(n) baseline is a rough reference, not a Bateman–Horn model.</div>
+ <b>Top training-ranked tracks</b>${topHtml}
+ <b style="display:block;margin-top:8px">Same-tier multi-track prime clusters in holdout</b>${groupHtml||'<div class="muted">No tiers with two or more hits among scanned columns.</div>'}
+ <div class="muted" style="margin-top:7px">Track ranking uses training data only. Holdout is kept separate to expose selection bias.</div>`;
+ document.getElementById('pairReport').innerHTML=
+ `<b class="gold">Top recurring track pairs</b><div class="muted" style="margin:5px 0">Pairs are ranked by training co-hits against a rough independent 1/ln(n₁)·1/ln(n₂) reference. Holdout co-hits are reported separately. This is exploratory, not a significance test; local congruence effects can change the baseline.</div>${pairHtml||'No pairs found.'}<button id="useDiscoveredPair" ${discoveredPair?'':'disabled'}>Use strongest pair for autopilot</button>`;
+ const tripleHtml=topTriples.map((t,i)=>`<div class="historyRow"><span>${i+1}. c=${t.a}, ${t.b}, ${t.c}</span><b>${t.trainBoth} triple hits</b><span>holdout ${t.holdBoth} · rough ref ${(t.holdBoth/Math.max(.0001,t.holdExp)).toFixed(2)}×</span></div>`).join('');
+ const degreeMap=new Map(); for(const p of pairs){degreeMap.set(p.a,(degreeMap.get(p.a)||0)+1);degreeMap.set(p.b,(degreeMap.get(p.b)||0)+1);}
+ const hubs=[...degreeMap.entries()].sort((a,b)=>b[1]-a[1]).slice(0,8);
+ document.getElementById('networkReport').innerHTML=`<b class="gold">Recurring three-track groups</b><div class="muted">Triples come from the 12 strongest training-ranked tracks. Training ranks candidates; holdout tests them separately. The independent-density reference is rough and not a significance test.</div>${tripleHtml}<button id="useDiscoveredTriple" ${discoveredTriple?'':'disabled'}>Use strongest triple for autopilot</button><b style="display:block;margin-top:8px">Track network hubs</b>${hubs.map(([c,d])=>`<div class="historyRow"><span>Column c=${c}</span><b>${d} pair links</b><span>shortlisted network</span></div>`).join('')}`;
+ const useTriple=document.getElementById('useDiscoveredTriple');
+ if(useTriple)useTriple.addEventListener('click',()=>{if(!discoveredTriple)return;document.getElementById('compareColumns').value=`${discoveredTriple.a}, ${discoveredTriple.b}, ${discoveredTriple.c}`;document.getElementById('trailStrategy').value='discovered-triple';document.getElementById('trailStatus').textContent='Triple selected. Press Follow trail to explore.';});
+
+ const use=document.getElementById('useDiscoveredPair');
+ if(use)use.addEventListener('click',()=>{if(!discoveredPair)return;document.getElementById('compareColumns').value=`${discoveredPair.a}, ${discoveredPair.b}`;document.getElementById('trailStrategy').value='discovered-pair';document.getElementById('trailStatus').textContent=`Autopilot pair set to columns ${discoveredPair.a} and ${discoveredPair.b}. Press Follow trail to explore.`;});
+ discoveredTrackStats=trackStats;
+}
+let discoveredPair=null; let discoveredTriple=null;
+let discoveredTrackStats=[];
+function getComparedColumns(){
+ const raw=document.getElementById('compareColumns')?.value||'27,13,-437,-435,-353,-351,-347';
+ return [...new Set(raw.split(',').map(x=>Number(x.trim())).filter(Number.isInteger))].slice(0,24);
+}
+function scanTrackAlignments(){
+ const cols=getComparedColumns(),rows=[],perColumn=cols.map(c=>({c,primes:0,tested:0,first:null,last:null}));
+ const byTier=[];
+ for(let r=1;r<=T;r++){
+  const hits=[];
+  for(let k=0;k<cols.length;k++){
+   const c=cols[k],ix=trailIndexFor(c,r);if(ix<0)continue;
+   const n=origin+ix;if(n<2)continue;
+   perColumn[k].tested++;
+   if(isPrimeExact(n)){perColumn[k].primes++;if(perColumn[k].first===null)perColumn[k].first=r;perColumn[k].last=r;hits.push({c,n})}
+  }
+  if(hits.length>=2)byTier.push({r,hits});
+ }
+ const top=[...byTier].sort((a,b)=>b.hits.length-a.hits.length||a.r-b.r).slice(0,12);
+ const report=document.getElementById('alignmentReport');
+ const colRows=perColumn.map(x=>`<div class="historyRow"><span>c=${x.c} · ${x.primes}/${x.tested} primes</span><span>${x.first===null?'—':`tiers ${x.first}–${x.last}`}</span></div>`).join('');
+ const tierRows=top.map(x=>`<div class="historyRow"><span>Tier ${x.r}</span><b class="historyPrime">${x.hits.length} aligned primes</b><span>${x.hits.map(h=>`c${h.c}: ${h.n.toLocaleString()}`).join(' · ')}</span></div>`).join('');
+ report.innerHTML=`<b class="gold">${cols.length} tracks · ${byTier.length} tiers with 2+ simultaneous primes</b><div class="muted" style="margin:5px 0">Exact primality scan across tiers 1–${T}. “Alignment” here means prime hits on different selected quadratic columns in the same tier; it is descriptive, not a predictive law.</div><b>Track totals</b>${colRows}<b style="display:block;margin-top:8px">Strongest same-tier alignments</b>${tierRows||'<div class="muted">No multi-track prime alignments found in this range.</div>'}`;
+ alignmentCache={cols,byTier};draw();
+}
+let alignmentCache={cols:[],byTier:[]};
+function relationshipTargets(n){
+ const a=address(n);if(!a)return {column:null,points:[],residue:n%30};
+ const idx=n-origin,c=colData[idx],mode=document.getElementById('relationshipMode')?.value||'off';
+ const points=[];
+ const add=(v,label)=>{if(v>=origin&&v<=maxN){const i=v-origin,prime=isPrimeExact(v);points.push({n:v,i,label,prime,x:posX[i],y:posY[i],z:posZ[i]})}};
+ if(mode==='twin'||mode==='all'){add(n-2,'−2');add(n+2,'+2')}
+ if(mode==='constellation'||mode==='all'){add(n+2,'+2');add(n+6,'+6')}
+ return {column:c,points,residue:n%30,mode};
+}
+function updateRelationshipInfo(n){
+ const a=address(n);if(!a)return;
+ const c=colData[n-origin],mode=document.getElementById('relationshipMode')?.value||'off';
+ const residue=n%30,near=[n-2,n+2,n+6].filter(v=>v>=2&&v<=maxN);
+ const classifications=near.map(v=>`${v.toLocaleString()}: ${isPrimeExact(v)?'prime':'composite'}`);
+ const trackFormula=`n(r) = ${origin-1+4+c>=0?'':'−'}${Math.abs(origin-1+4+c).toLocaleString()} + 6r(r − 1)`;
+ const residueText=`${n.toLocaleString()} ≡ ${residue} (mod 30)`;
+ let html=`<div><b class="gold">Quadratic column c = ${c}</b><br><span class="muted">${trackFormula}</span></div><div style="margin-top:6px"><b class="blue">Modular family</b><br>${residueText}${[1,7,11,13,17,19,23,29].includes(residue)?' · survives the 2·3·5 wheel':' · excluded by the 2·3·5 wheel'}</div><div style="margin-top:6px"><b class="green">Nearby offsets</b><br>${classifications.join('<br>')||'No nearby values in range'}</div><div class="muted" style="margin-top:6px">Overlay: ${mode}. A modular survivor is only a candidate; exact tests determine primality.</div>`;
+ document.getElementById('relationshipInfo').innerHTML=html;
+}
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#07182e');bg.addColorStop(.48,'#0b2440');bg.addColorStop(1,'#030914');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+ const glow=ctx.createRadialGradient(W*.5,H*.72,8,W*.5,H*.72,H*.62);glow.addColorStop(0,'#1764a566');glow.addColorStop(.55,'#123c6650');glow.addColorStop(1,'#07101c00');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+ for(let i=0;i<90;i++){let x=(i*193.7)%W,y=(i*317.3)%H;ctx.fillStyle=i%5===0?'#8ccfff55':'#b7dfff22';ctx.fillRect(x,y,i%5===0?2:1,i%5===0?2:1)}
+ ctx.save();ctx.strokeStyle='#4e9bd014';ctx.lineWidth=1;for(let k=-6;k<=6;k++){let y=H*.78+k*24;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}ctx.restore();
+ let faces=[];for(let f=0;f<4;f++){let poly=[project(apex),project(base[f]),project(base[(f+1)%4])];faces.push({f,poly,depth:poly.reduce((a,p)=>a+p.z,0)/3})}faces.sort((a,b)=>a.depth-b.depth);
+ for(let face of faces){
+  const [a,b,c]=face.poly;
+  const g=ctx.createLinearGradient(a.x,a.y,b.x,b.y);
+  g.addColorStop(0,['#4d9ed044','#55c6df3d','#478fc544','#59b6e044'][face.f]);
+  g.addColorStop(.48,['#174a7770','#1b557b66','#153d6b70','#194a756b'][face.f]);
+  g.addColorStop(1,'#061426e8');
+  ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.closePath();ctx.fillStyle=g;ctx.fill();
+  // A soft triangular facet gives the pyramid a cut-glass, dimensional finish.
+  ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo((a.x+b.x+c.x)/3,(a.y+b.y+c.y)/3);ctx.lineTo(c.x,c.y);
+  const facet=ctx.createLinearGradient(a.x,a.y,c.x,c.y);facet.addColorStop(0,'#c6f4ff12');facet.addColorStop(1,'#8adfff02');ctx.fillStyle=facet;ctx.fill();
+  ctx.save();ctx.shadowColor='#59cfff';ctx.shadowBlur=24;ctx.strokeStyle='#8de3ff99';ctx.lineWidth=2.1;ctx.stroke();ctx.restore();
+  ctx.strokeStyle='#d5f4ff66';ctx.lineWidth=.8;ctx.stroke();
+  ctx.save();ctx.globalAlpha=.22;ctx.strokeStyle='#e8fbff';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo((a.x+b.x)/2,(a.y+b.y)/2);ctx.stroke();ctx.restore();
+ }
+ // Draw the autopilot's travelled route as a luminous golden/cyan ribbon.
+ if(trailPath.length>1){
+  ctx.save();ctx.beginPath();
+  trailPath.forEach((p,i)=>{const q=project(p);if(i===0)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y)});
+  ctx.lineJoin='round';ctx.lineCap='round';
+  const tg=ctx.createLinearGradient(0,0,W,H);tg.addColorStop(0,'#fff0b8');tg.addColorStop(.48,'#ffc857');tg.addColorStop(1,'#7cecff');
+  ctx.strokeStyle=tg;ctx.lineWidth=5;ctx.shadowColor='#ffc857';ctx.shadowBlur=25;ctx.globalAlpha=.95;ctx.stroke();
+  ctx.shadowBlur=7;ctx.strokeStyle='#fff8d8';ctx.lineWidth=1.35;ctx.globalAlpha=.95;ctx.stroke();
+  // Moving glint along the route signals direction without obscuring the data.
+  if(trailPath.length>1){const idx=Math.floor((Date.now()/95)%trailPath.length),g=project(trailPath[idx]);ctx.beginPath();ctx.arc(g.x,g.y,3.5,0,Math.PI*2);ctx.fillStyle='#fff8d8';ctx.shadowColor='#ffd166';ctx.shadowBlur=22;ctx.globalAlpha=1;ctx.fill()}
+  ctx.restore();
+ }
+ const track=trackEl.value;let mod=0,rem=0;if(track!=='all'&&track!=='column'){[mod,rem]=track.split(':').map(Number)}
+ // Adaptive sampling is based on total geometry and zoom; cap canvas work on phones.
+ const target=zoom>3?22000:zoom>1.5?15000:10000;
+ const stride=Math.max(1,Math.ceil(nodes.length/target));
+ const radius=Math.max(1.2,Math.min(4.8,4.9-Math.sqrt(T)*.18));
+ const groups=new Map(),glowPoints=[];screenCount=0;
+ for(let i=0;i<nodes.length;i+=stride){
+  const n=origin+i, c=colData[i];
+  if(track==='column'&&c!==selectedCol)continue;
+  if(mod&&n%mod!==rem)continue;
+  const pp=project({x:posX[i],y:posY[i],z:posZ[i]});
+  screenX[screenCount]=pp.x;screenY[screenCount]=pp.y;screenIndex[screenCount]=i;screenCount++;
+  const stage=candidateStage(n),prime=primeFlags?!!primeFlags[n]:false;
+  let color=n===1?'#aab8c8':prime?'#ffd166':stage===2?'#47cbbd':stage===1?'#8065a8':'#24466d';
+  if(searchMode){
+   if(prime)color='#526174';
+   else if(stage===2){
+    // Fixed early-tier training window: never uses the current or later tier.
+    const trainEnd=Math.min(Math.floor(Math.sqrt(i/6))+1,25),key=c+'|'+trainEnd;
+    let score=searchScoreCache.get(key);
+    if(score===undefined){score=scoreFromLift(n,stage,priorTrackLift(c,trainEnd));searchScoreCache.set(key,score)}
+    color='#17283e';
+    if(score>=55)glowPoints.push({x:pp.x,y:pp.y,score});
+   }else color='#263447';
+  }
+  if(track==='all'&&c===selectedCol&&n!==selected)color=searchMode?'#607d83':'#73e0b0';
+  if(!groups.has(color))groups.set(color,[]);
+  groups.get(color).push([pp.x,pp.y]);
+ }
+ // Selected integer: animated concentric pulse (animation is purely visual).
+ const pulse=(Date.now()%1800)/1800, selectedIndex=selected-origin;
+ if(selectedIndex>=0&&selectedIndex<nodes.length){
+  const sp=project({x:posX[selectedIndex],y:posY[selectedIndex],z:posZ[selectedIndex]});
+  ctx.save();for(let ring=0;ring<2;ring++){const rr=7+pulse*17+ring*11;ctx.beginPath();ctx.arc(sp.x,sp.y,rr,0,Math.PI*2);ctx.strokeStyle=ring===0?'#ffe39a':'#ffd166';ctx.globalAlpha=(1-pulse)*(.72-ring*.22);ctx.lineWidth=ring===0?2.4:1.2;ctx.shadowColor='#ffd166';ctx.shadowBlur=18;ctx.stroke()}
+  ctx.beginPath();ctx.arc(sp.x,sp.y,5.2,0,Math.PI*2);ctx.fillStyle='#fff2c4';ctx.shadowColor='#ffc857';ctx.shadowBlur=20;ctx.globalAlpha=1;ctx.fill();ctx.restore();
+ }
+ // Always include the selected position in hit testing and drawing.
+ const si=selected-origin;
+ if(si>=0&&si<nodes.length){
+  let found=false;for(let k=0;k<screenCount;k++)if(screenIndex[k]===si){found=true;break}
+  if(!found){const pp=project({x:posX[si],y:posY[si],z:posZ[si]});screenX[screenCount]=pp.x;screenY[screenCount]=pp.y;screenIndex[screenCount]=si;screenCount++}
+ }
+ if(searchMode){
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(const q of glowPoints){
+   const strength=Math.max(0,Math.min(1,(q.score-48)/52));
+   ctx.beginPath();ctx.arc(q.x,q.y,radius+1.2,0,Math.PI*2);
+   ctx.fillStyle=`rgba(57,225,255,${.10+.30*strength})`;
+   ctx.shadowColor='#37dfff';ctx.shadowBlur=3+13*strength;ctx.fill();
+  }
+  ctx.restore();
+ }
+ for(const [color,pts] of groups){ctx.beginPath();for(const q of pts){ctx.moveTo(q[0]+radius,q[1]);ctx.arc(q[0],q[1],radius,0,Math.PI*2)}ctx.fillStyle=color;ctx.fill()}
+ drawDiscoveryParticles();
+ // Automatically discovered leaders can be added to the visual comparison after a scan.
+ if(discoveredTrackStats.length){
+  const leaders=[...discoveredTrackStats].sort((a,b)=>(b.trainHits/Math.max(.01,b.trainExpected))-(a.trainHits/Math.max(.01,a.trainExpected))).slice(0,5);
+  const colors=['#ffd166','#7cecff','#b99aff','#7ee0b2','#ff9fba'];
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  leaders.forEach((item,k)=>{let first=true;ctx.beginPath();for(let i=0;i<nodes.length;i++){if(colData[i]!==item.c)continue;const q=project({x:posX[i],y:posY[i],z:posZ[i]});if(first){ctx.moveTo(q.x,q.y);first=false}else ctx.lineTo(q.x,q.y)}ctx.strokeStyle=colors[k];ctx.lineWidth=2.1;ctx.shadowColor=colors[k];ctx.shadowBlur=14;ctx.globalAlpha=.7;ctx.stroke()});
+  ctx.restore();
+ }
+ // Simultaneous quadratic-track comparison: each column has its own luminous identity.
+ const compareCols=getComparedColumns();
+ if(compareCols.length){
+  const palette=['#ffd166','#6fe7ff','#b99aff','#7ee0b2','#ff9fba','#ffbd70','#8eb7ff','#d5f28b'];
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  compareCols.forEach((c,k)=>{
+   let first=true;ctx.beginPath();
+   for(let i=0;i<nodes.length;i++){if(colData[i]!==c)continue;const q=project({x:posX[i],y:posY[i],z:posZ[i]});if(first){ctx.moveTo(q.x,q.y);first=false}else ctx.lineTo(q.x,q.y)}
+   ctx.strokeStyle=palette[k%palette.length];ctx.lineWidth=c===colData[selected-origin]?2.8:1.8;ctx.shadowColor=palette[k%palette.length];ctx.shadowBlur=12;ctx.globalAlpha=.48;ctx.stroke();
+  });
+  ctx.restore();
+ }
+ const relationMode=document.getElementById('relationshipMode')?.value||'off';
+ const relIndex=selected-origin;
+ if(relIndex>=0&&relIndex<nodes.length&&relationMode!=='off'){
+  const relCol=colData[relIndex],relResidue=selected%30;
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  if(relationMode==='quadratic'||relationMode==='all'){
+   let first=true;ctx.beginPath();
+   for(let i=0;i<nodes.length;i++){if(colData[i]!==relCol)continue;const q=project({x:posX[i],y:posY[i],z:posZ[i]});if(first){ctx.moveTo(q.x,q.y);first=false}else ctx.lineTo(q.x,q.y)}
+   ctx.strokeStyle='#ffd166';ctx.lineWidth=2.6;ctx.shadowColor='#ffc857';ctx.shadowBlur=18;ctx.globalAlpha=.78;ctx.stroke();
+   for(let i=0;i<nodes.length;i++){if(colData[i]!==relCol)continue;const q=project({x:posX[i],y:posY[i],z:posZ[i]});ctx.beginPath();ctx.arc(q.x,q.y,4,0,Math.PI*2);ctx.fillStyle='#ffe09a';ctx.shadowBlur=12;ctx.fill()}
+  }
+  if(relationMode==='residue'||relationMode==='all'){
+   const strideRel=Math.max(1,Math.ceil(nodes.length/5500));
+   for(let i=0;i<nodes.length;i+=strideRel){const n=origin+i;if(n%30!==relResidue)continue;const q=project({x:posX[i],y:posY[i],z:posZ[i]});ctx.beginPath();ctx.arc(q.x,q.y,5.2,0,Math.PI*2);ctx.strokeStyle='#73e5ff';ctx.lineWidth=1.5;ctx.shadowColor='#50dfff';ctx.shadowBlur=10;ctx.globalAlpha=.75;ctx.stroke()}
+  }
+  if(relationMode==='twin'||relationMode==='constellation'||relationMode==='all'){
+   const offsets=relationMode==='twin'?[-2,2]:relationMode==='constellation'?[2,6]:[-2,2,6];
+   const sp=project({x:posX[relIndex],y:posY[relIndex],z:posZ[relIndex]});
+   for(const off of offsets){const n=selected+off,i=n-origin;if(i<0||i>=nodes.length)continue;const q=project({x:posX[i],y:posY[i],z:posZ[i]});const prime=isPrimeExact(n);
+    ctx.beginPath();ctx.moveTo(sp.x,sp.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle=prime?'#ffe08a':'#7cecff';ctx.lineWidth=2;ctx.shadowColor=prime?'#ffc857':'#4edfff';ctx.shadowBlur=14;ctx.globalAlpha=.9;ctx.stroke();
+    ctx.beginPath();ctx.arc(q.x,q.y,8,0,Math.PI*2);ctx.strokeStyle=prime?'#ffe08a':'#7cecff';ctx.lineWidth=2;ctx.stroke();
+   }
+  }
+  ctx.restore();
+ }
+ for(let k=0;k<screenCount;k++){
+  const i=screenIndex[k],n=origin+i,x=screenX[k],y=screenY[k];
+  if(n===selected){ctx.beginPath();ctx.arc(x,y,radius+7,0,Math.PI*2);ctx.strokeStyle='#fff7c2';ctx.lineWidth=2.5;ctx.shadowColor='#ffd166';ctx.shadowBlur=15;ctx.stroke();ctx.shadowBlur=0}
+ }
+ if(T>30){ctx.fillStyle='#b9d7f2';ctx.font='11px system-ui';ctx.textAlign='center';ctx.fillText(`Optimised display · ${screenCount.toLocaleString()} rendered points · ${nodes.length.toLocaleString()} addressable integers`,W/2,H-18)}
+ let ap=project(apex);ctx.save();ctx.beginPath();ctx.arc(ap.x,ap.y,10,0,Math.PI*2);ctx.fillStyle='#dff7ff';ctx.shadowColor='#73d7ff';ctx.shadowBlur=24;ctx.fill();ctx.restore();
+ ctx.fillStyle='#c4e4ff';ctx.font='600 13px system-ui';ctx.textAlign='center';ctx.fillText(`PRIME NUMBER PYRAMID  /  ${T} TIERS`,W/2,27);ctx.fillStyle='#79a9cf';ctx.font='11px system-ui';ctx.fillText(`INTEGER RANGE  ${origin.toLocaleString()} — ${maxN.toLocaleString()}`,W/2,45);
+}
+function nearestNode(x,y){
+ let best=-1,bd=1e9;
+ for(let k=0;k<screenCount;k++){const dx=screenX[k]-x,dy=screenY[k]-y,d=dx*dx+dy*dy;if(d<bd){bd=d;best=screenIndex[k]}}
+ return bd<625?origin+best:null;
+}
+function columnStart(c){return c<0?Math.max(1,Math.ceil((-c+3)/6)):Math.max(1,Math.ceil((c+4)/6))}
+function runDeepColumnTest(){
+ const R=+document.getElementById('deepTier').value,limit=origin+6*R*R-1;
+ // Sequence-only exact tests avoid allocating an array up to the largest integer.
+ deepFlags=null;deepLimit=limit;
+ const c=selectedCol,start=columnStart(c),rs=[];for(let r=start;r<=R;r++){const v=origin-1+6*r*(r-1)+4+c;if(v>1&&v<=limit)rs.push({r,v,prime:isPrimeExact(v)})}
+ const hits=rs.filter(x=>x.prime),qps=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97];
+ let S=1,avoids=[];for(const q of qps){let roots=0;for(let rr=0;rr<q;rr++)if((origin-1+6*rr*(rr-1)+4+c)%q===0)roots++;S*=(1-roots/q)/(1-1/q);if(!roots)avoids.push(q)}
+ let bh=0;for(const x of rs)bh+=1/Math.log(x.v);let expected=S*bh;
+ const split=Math.floor((start+R)/2),train=rs.filter(x=>x.r<=split),holdout=rs.filter(x=>x.r>split);
+ const trainHits=train.filter(x=>x.prime).length,holdHits=holdout.filter(x=>x.prime).length;
+ const trainExpected=S*train.reduce((a,x)=>a+1/Math.log(x.v),0),holdExpected=S*holdout.reduce((a,x)=>a+1/Math.log(x.v),0);
+ const peerCols=[c-12,c-6,c,c+6,c+12],common=Math.max(...peerCols.map(columnStart));
+ const comparison=peerCols.map(pc=>{let count=0,total=0;for(let r=common;r<=R;r++){let v=origin-1+6*r*(r-1)+4+pc;if(v>1&&v<=limit){total++;if(isPrimeExact(v))count++}}return{pc,count,total,rate:total?100*count/total:0}});
+ // Rank a fixed central band of columns of the same admissible residue, on identical tiers.
+ const bandCols=[];for(let cc=-30;cc<=30;cc++)if(((cc-selectedCol)%6+6)%6===0)bandCols.push(cc);
+ const band=bandCols.map(cc=>{let count=0,total=0,Scc=1;for(let r=10;r<=R;r++){let v=origin-1+6*r*(r-1)+4+cc;total++;if(isPrimeExact(v))count++}
+   for(const q of [2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97]){let roots=0;for(let rr=0;rr<q;rr++)if((origin-1+6*rr*(rr-1)+4+cc)%q===0)roots++;Scc*=(1-roots/q)/(1-1/q)}
+   return{cc,count,total,rate:100*count/total,Scc}
+ }).sort((a,b)=>b.rate-a.rate);
+ const list=hits.slice(0,18).map(x=>x.v).join(', ');
+ document.getElementById('deepResult').innerHTML=`<p><b>Column c=${c}; tiers ${start}–${R}.</b> Exact sieve found <b>${hits.length}</b> primes among ${rs.length} terms (${(100*hits.length/rs.length).toFixed(2)}%).</p><p><b>Truncated Bateman–Horn heuristic:</b> local factor ${S.toFixed(3)} × logarithmic sum = ${expected.toFixed(1)} expected primes. Observed / heuristic = ${(hits.length/expected).toFixed(3)}.</p><p><b>Out-of-sample check:</b> train tiers ${start}–${split}: ${trainHits}/${train.length} actual vs ${trainExpected.toFixed(1)} heuristic. Holdout tiers ${split+1}–${R}: ${holdHits}/${holdout.length} actual vs ${holdExpected.toFixed(1)} heuristic (ratio ${(holdHits/holdExpected).toFixed(3)}).</p><p><b>Small-prime obstructions:</b> no term is divisible by ${avoids.join(', ')} among tested prime moduli ≤97.</p><p><b>First primes on this track:</b> ${list}${hits.length>18?' …':''}</p><p><b>Nearby-column comparison</b> (common tiers ${common}–${R}): ${comparison.map(x=>`c=${x.pc}: ${x.count}/${x.total} (${x.rate.toFixed(1)}%)`).join(' · ')}</p><p><b>Central-band ranking</b> (same residue class, identical tiers 10–${R}): ${band.slice(0,5).map(x=>`c=${x.cc}: ${x.rate.toFixed(1)}% (local factor ${x.Scc.toFixed(2)})`).join(' · ')}</p><p class="muted">This is an exact finite-range count. The Bateman–Horn-style value is a heuristic based on local congruence restrictions; it is not a proof or a reliable guarantee for any individual next term.</p>`;
+}
+
+function columnValues(c,from,to){let out=[];for(let r=Math.max(from,columnStart(c));r<=to;r++){let v=origin-1+6*r*(r-1)+4+c;if(v>=1&&v<=maxN)out.push({r,v,prime:isPrime(v)})}return out}
+function updateColumnStats(c){
+ let start=columnStart(c),vals=columnValues(c,start,T),count=vals.filter(x=>x.prime).length,rate=vals.length?100*count/vals.length:0;
+ let future=[];for(let rr=T+1;rr<=T+5;rr++){let fv=origin-1+6*rr*(rr-1)+4+c;future.push(`${fv}${isPrime(fv)?' ★ prime':(fv%2===0||fv%3===0||fv%5===0)?' × divisible by 2, 3 or 5':' · candidate; exact test says composite'}`)}
+ document.getElementById('columnfuture').textContent=`Next five tier positions: ${future.join('  |  ')}. ★ is exactly prime; × is eliminated by the 2·3·5 wheel.`;
+ document.getElementById('columnstats').innerHTML=`<span class="pill">column ${c}</span><span class="pill">first valid tier ${start}</span><span class="pill">${count}/${vals.length} primes</span><p class="muted">Observed prime fraction: ${rate.toFixed(1)}%. This is a description of the displayed finite range, not a forecast of future primality.</p><p>${vals.slice(0,12).map(x=>`${x.v}${x.prime?' ★':' ·'}`).join('  |  ')}${vals.length>12?' …':''}</p>`;
+ // For f_c(r)=6r(r-1)+4+c, count roots modulo each small prime.
+ // A zero-root modulus is a genuine local obstruction: no term in this column is divisible by that prime.
+ const smallPrimes=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97];
+ let singular=1,avoids=[],rootNotes=[];
+ for(const q of smallPrimes){
+   let roots=[];for(let rr=0;rr<q;rr++)if((origin-1+6*rr*(rr-1)+4+c)%q===0)roots.push(rr);
+   let local=(1-roots.length/q)/(1-1/q);singular*=local;
+   if(roots.length===0)avoids.push(q);else if(q<=31)rootNotes.push(`${q}: r ≡ ${roots.join(',')} (mod ${q})`);
+ }
+ let bhSum=0;for(let rr=start;rr<=T;rr++){let fv=origin-1+6*rr*(rr-1)+4+c;if(fv>2)bhSum+=1/Math.log(fv)}
+ let estimate=singular*bhSum;
+ document.getElementById('localsig').innerHTML=`<span class="pill">truncated local factor ≈ ${singular.toFixed(3)}</span><span class="pill">heuristic expected ≈ ${estimate.toFixed(1)} primes</span><p><b>Avoids divisibility by:</b> ${avoids.join(', ')||'none'} (among tested primes ≤97).</p><p class="muted">For primes with roots, the corresponding tier indices are excluded: ${rootNotes.join(' · ')||'no small-prime roots listed'}.</p><p class="muted">The local factor is a truncated Bateman–Horn-style heuristic, not a theorem or a guaranteed forecast. It estimates prime frequency from modular divisibility constraints.</p>`;
+ // Compare nearby columns in the same admissible residue class, using identical tier windows.
+ let peers=[c-12,c-6,c,c+6,c+12].filter(x=>x%6===c%6),common=Math.max(...peers.map(columnStart)),stats=peers.map(x=>{let a=columnValues(x,common,T),k=a.filter(y=>y.prime).length;return{x,k,total:a.length,rate:a.length?100*k/a.length:0}});
+ document.getElementById('columncompare').innerHTML=stats.map(a=>`<div style="display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #29415f;padding:4px 0"><span>c = ${a.x}${a.x===c?' (selected)':''}</span><b>${a.k}/${a.total} · ${a.rate.toFixed(1)}%</b></div>`).join('')+`<p class="muted">Fair comparison uses the same tiers ${common}–${T} for every listed column. Small samples can fluctuate substantially.</p>`;
+}
+
+function trailIndexFor(c,r){
+ const count=12*r-6,j=6*r-3+c;
+ if(j<0||j>=count)return -1;
+ return 6*(r-1)*(r-1)+j;
+}
+function trailPoint(c,r){
+ const ix=trailIndexFor(c,r);if(ix<0)return null;
+ // Rolling visual window: retain only the currently rendered pyramid geometry.
+ // Map each absolute tier into a visible shell while preserving its exact
+ // integer, column and primality calculation independently of the display.
+ const vr=1+((r-1)%T),count=12*vr-6,j=6*vr-3+c;
+ if(j<0||j>=count)return null;
+ const sideCounts=[3*vr-1,3*vr-2,3*vr-1,3*vr-2];
+ const sideStarts=[0,sideCounts[0],sideCounts[0]+sideCounts[1],sideCounts[0]+sideCounts[1]+sideCounts[2]];
+ let face=0;while(face<3&&j>=sideStarts[face]+sideCounts[face])face++;
+ const u=(j-sideStarts[face]+.5)/sideCounts[face],t=count/(12*T-6);
+ const p=facePoint(face,t,u);
+ return {x:p.x,y:p.y,z:p.z,index:ix,n:origin+ix,virtualTier:vr};
+}
+function trailSetStatus(message){document.getElementById('trailStatus').textContent=message}
+let pulseFrame=0,lastPulseDraw=0;function pulseLoop(ts){if(ts-lastPulseDraw>90){draw();lastPulseDraw=ts}pulseFrame=requestAnimationFrame(pulseLoop)}requestAnimationFrame(pulseLoop);
+function stopTrail(message='Autopilot stopped.'){
+ if(trailTimer!==null)clearTimeout(trailTimer);
+ trailTimer=null;trailRunId++;
+ document.getElementById('trailStart').disabled=false;
+ document.getElementById('trailStop').disabled=true;
+ trailSetStatus(message);
+}
+let audioContext=null;
+function playEthereal(kind='select'){
+ const enabled=document.getElementById('soundEnabled');if(!enabled||!enabled.checked)return;
+ const volume=(+document.getElementById('soundVolume').value||0)/100;if(volume<=0)return;
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  if(!audioContext)audioContext=new AC();if(audioContext.state==='suspended')audioContext.resume();
+  const now=audioContext.currentTime,notes=kind==='prime'?[659.25,987.77,1318.51]:kind==='composite'?[220,277.18]:[523.25,783.99];
+  notes.forEach((freq,i)=>{const osc=audioContext.createOscillator(),gain=audioContext.createGain(),filter=audioContext.createBiquadFilter();
+   osc.type='sine';osc.frequency.setValueAtTime(freq,now);filter.type='lowpass';filter.frequency.value=kind==='prime'?2600:1800;
+   const peak=volume*(kind==='prime'?.055:.035)/(i+1);gain.gain.setValueAtTime(.0001,now+i*.045);gain.gain.exponentialRampToValueAtTime(Math.max(.0002,peak),now+i*.045+.035);gain.gain.exponentialRampToValueAtTime(.0001,now+(kind==='prime'?1.25:.72));
+   osc.connect(filter);filter.connect(gain);gain.connect(audioContext.destination);osc.start(now+i*.045);osc.stop(now+1.35);
+  });
+ }catch(e){}
+}
+function startTrail(){
+ stopTrail('Preparing trail…');
+ const run=++trailRunId;
+ trailColumn=Math.trunc(+document.getElementById('trailColumn').value||0);
+ document.getElementById('trailColumn').value=trailColumn;
+ trailStrategy=document.getElementById('trailStrategy').value;
+ trailTier=Math.max(1,address(selected)?.r||1);
+ const first=routeChoice(trailTier,trailStrategy,trailColumn);
+ if(!first){trailSetStatus(`No eligible ${trailStrategy} route at tier ${trailTier}. Try another starting tier or column.`);return}
+ searchMode=true;const sb=document.getElementById('searchMode');sb.textContent='Search mode: ON';sb.setAttribute('aria-pressed','true');sb.style.background='#123e55';document.getElementById('searchLegend').style.display='block';
+ trackEl.value='column';selectedCol=first.c;
+ document.getElementById('trailStart').disabled=true;document.getElementById('trailStop').disabled=false;
+ const delay=()=>+document.getElementById('trailSpeed').value;
+ const advance=()=>{
+  if(run!==trailRunId)return;
+  // Autopilot has no terminal tier. The visible pyramid is a rolling
+  // viewport; absolute tier arithmetic and exact primality tests continue.
+
+  const choice=routeChoice(trailTier,trailStrategy,trailColumn);
+  if(!choice){trailSetStatus(`Tier ${trailTier}: no qualifying location on this route. Advancing…`);trailTier++;trailTimer=setTimeout(advance,delay());return}
+  const pt=trailPoint(choice.c,trailTier);
+  if(!pt){trailTier++;trailTimer=setTimeout(advance,delay());return}
+  focusPoint={x:pt.x,y:pt.y,z:pt.z};document.getElementById('viewMode').value='location';
+  selectedCol=choice.c;
+  const results=[];
+  for(const n of choice.ns||[pt.n]){
+   let result=testedCandidates.get(n);
+   if(!result){const prime=isPrimeExact(n);rememberTest(n,prime);result=prime?'prime':'composite';trailTests++;if(prime)trailPrimes++;else trailComposites++;addTrailHistory(trailTier,n,result)}
+   results.push({n,result});
+  }
+  trailSteps++;
+  trailPath.push({x:pt.x,y:pt.y,z:pt.z});
+  if(trailStrategy==='alignment'&&choice.ns.length>1){for(const n of choice.ns.slice(1)){const a=address(n),c=(a.slot-1)-(6*a.r-3),q=trailPoint(c,a.r);if(q)trailPath.push({x:q.x,y:q.y,z:q.z})}}
+  if(trailPath.length>1200)trailPath.splice(0,trailPath.length-1200);
+  selected=pt.n;document.getElementById('find').value=pt.n;
+  // Lightweight selection update: avoid running the full analytical report at every autopilot tick.
+  const selectedResult=results.find(x=>x.n===pt.n)?.result||testedCandidates.get(pt.n)||'untested';
+  document.getElementById('selectedCornerValue').textContent=pt.n.toLocaleString();
+  document.getElementById('cornerStatus').textContent=selectedResult.toUpperCase();
+  document.getElementById('cornerStatus').style.color=selectedResult==='prime'?'#ffd166':'#48a9ff';
+  document.getElementById('cornerMeta').textContent=`Tier ${trailTier.toLocaleString()} · column ${choice.c} · ${trailStrategy} route · rolling view ${pt.virtualTier}/${T}`;
+  updateTrailDashboard();
+  const found=results.filter(x=>x.result==='prime');
+  if(found.length){const fp=project({x:pt.x,y:pt.y,z:pt.z});burstDiscovery(fp.x,fp.y)}
+  playEthereal(found.length?'prime':'select');
+  const detail=results.map(x=>`${x.n.toLocaleString()}: ${x.result}`).join(' · ');
+  trailSetStatus(`Tier ${trailTier.toLocaleString()} · ${trailStrategy} · column ${choice.c} · rolling view ${pt.virtualTier}/${T} · ${detail}${found.length?' — PRIME FOUND':''}. ${trailTests.toLocaleString()} new exact tests this run; ${testedCandidates.size.toLocaleString()} cached results retained.`);
+  draw();trailTier++;trailTimer=setTimeout(advance,delay());
+ };
+ trailSetStatus(`Autopilot engaged · ${trailStrategy} route · starting at tier ${trailTier}.`);
+ advance();
+}
+function focusOnNumber(n){
+ const a=address(n);if(!a)return;
+ const j=a.slot-1,count=12*a.r-6,t=count/(12*T-6);
+ const sideCounts=[3*a.r-1,3*a.r-2,3*a.r-1,3*a.r-2];
+ const sideStarts=[0,sideCounts[0],sideCounts[0]+sideCounts[1],sideCounts[0]+sideCounts[1]+sideCounts[2]];
+ let face=0;while(face<3&&j>=sideStarts[face]+sideCounts[face])face++;
+ const u=(j-sideStarts[face]+.5)/sideCounts[face];
+ focusPoint=facePoint(face,t,u);scheduleDraw();
+}
+
+function inspect(n){if(Number.isInteger(n)&&n>1)playEthereal(isPrimeExact(n)?'prime':'select');if(!Number.isInteger(n)||n<1||n>maxN){document.getElementById('detail').textContent=`Choose an integer from 1 to ${maxN}.`;return}selected=n;updateRelationshipInfo(n);document.getElementById('selectedCornerValue').textContent=n.toLocaleString();let p=isPrime(n),a=address(n),fac=factor(n),rem6=n%6,rem30=n%30;const cornerStatus=document.getElementById('cornerStatus');cornerStatus.textContent=n===1?'NEITHER PRIME NOR COMPOSITE':p?'PRIME':'COMPOSITE';cornerStatus.style.color=n===1?'#aab8c8':p?'#ffd166':'#48a9ff';document.getElementById('cornerMeta').textContent=`Tier ${a.r} · position ${a.slot}/${12*a.r-6} · mod 6: ${rem6} · mod 30: ${rem30}`;selectedCol=(a.slot-1)-(6*a.r-3);document.getElementById('num').textContent=n.toLocaleString();let cl=document.getElementById('class');cl.textContent=n===1?'NEITHER PRIME NOR COMPOSITE':p?'PRIME':'COMPOSITE';cl.className=p?'gold':n===1?'muted':'blue';document.getElementById('address').textContent=`Tier ${a.r} · position ${a.slot} of ${12*a.r-6} · vertical column ${selectedCol} · row ${a.start}–${a.end}`;let pi=primes.findIndex(v=>v>=n),prev=primeFlags?(pi>0?primes[pi-1]:'—'):'—',next=primeFlags?(primes[pi]===n?primes[pi+1]:primes[pi]):'—';
+ if(!primeFlags){let v=n-1,steps=0;while(v>=2&&steps++<20000){if(isPrimeExact(v)){prev=v;break}v--}v=n+1;steps=0;while(steps++<20000){if(isPrimeExact(v)){next=v;break}v++}}if(next===undefined)next='—';document.getElementById('prev').textContent=prev;document.getElementById('next').textContent=next;document.getElementById('gap').textContent=typeof prev==='number'&&typeof next==='number'?next-prev:'—';document.getElementById('root').textContent=Math.sqrt(n).toFixed(2);document.getElementById('detail').textContent=n===1?'1 has one positive divisor. It is neither prime nor composite.':p?`${n} is prime. No integer divisor from 2 through floor(√${n}) = ${Math.floor(Math.sqrt(n))} divides it.`:`${n} is composite. ${fac.complete?'Complete prime factorisation':'Partial factorisation'}: ${fac.parts.join(' × ')}.`;let allowed=n===2||n===3||n===5||wheel30.includes(rem30);const stage=candidateStage(n),trackEvidence=priorTrackStats(selectedCol,a.r),predScore=scoreFromLift(n,stage,trackEvidence.lift);
+ document.getElementById('sieve').innerHTML=`<span class="pill">mod 6: ${rem6}</span><span class="pill">mod 30: ${rem30}</span><span class="pill">${allowed?'survives':'eliminated'} by wheel 30</span><span class="pill">Experimental rank index: ${predScore}/100</span><p>Earlier same-column evidence: <b>${trackEvidence.hits} primes</b> in ${trackEvidence.terms} tested terms; basic density expectation ${trackEvidence.expected.toFixed(1)}; smoothed enrichment factor ${trackEvidence.lift.toFixed(3)}×.</p><p class="muted">${n>5?(allowed?'Survives wheel 30.':'Divisible by 2, 3 or 5.'):'Small-prime exception or unit.'} The index combines survival through factors up to 97 with earlier-tier evidence from this same column only. It excludes this number’s exact primality result. 50 is neutral; it is not a probability or a validated forecast.</p>`;let trackSeq=[];for(let r=1;r<=T;r++){let j=6*r-3+selectedCol,count=12*r-6;if(j>=0&&j<count){let v=origin+6*(r-1)*(r-1)+j;trackSeq.push(`${v}${isPrime(v)?' ★':' ·'}`)}}document.getElementById('prediction').textContent=`Same vertical column (tier → value): ${trackSeq.join('  |  ')}. ★ = exactly verified prime. The column is a quadratic sequence; it is a locator, not a guarantee of primality.`;updateColumnStats(selectedCol);let nr=T+1,ns=origin+6*T*T,ne=origin+6*nr*nr-1,nc=[],np=[];for(let v=ns;v<=ne;v++){if(v>5&&wheel30.includes(v%30)){nc.push(v);if(isPrime(v)){let aa=address(v),cc=(aa.slot-1)-(6*aa.r-3);np.push(`${v} (column ${cc})`)}}}document.getElementById('nexttier').textContent=`Tier ${nr}: ${ns}–${ne}. Wheel 30 retains ${nc.length} of ${ne-ns+1} integers. Exact primality testing finds ${np.length} primes: ${np.join(', ')||'none'}. This is a sieve-and-verify scan, not a probabilistic claim.`;let q=[];for(let k=0;k<=8;k++){let v=k*k+k+41;q.push(`${k}: ${v}${isPrime(v)?' P':' C'}`)}document.getElementById('quadratic').textContent='Euler polynomial k² + k + 41:\n'+q.join(' · ')+'\nIt produces primes for k=0…39 only; it is not a general prime formula.';draw()}
+function eventXY(e){let r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
+canvas.addEventListener('click',e=>{if(drag&&drag.moved){drag=null;return}let p=eventXY(e),node=nearestNode(p.x,p.y);if(node!==null){document.getElementById('find').value=node;inspect(node)}});const activePointers=new Map();let pinchDistance=0,pinchMoved=false;function pointerDistance(){const pts=[...activePointers.values()];if(pts.length<2)return 0;return Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)}canvas.addEventListener('pointerdown',e=>{if(trailTimer!==null)stopTrail('Manual camera control; autopilot stopped.');activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});try{canvas.setPointerCapture(e.pointerId)}catch(_){}if(activePointers.size===1){drag={x:e.clientX,y:e.clientY,moved:false};pinchMoved=false}else if(activePointers.size===2){pinchDistance=pointerDistance();if(drag)drag.moved=true;pinchMoved=true}});canvas.addEventListener('pointermove',e=>{if(!activePointers.has(e.pointerId))return;activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(activePointers.size>=2){const d=pointerDistance();if(pinchDistance>0&&d>0)setZoom(zoom*d/pinchDistance);pinchDistance=d;pinchMoved=true;if(drag)drag.moved=true;scheduleDraw();return}if(!drag)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>3)drag.moved=true;yaw+=dx*.009;pitch=Math.max(-.8,Math.min(.8,pitch+dy*.006));drag.x=e.clientX;drag.y=e.clientY;scheduleDraw()});function endPointer(e){activePointers.delete(e.pointerId);if(activePointers.size<2)pinchDistance=0;if(activePointers.size===1){const p=[...activePointers.values()][0];drag={x:p.x,y:p.y,moved:true}}else if(activePointers.size===0){if(drag&&pinchMoved)drag.moved=true;setTimeout(()=>{drag=null;pinchMoved=false},80)}}canvas.addEventListener('pointerup',endPointer);canvas.addEventListener('pointercancel',endPointer);
+const searchButton=document.getElementById('searchMode');
+searchButton.addEventListener('click',()=>{
+ searchMode=!searchMode;
+ searchButton.textContent=`Search mode: ${searchMode?'ON':'OFF'}`;
+ searchButton.setAttribute('aria-pressed',String(searchMode));
+ searchButton.style.background=searchMode?'#123e55':'';
+ document.getElementById('searchLegend').style.display=searchMode?'block':'none';
+ scheduleDraw();
+});
+document.getElementById('trailStart').addEventListener('click',startTrail);
+document.getElementById('trailStop').addEventListener('click',()=>stopTrail());
+const zoomInput=document.getElementById('zoom'),zoomLabel=document.getElementById('zoomLabel'),originInput=document.getElementById('origin'),originLabel=document.getElementById('originLabel');const originMinInput=document.getElementById('originMin'),originMaxInput=document.getElementById('originMax');
+function setZoom(v){zoom=Math.max(.65,Math.min(100,v));zoomInput.value=zoom;zoomLabel.textContent=Math.round(zoom*100)+'%';draw()}
+zoomInput.addEventListener('input',e=>setZoom(+e.target.value));const verticalInput=document.getElementById('verticalPosition'),verticalLabel=document.getElementById('verticalLabel');verticalInput.addEventListener('input',e=>{verticalOffset=+e.target.value;verticalLabel.textContent=(verticalOffset>0?'+':'')+verticalOffset+' px';draw()});
+document.getElementById('zoomIn').onclick=()=>setZoom(zoom+.15);
+document.getElementById('zoomOut').onclick=()=>setZoom(zoom-.15);
+canvas.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoom*(e.deltaY<0?1.12:1/1.12))},{passive:false});
+document.getElementById('deepRun').onclick=runDeepColumnTest;
+document.getElementById('showPrimeRichTrack').onclick=()=>{
+ tiersEl.value='10';build();
+ const n=origin+570;
+ document.getElementById('find').value=n;
+ inspect(n);
+ draw();
+};document.getElementById('locate').onclick=()=>{const n=+document.getElementById('find').value;inspect(n)};
+document.getElementById('viewSelected').onclick=()=>{const n=selected;document.getElementById('viewMode').value='location';focusOnNumber(n)};
+document.getElementById('viewMode').addEventListener('change',e=>{if(e.target.value==='apex'){focusPoint={x:0,y:-1.25,z:0};draw()}});document.getElementById('find').addEventListener('keydown',e=>{if(e.key==='Enter'){inspect(+e.target.value)}});function syncOriginRange(){
+ let lo=Math.max(1,Math.floor(+originMinInput.value||1)),hi=Math.max(lo,Math.floor(+originMaxInput.value||lo));
+ originMinInput.value=lo;originMaxInput.value=hi;originInput.min=lo;originInput.max=hi;
+ origin=Math.min(hi,Math.max(lo,origin));originInput.value=origin;originLabel.textContent=origin.toLocaleString();
+ selected=origin;document.getElementById('find').min=origin;document.getElementById('find').max=maxN;document.getElementById('find').value=origin;
+ build();
+}
+originMinInput.addEventListener('change',syncOriginRange);originMaxInput.addEventListener('change',syncOriginRange);
+originInput.addEventListener('input',e=>{
+ const value=+e.target.value;originLabel.textContent=value.toLocaleString();
+ if(document.getElementById('viewMode').value==='apex'){
+   origin=value;selected=origin;document.getElementById('find').value=origin;
+   focusPoint={x:0,y:-1.25,z:0};build();
+ } else {
+   const n=Math.min(maxN,Math.max(origin,value));
+   originLabel.textContent=n.toLocaleString();inspect(n);document.getElementById('find').value=n;
+ }
+});
+document.getElementById('reset').onclick=()=>{yaw=-.55;pitch=.12;verticalOffset=0;verticalInput.value=0;verticalLabel.textContent='0 px';setZoom(1);trackEl.value='all';origin=1;originMinInput.value=1;originMaxInput.value=100000;originInput.min=1;originInput.max=100000;originInput.value=1;originLabel.textContent='1';document.getElementById('viewMode').value='apex';focusPoint={x:0,y:-1.25,z:0};build();document.getElementById('find').value=1;inspect(1);draw()};tiersEl.onchange=build;trackEl.onchange=draw;build();document.getElementById('find').max=maxN;
+})();</script>
+
+<style>
+#iphoneResearch{position:fixed;z-index:99999;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-height:48vh;overflow:auto;background:rgba(9,16,32,.94);color:#eef5ff;border:1px solid rgba(115,190,255,.45);border-radius:16px;padding:12px;font:14px -apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 8px 32px #0008;backdrop-filter:blur(12px)}
+#iphoneResearch h3{font-size:16px;margin:0 0 8px}
+#iphoneResearch .irrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:7px 0}
+#iphoneResearch button,#iphoneResearch input{font:inherit;border-radius:9px;border:1px solid #6b91b8;padding:9px;background:#172943;color:#fff}
+#iphoneResearch button{font-weight:600}
+#iphoneResearch button.primary{background:#1769aa}
+#iphoneResearch small{color:#b8c9dc}
+#irStatus{font-variant-numeric:tabular-nums}
+@media(min-width:700px){#iphoneResearch{left:auto;width:340px;max-height:70vh}}
+</style>
+<div id="iphoneResearch">
+ <div class="irrow" style="justify-content:space-between"><h3>Prime Pyramid · iPhone Research</h3><button id="irHide" aria-label="Minimise">−</button></div>
+ <div class="irrow"><small>Exact segmented sieve · saves progress on this device</small></div>
+ <div class="irrow">
+  <label for="irStart">Next integer</label><input id="irStart" type="number" min="1" value="1" style="width:85px" disabled>
+  <label for="irBatch">Chunk size</label><input id="irBatch" type="number" min="10000" max="1000000" value="100000" style="width:85px">
+ </div>
+ <div class="irrow">
+  <button class="primary" id="irRun">Run / Resume</button><button id="irPause">Pause</button><button id="irReset">Reset</button>
+ </div>
+ <div id="irStatus">Ready. Calculations run while this page is active; iOS may suspend it.</div>
+ <div class="irrow"><small id="irCounts">No local research results yet.</small></div>
+ <div class="irrow"><button id="irExport">Export results</button><button id="irMinimise">Minimise panel</button></div>
+</div>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id);
+ const KEY='primePyramidIphoneResearchV2';
+ const MAX_SAFE=Number.MAX_SAFE_INTEGER;
+ let running=false, stopRequested=false, nextN=1, tested=0, primeCount=0, batchSize=100000, startedAt=null;
+ function load(){
+  try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');
+   if(Number.isSafeInteger(s.nextN)&&s.nextN>=1)nextN=s.nextN;
+   tested=Number.isSafeInteger(s.tested)?s.tested:0;
+   primeCount=Number.isSafeInteger(s.primeCount)?s.primeCount:0;
+  }catch(e){}
+ }
+ function save(){try{localStorage.setItem(KEY,JSON.stringify({nextN,tested,primeCount,updated:new Date().toISOString()}));}catch(e){$('irStatus').textContent='Storage unavailable; export results to keep a copy.';}}
+ function basePrimes(limit){
+  if(limit<2)return [];
+  const mark=new Uint8Array(limit+1); mark.fill(1); mark[0]=mark[1]=0;
+  for(let p=2;p*p<=limit;p++)if(mark[p])for(let k=p*p;k<=limit;k+=p)mark[k]=0;
+  const out=[];for(let n=2;n<=limit;n++)if(mark[n])out.push(n);return out;
+ }
+ function segmentedCount(low,high,primes){
+  const flags=new Uint8Array(high-low+1);flags.fill(1);
+  for(const p of primes){
+   const pp=p*p;if(pp>high)break;
+   let first=Math.max(pp,Math.ceil(low/p)*p);
+   for(let n=first;n<=high;n+=p)flags[n-low]=0;
+  }
+  for(let n=low;n<=Math.min(high,1);n++)flags[n-low]=0;
+  let count=0;for(let i=0;i<flags.length;i++)if(flags[i])count++;
+  return count;
+ }
+ function tierFor(n){return Math.max(1,Math.ceil(Math.sqrt(n/6)));}
+ function update(){
+  const tier=tierFor(nextN);
+  $('irStatus').textContent=running?'Research running · next number '+nextN.toLocaleString():'Paused / ready · next number '+nextN.toLocaleString();
+  $('irCounts').textContent=tested.toLocaleString()+' integers tested · '+primeCount.toLocaleString()+' primes found · approximately tier '+tier.toLocaleString();
+ }
+ function yieldUI(){return new Promise(resolve=>setTimeout(resolve,0));}
+ async function run(){
+  if(running)return;
+  running=true;stopRequested=false;
+  const requested=Math.max(10000,Math.min(1000000,Number($('irBatch').value)||100000));
+  batchSize=requested;startedAt=Date.now();update();
+  while(running&&!stopRequested){
+   const low=nextN, high=Math.min(MAX_SAFE,low+batchSize-1);
+   if(high<low){$('irStatus').textContent='Reached JavaScript safe-integer limit.';break;}
+   const root=Math.floor(Math.sqrt(high));
+   if(root>5000000){$('irStatus').textContent='Safety limit reached: base-prime sieve would exceed 5,000,000.';break;}
+   const ps=basePrimes(root);
+   const count=segmentedCount(low,high,ps);
+   tested+=high-low+1;primeCount+=count;nextN=high+1;
+   save();update();
+   await yieldUI();
+  }
+  running=false;save();update();
+ }
+ $('irRun').addEventListener('click',run);
+ $('irPause').addEventListener('click',()=>{stopRequested=true;running=false;save();update();});
+ $('irReset').addEventListener('click',()=>{if(confirm('Clear this iPhone research progress?')){running=false;stopRequested=true;nextN=1;tested=0;primeCount=0;save();update();}});
+ $('irExport').addEventListener('click',()=>{
+  const data={engine:'Prime Pyramid iPhone segmented sieve',version:'2.0',nextN,tested,primeCount,
+   lastCompletedNumber:nextN-1,approximateTier:tierFor(nextN),updated:new Date().toISOString(),
+   note:'Exact segmented Eratosthenes sieve for tested range; base-prime root safety limit 5,000,000.'};
+  const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  a.href=u;a.download='prime-pyramid-iphone-research.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
+ });
+ $('irHide').addEventListener('click',()=>{$('iphoneResearch').style.display='none';$('irShow').style.display='block';});
+ $('irMinimise').addEventListener('click',()=>{$('iphoneResearch').style.maxHeight='62px';$('iphoneResearch').querySelectorAll('.irrow:not(:first-of-type)').forEach(x=>x.style.display='none');});
+ const show=document.createElement('button');show.id='irShow';show.textContent='Prime Pyramid Research';
+ show.style='display:none;position:fixed;z-index:99999;bottom:calc(12px + env(safe-area-inset-bottom));left:12px;background:#1769aa;color:white;border:0;border-radius:12px;padding:12px;font:600 14px -apple-system,sans-serif';
+ show.onclick=()=>{$('iphoneResearch').style.display='block';$('iphoneResearch').style.maxHeight='42vh';$('iphoneResearch').querySelectorAll('.irrow').forEach(x=>x.style.display='flex');show.style.display='none';};
+ document.body.appendChild(show);
+ load();update();
+})();
+</script>
+
+
+<style>
+#trackLab{margin:12px;padding:14px;background:linear-gradient(145deg,#10243b,#091321);border:1px solid #52749b;border-radius:14px}
+#trackLab h2{margin:0 0 5px;font-size:18px}#trackLab .tlgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+#trackLab label{font-size:11px}#trackLab input{width:100%;min-width:0}#trackLab button{padding:9px 12px}
+#trackLab .tlout{white-space:pre-wrap;background:#07101d;border:1px solid #29415f;border-radius:9px;padding:10px;min-height:80px;font-variant-numeric:tabular-nums}
+#trackLab .tlmuted{color:#9bb0ca;font-size:11px}
+@media(max-width:560px){#trackLab{margin:8px}#trackLab .tlgrid{grid-template-columns:1fr 1fr}}
+</style>
+<section id="trackLab">
+ <h2>Quadratic Track Laboratory <span style="color:#ffd77a;font-size:11px">v2.2</span></h2>
+ <div class="tlmuted">Exact prime testing of pyramid tracks on this iPhone. A track is a locator, not a prime formula. Large scans may take time; keep Safari open.</div>
+ <div class="tlgrid">
+  <label>Origin A<input id="tlOrigin" type="number" value="1" step="1"></label>
+  <label>Column c<input id="tlColumn" type="number" value="27" step="1"></label>
+  <label>First tier<input id="tlStart" type="number" value="10" min="1"></label>
+  <label>Last tier<input id="tlEnd" type="number" value="2000" min="1"></label>
+  <label>Constellation offsets<input id="tlOffsets" type="text" value="0,2" autocomplete="off"></label>
+  <label>Scan mode<select id="tlMode"><option value="track">Single quadratic track</option><option value="constellation">Prime constellation</option></select></label>
+ </div>
+ <div style="display:flex;flex-wrap:wrap;gap:7px"><button id="tlRun">Run scan</button><button id="tlStop">Pause</button><button id="tlExport">Export scan</button></div>
+ <p class="tlmuted" id="tlProgress">Ready. Numbers are tested exactly using deterministic Miller–Rabin for values below 2⁶⁴.</p>
+ <div class="tlout" id="tlOutput">No track scan yet.</div>
+ <p class="tlmuted">Wheel filter: values divisible by 2, 3 or 5 are skipped (except the primes 2, 3 and 5). Survivors are still tested exactly. No probability claims are made.</p>
+</section>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id);
+ const STORE='primePyramidTrackLabV22';
+ const bases=[2n,325n,9375n,28178n,450775n,9780504n,1795265022n];
+ let stop=false, running=false, lastResult=null;
+ const mod=(a,m)=>((a%m)+m)%m;
+ function powmod(a,e,m){let r=1n;a%=m;while(e>0n){if(e&1n)r=r*a%m;e>>=1n;a=a*a%m;}return r;}
+ function isPrime(n){
+  if(n<2n)return false;
+  const small=[2n,3n,5n,7n,11n,13n,17n,19n,23n,29n,31n,37n];
+  for(const p of small){if(n===p)return true;if(n%p===0n)return false;}
+  if(n >= (1n<<64n))throw Error('Number exceeds deterministic 64-bit test limit.');
+  let d=n-1n,s=0;while((d&1n)===0n){d>>=1n;s++;}
+  for(let a of bases){a%=n;if(a===0n)continue;let x=powmod(a,d,n);if(x===1n||x===n-1n)continue;
+   let witness=true;for(let r=1;r<s;r++){x=x*x%n;if(x===n-1n){witness=false;break;}}
+   if(witness)return false;
+  }return true;
+ }
+ function trackN(A,r,c){return BigInt(A)-1n+6n*BigInt(r)*(BigInt(r)-1n)+4n+BigInt(c);}
+ function wheelPossible(n){return n===2n||n===3n||n===5n||(n>5n&&n%2n!==0n&&n%3n!==0n&&n%5n!==0n);}
+ function fmt(n){return n.toString();}
+ function save(){try{localStorage.setItem(STORE,JSON.stringify(lastResult));}catch(e){}}
+ function load(){try{lastResult=JSON.parse(localStorage.getItem(STORE)||'null');if(lastResult)$('tlOutput').textContent=lastResult.report;}catch(e){}}
+ const wait=()=>new Promise(r=>setTimeout(r,0));
+ async function scan(){
+  if(running)return;
+  const A=Number($('tlOrigin').value),c=Number($('tlColumn').value),start=Number($('tlStart').value),end=Number($('tlEnd').value);
+  if(!Number.isSafeInteger(A)||!Number.isSafeInteger(c)||!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<1||end<start||end-start>2000000){
+   $('tlProgress').textContent='Check inputs: integer values required, tiers must be positive, and each scan is limited to 2,000,001 tiers.';return;
+  }
+  let offsets=[0];
+  if($('tlMode').value==='constellation'){
+   offsets=$('tlOffsets').value.split(',').map(x=>Number(x.trim()));
+   if(!offsets.length||offsets.some(x=>!Number.isSafeInteger(x))||new Set(offsets).size!==offsets.length){
+    $('tlProgress').textContent='Offsets must be unique integers separated by commas.';return;
+   }
+  }
+  if(A<-(2**52)||A>2**52||Math.abs(c)>2**52){$('tlProgress').textContent='Origin and column must be within safe integer input range.';return;}
+  running=true;stop=false;
+  $('tlProgress').textContent='Scanning…';$('tlRun').disabled=true;
+  let tested=0,primes=0,eligible=0,examples=[],first=BigInt(A)-1n+6n*BigInt(start)*(BigInt(start)-1n)+4n+BigInt(c)+BigInt(Math.min(...offsets));
+  const max=trackN(A,end,c)+BigInt(Math.max(...offsets));
+  if(first<0n||max>=(1n<<64n)){running=false;$('tlRun').disabled=false;$('tlProgress').textContent='Track values must be non-negative and below 2⁶⁴.';return;}
+  const began=performance.now();
+  try{
+   for(let r=start;r<=end;r++){
+    if(stop)break;
+    let all=true,vals=[];
+    for(const off of offsets){
+     const n=trackN(A,r,c)+BigInt(off);tested++;
+     if(!wheelPossible(n)){all=false;continue;}
+     eligible++;
+     const prime=isPrime(n);
+     if(prime){primes++;vals.push(fmt(n));}else all=false;
+    }
+    if(all)examples.push({tier:r,values:vals});
+    if((r-start)%200===0){$('tlProgress').textContent=`Tier ${r.toLocaleString()} / ${end.toLocaleString()} · ${tested.toLocaleString()} exact tests · ${primes.toLocaleString()} prime terms`;await wait();}
+   }
+   const elapsed=((performance.now()-began)/1000).toFixed(2);
+   const label=offsets.length===1?'Track primes':'Full constellation hits';
+   const report=[
+    `Column c = ${c} · origin A = ${A}`,
+    `Tier range: ${start.toLocaleString()}–${stop?'paused at '+(start+Math.floor(tested/offsets.length)-1).toLocaleString():end.toLocaleString()}`,
+    `Offsets: ${offsets.join(', ')}`,
+    `${tested.toLocaleString()} terms examined · ${eligible.toLocaleString()} passed the 2·3·5 wheel`,
+    `${label}: ${offsets.length===1?primes:examples.length}`,
+    `Prime terms among wheel survivors: ${primes.toLocaleString()}`,
+    `Elapsed: ${elapsed} seconds`,
+    `Examples: ${examples.slice(0,30).map(x=>'tier '+x.tier+': '+x.values.join(', ')).join('\\n')||'None in recorded range'}`,
+    `Method: deterministic Miller–Rabin (seven-base 64-bit set); wheel is only a necessary-condition filter.`
+   ].join('\\n');
+   lastResult={version:'2.2',origin:A,column:c,startTier:start,endTier:end,offsets,tested,wheelSurvivors:eligible,primeTerms:primes,fullHits:examples.length,examples,report,completed:!stop,elapsedSeconds:Number(elapsed),updated:new Date().toISOString()};
+   $('tlOutput').textContent=report;save();
+   $('tlProgress').textContent=stop?'Paused; export or rerun the selected range.':'Scan complete.';
+  }catch(e){$('tlProgress').textContent='Scan stopped: '+e.message;}
+  running=false;$('tlRun').disabled=false;
+ }
+ $('tlRun').addEventListener('click',scan);
+ $('tlStop').addEventListener('click',()=>{stop=true;$('tlProgress').textContent='Pause requested…';});
+ $('tlExport').addEventListener('click',()=>{
+  if(!lastResult){$('tlProgress').textContent='Run a scan before exporting.';return;}
+  const blob=new Blob([JSON.stringify(lastResult,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='prime-pyramid-track-scan.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ });
+ load();
+})();
+</script>
+
+
+<style>
+#residueLab{margin:12px;padding:14px;border:1px solid #426287;border-radius:14px;background:linear-gradient(145deg,#101e32,#081321)}
+#residueLab h2{margin:0 0 6px;font-size:17px}
+#residueLab .rlout{white-space:pre-wrap;background:#07101d;border:1px solid #29415f;border-radius:9px;padding:10px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#residueLab button{padding:9px 12px}
+</style>
+<section id="residueLab">
+ <h2>Modular Residue Observatory <span style="color:#ffd77a;font-size:11px">v2.3</span></h2>
+ <p class="tlmuted">Investigates which tier residues can make a selected track or constellation divisible by small primes. This is a local obstruction analysis, not a primality prediction.</p>
+ <div style="display:flex;flex-wrap:wrap;gap:7px"><button id="rlRun">Analyse current track settings</button><button id="rlExport">Export residue report</button></div>
+ <div class="rlout" id="rlOutput" style="margin-top:9px">No residue analysis yet. Set the origin, column, offsets and run the analysis.</div>
+</section>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id);
+ let last=null;
+ function analyze(){
+  const A=Number($('tlOrigin').value),c=Number($('tlColumn').value);
+  let offsets=$('tlMode').value==='constellation'?
+   $('tlOffsets').value.split(',').map(x=>Number(x.trim())):[0];
+  if(!Number.isSafeInteger(A)||!Number.isSafeInteger(c)||!offsets.length||
+     offsets.some(x=>!Number.isSafeInteger(x))||new Set(offsets).size!==offsets.length){
+   $('rlOutput').textContent='Please enter a valid integer origin, column and unique integer offsets.';return;
+  }
+  const primes=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97];
+  const k=offsets.length, rows=[];let singular=1,admissible=true;
+  for(const p of primes){
+   const roots=new Set();
+   for(let r=0;r<p;r++){
+    let hit=false;
+    for(const d of offsets){
+     const n=((6*r*(r-1)+Number(A)-1+4+Number(c)+d)%p+p)%p;
+     if(n===0){hit=true;break;}
+    }
+    if(hit)roots.add(r);
+   }
+   const rho=roots.size, localAllowed=p-rho;
+   const factor=localAllowed===0?0:(1-rho/p)/Math.pow(1-1/p,k);
+   if(localAllowed===0)admissible=false;
+   singular*=factor;
+   rows.push(`p=${String(p).padStart(2)}  forbidden tier residues ρ=${String(rho).padStart(2)}  allowed=${String(localAllowed).padStart(2)}  local factor=${factor.toFixed(6)}`);
+  }
+  const originResidue=((A%30)+30)%30;
+  const profile={
+   version:'2.3',origin:A,column:c,offsets,primeCount:k,smallPrimeCutoff:97,
+   singularSeriesTruncated:singular,admissible,rows,
+   caveat:'Finite product over primes 2..97 only; not a probability and not a proof.'
+  };
+  const report=[
+   `Quadratic family: n(A,r,c)+d = ${A}-1 + 6r(r−1) + 4 + ${c} + d`,
+   `Origin modulo 30: ${originResidue}`,
+   `Offsets: ${offsets.join(', ')} · number of forms k=${k}`,
+   `Admissible through p≤97: ${admissible?'yes':'NO — a local obstruction exists'}`,
+   `Truncated singular-series product (p=2…97): ${singular.toFixed(8)}`,
+   '',
+   ...rows,
+   '',
+   'Interpretation: ρ is the number of tier residues modulo p for which at least one form is divisible by p. The local factor is (1−ρ/p)/(1−1/p)^k.',
+   'The product is a finite local-density diagnostic. It does not prove infinitely many prime values, predict an individual tier, or correct for searching many columns.'
+  ].join('\\n');
+  last={...profile,report,updated:new Date().toISOString()};
+  $('rlOutput').textContent=report;
+  try{localStorage.setItem('primePyramidResidueLabV23',JSON.stringify(last));}catch(e){}
+ }
+ $('rlRun').addEventListener('click',analyze);
+ $('rlExport').addEventListener('click',()=>{
+  if(!last){$('rlOutput').textContent='Run the analysis first.';return;}
+  const u=URL.createObjectURL(new Blob([JSON.stringify(last,null,2)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=u;a.download='prime-pyramid-residue-analysis.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
+ });
+ try{last=JSON.parse(localStorage.getItem('primePyramidResidueLabV23')||'null');if(last)$('rlOutput').textContent=last.report;}catch(e){}
+})();
+</script>
+
+
+
+<script>
+/* Local Edition graphics watchdog: provides a touch-rotatable 3D fallback if the main renderer fails. */
+(()=>{
+ const canvas=document.getElementById('pyramid');
+ if(!canvas)return;
+ const ctx=canvas.getContext('2d');
+ if(!ctx)return;
+ const status=document.createElement('div');
+ status.id='graphicsRecoveryStatus';
+ status.style='display:none;margin:8px 12px;padding:8px 10px;border:1px solid #c79b45;border-radius:8px;color:#ffe2a0;background:#30240e;font:12px system-ui';
+ canvas.parentElement.insertBefore(status,canvas.nextSibling);
+ let yaw=-.55,pitch=.18,drag=null,active=false;
+ function paintFallback(){
+  active=true;
+  const W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#07182e');bg.addColorStop(1,'#030914');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  const rot=p=>{
+   const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+   const x=p.x*cy-p.z*sy,z=p.x*sy+p.z*cy;
+   const y=p.y*cp-z*sp,zz=p.y*sp+z*cp;
+   const k=1/(1.8+zz*.16);
+   return {x:W/2+x*330*k,y:H*.52+y*290*k};
+  };
+  const apex={x:0,y:-1.25,z:0},base=[
+   {x:-1,y:1,z:-1},{x:1,y:1,z:-1},
+   {x:1,y:1,z:1},{x:-1,y:1,z:1}
+  ];
+  // Glass-like triangular faces.
+  for(let f=0;f<4;f++){
+   const a=rot(apex),b=rot(base[f]),c=rot(base[(f+1)%4]);
+   const g=ctx.createLinearGradient(a.x,a.y,b.x,b.y);
+   g.addColorStop(0,'rgba(105,220,255,.34)');g.addColorStop(1,'rgba(15,48,82,.16)');
+   ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.closePath();
+   ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='rgba(140,225,255,.8)';ctx.lineWidth=2;ctx.stroke();
+  }
+  // Continuous tier points on each face, numbered by the same 6T² sequence.
+  const tiers=Math.max(2,Math.min(28,Number(document.getElementById('tiers')?.value)||10));
+  let n=1;
+  for(let r=1;r<=tiers;r++){
+   const count=12*r-6, t=count/(12*tiers-6);
+   const sideCounts=[3*r-1,3*r-2,3*r-1,3*r-2];
+   const starts=[0,sideCounts[0],sideCounts[0]+sideCounts[1],sideCounts[0]+sideCounts[1]+sideCounts[2]];
+   for(let j=0;j<count;j++,n++){
+    let f=0;while(f<3&&j>=starts[f]+sideCounts[f])f++;
+    const local=j-starts[f],u=(local+.5)/sideCounts[f],b1=base[f],b2=base[(f+1)%4];
+    const p=rot({x:(b1.x+(b2.x-b1.x)*u)*t,y:-1.25+2.25*t,z:(b1.z+(b2.z-b1.z)*u)*t});
+    ctx.beginPath();ctx.arc(p.x,p.y,Math.max(1.2,3.3-r*.055),0,Math.PI*2);
+    ctx.fillStyle=n%6===1||n%6===5?'#ffd77a':'#72c9f0';ctx.fill();
+   }
+  }
+  ctx.fillStyle='#d9ecff';ctx.font='18px system-ui';ctx.textAlign='center';
+  ctx.fillText('3D PYRAMID · RECOVERY VIEW',W/2,H-28);
+ }
+ function isBlank(){
+  try{const d=ctx.getImageData(Math.floor(canvas.width/2),Math.floor(canvas.height/2),1,1).data;return d[3]===0}
+  catch(e){return true}
+ }
+ setTimeout(()=>{
+  if(isBlank()){
+   status.style.display='block';
+   status.textContent='The primary 3D renderer did not initialise. A local touch-rotatable recovery renderer is active; research tools remain available.';
+   paintFallback();
+  }
+ },900);
+ canvas.addEventListener('pointerdown',e=>{if(!active)return;drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture?.(e.pointerId)});
+ canvas.addEventListener('pointermove',e=>{
+  if(!active||!drag)return;
+  yaw+=(e.clientX-drag.x)*.008;pitch=Math.max(-.8,Math.min(.8,pitch+(e.clientY-drag.y)*.006));
+  drag={x:e.clientX,y:e.clientY};paintFallback();
+ });
+ for(const ev of ['pointerup','pointercancel'])canvas.addEventListener(ev,()=>drag=null);
+ window.addEventListener('error',e=>{
+  if(!active&&e.message){status.style.display='block';status.textContent='Graphics diagnostic: '+e.message;}
+ });
+})();
+</script>
+
+</body></html>
