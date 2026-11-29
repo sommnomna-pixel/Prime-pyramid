@@ -572,7 +572,7 @@ test('selection history is bounded, persistent-state friendly and truncates forw
   state = core.append(state, 25);
   assert.equal(JSON.stringify(state.items), JSON.stringify([10, 20, 25]));
   state = core.from([1, 2, -1, 3.5, Number.MAX_SAFE_INTEGER + 1, 4], 3);
-  assert.equal(JSON.stringify(state.items), JSON.stringify([2, 4]));
+  assert.equal(JSON.stringify(state.items), JSON.stringify([1, 2, 4]));
   assert.throws(() => core.append(state, 0), /positive safe integer/);
   assert.throws(() => core.append(state, 1.5), /positive safe integer/);
 });
