@@ -1,0 +1,114 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+function sqrtFloor(n) {
+  if (n < 0n) throw new RangeError('negative square root');
+  if (n < 2n) return n;
+  let x = 1n << BigInt(Math.ceil(n.toString(2).length / 2));
+  for (;;) {
+    const y = (x + n / x) >> 1n;
+    if (y >= x) return x;
+    x = y;
+  }
+}
+function ceilSqrt(n) {
+  const s = sqrtFloor(n);
+  return s * s === n ? s : s + 1n;
+}
+function mersenneAddress(p, origin = 1n) {
+  const value = (1n << BigInt(p)) - 1n;
+  const index = value - origin + 1n;
+  if (index < 1n) return null;
+  const ring = ceilSqrt((index + 5n) / 6n);
+  const prior = ring - 1n;
+  const slot = index - 6n * prior * prior;
+  const count = 12n * ring - 6n;
+  const sideCounts = [3n * ring - 1n, 3n * ring - 2n, 3n * ring - 1n, 3n * ring - 2n];
+  let face = 0, offset = slot - 1n;
+  while (face < 3 && offset >= sideCounts[face]) {
+    offset -= sideCounts[face];
+    face++;
+  }
+  return { value, ring, slot, count, face, offset, sideCounts };
+}
+function ordinaryAddress(n, origin = 1) {
+  const index = n - origin + 1;
+  if (index < 1) return null;
+  let r = Math.max(1, Math.ceil(Math.sqrt(index / 6)));
+  while (6 * r * r < index) r++;
+  while (r > 1 && 6 * (r - 1) * (r - 1) >= index) r--;
+  const start = 6 * (r - 1) * (r - 1) + 1;
+  return { r, slot: index - start + 1 };
+}
+
+test('inline JavaScript in index.html parses cleanly', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
+    .map(match => match[1]).filter(source => source.trim());
+  assert.ok(scripts.length > 0, 'expected inline scripts');
+  const dir = mkdtempSync(join(tmpdir(), 'prime-pyramid-syntax-'));
+  try {
+    scripts.forEach((source, index) => {
+      const file = join(dir, `script-${index}.js`);
+      writeFileSync(file, source);
+      const result = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
+      assert.equal(result.status, 0, `inline script ${index} failed syntax check:\n${result.stderr}`);
+    });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('BigInt Mersenne addresses match the ordinary pyramid for small exponents', () => {
+  for (let p = 2; p <= 52; p++) {
+    const a = mersenneAddress(p);
+    const ordinary = ordinaryAddress(Number(a.value));
+    assert.equal(Number(a.ring), ordinary.r, `ring mismatch at p=${p}`);
+    assert.equal(Number(a.slot), ordinary.slot, `slot mismatch at p=${p}`);
+  }
+});
+
+test('ring and slot boundaries are exact for a broad range of exponents', () => {
+  for (let p = 2; p <= 2048; p += 3) {
+    const a = mersenneAddress(p);
+    const first = 6n * (a.ring - 1n) ** 2n + 1n;
+    const last = 6n * a.ring ** 2n;
+    const index = a.value;
+    assert.ok(index >= first && index <= last, `ring boundary at p=${p}`);
+    assert.ok(a.slot >= 1n && a.slot <= a.count, `slot bounds at p=${p}`);
+    assert.equal(a.count, a.sideCounts.reduce((sum, n) => sum + n, 0n));
+  }
+});
+
+test('four face segments cover every slot exactly once', () => {
+  for (let p = 2; p <= 512; p++) {
+    const a = mersenneAddress(p);
+    assert.ok(a.face >= 0 && a.face < 4);
+    assert.ok(a.offset >= 0n && a.offset < a.sideCounts[a.face]);
+    const before = a.sideCounts.slice(0, a.face).reduce((sum, n) => sum + n, 0n);
+    assert.equal(before + a.offset, a.slot - 1n);
+  }
+});
+
+test('large exponents retain exact BigInt addresses without Number conversion', () => {
+  for (const p of [4096, 16384, 65536]) {
+    const a = mersenneAddress(p);
+    assert.equal(a.value.toString(2).length, p);
+    assert.ok(a.ring > 0n && a.slot > 0n && a.slot <= a.count);
+  }
+});
+
+test('custom origins preserve the same integer-address convention', () => {
+  for (const origin of [1n, 2n, 17n, 1000000n]) {
+    const p = 7;
+    const a = mersenneAddress(p, origin);
+    const expectedIndex = a.value - origin + 1n;
+    assert.equal(a.ring, ceilSqrt((expectedIndex + 5n) / 6n));
+    assert.equal(a.slot, expectedIndex - 6n * (a.ring - 1n) ** 2n);
+  }
+});
