@@ -1589,4 +1589,51 @@ button{min-height:42px}
 })();
 </script>
 
+
+<script id="autopilot-start-assistant">
+(()=>{
+ const start=document.getElementById('trailStart');
+ if(!start||document.getElementById('trailFindStart'))return;
+ const btn=document.createElement('button');btn.id='trailFindStart';btn.type='button';btn.textContent='Find a good starting point';
+ btn.title='Search ahead for a suitable starting position for the selected autopilot strategy';
+ start.parentNode.insertBefore(btn,start);
+ const note=document.createElement('div');note.id='trailStartHelp';
+ note.style.cssText='flex:1 1 100%;padding:9px 11px;border:1px solid #365474;border-radius:10px;background:#0a192a;color:#bcd2e9;font-size:12px;line-height:1.45';
+ note.textContent='Not sure where to begin? Choose a trail strategy, then tap “Find a good starting point”. The app will scan ahead and position the pyramid at a suitable launch point.';
+ btn.insertAdjacentElement('afterend',note);
+ btn.addEventListener('click',()=>{
+  if(trailTimer!==null){trailSetStatus('Stop the current autopilot before choosing a new launch point.');return}
+  btn.disabled=true;btn.textContent='Searching for a launch point…';
+  const strategy=document.getElementById('trailStrategy').value;
+  const baseCol=Math.trunc(+document.getElementById('trailColumn').value||0);
+  const startTier=Math.max(1,address(selected)?.r||1);
+  let best=null,checked=0;
+  try{
+   for(let r=startTier;r<startTier+90;r++){
+    const choice=routeChoice(r,strategy,baseCol);checked++;
+    if(!choice||!choice.ns||!choice.ns.length)continue;
+    const n=choice.ns[0];if(!Number.isSafeInteger(n)||n<2)continue;
+    const score=Number.isFinite(choice.score)?choice.score:0;
+    const rank=score+(choice.ns.length-1)*3;
+    if(!best||rank>best.rank)best={r,choice,n,rank};
+   }
+   if(!best){
+    note.textContent='No suitable launch point found in the next 90 tiers for this strategy. Try Prime-rich route or Fixed quadratic column, or run pattern discovery first for discovered-pair/triple strategies.';
+    trailSetStatus('No suitable starting point found.');return;
+   }
+   document.getElementById('trailColumn').value=best.choice.c;
+   trailColumn=best.choice.c;trailStrategy=strategy;trailTier=best.r;
+   document.getElementById('find').value=best.n;
+   selected=best.n;selectedCol=best.choice.c;
+   inspect(best.n);focusOnNumber(best.n);
+   document.getElementById('viewMode').value='location';
+   const kind=best.choice.ns.length>1?'multi-number alignment':strategy==='column'?'fixed quadratic column':'candidate route';
+   note.innerHTML='<b style="color:#ffe09a">Suggested launch point found</b><br>Tier '+best.r.toLocaleString()+' · number '+best.n.toLocaleString()+' · column '+best.choice.c+' · '+kind+'. '+(best.choice.ns.length>1?'The route links '+best.choice.ns.map(n=>n.toLocaleString()).join(', ')+'.':'This is a candidate location; the autopilot will perform exact tests as it travels.')+'<br>Press <b>Follow trail</b> when ready.';
+   trailSetStatus('Launch point ready · tier '+best.r+' · '+best.n.toLocaleString()+'. Review the highlighted position, then press Follow trail.');
+  }catch(e){trailSetStatus('Could not find a launch point: '+(e.message||'unknown error'))}
+  finally{btn.disabled=false;btn.textContent='Find a good starting point'}
+ });
+})();
+</script>
+
 </body></html>
