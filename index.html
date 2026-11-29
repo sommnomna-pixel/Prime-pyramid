@@ -1831,15 +1831,19 @@ button{min-height:42px}
 <details open><summary style="list-style:none;cursor:pointer;padding:14px 15px;font-size:14px;font-weight:800;color:#ffe09a">Record-prime research lab · Mersenne candidate workbench</summary><div style="padding:0 14px 15px">
 <p style="font-size:12px;color:#c5d8ed;margin:2px 0 10px">Mersenne candidates have the form <b>M<sub>p</sub> = 2<sup>p</sup> − 1</b>. A Mersenne number can only be prime when its exponent p is prime. This workbench checks that condition and runs an exact Lucas–Lehmer test for modest exponents.</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label style="flex:1;min-width:190px;color:#dcecff;font-size:12px">Mersenne exponent p<input id="recordPrimeExponent" type="number" min="2" max="1000000000" step="1" value="127" inputmode="numeric" style="display:block;width:100%;margin-top:5px;padding:10px;border:1px solid #46617e;border-radius:8px;background:#07111e;color:#fff;font-size:16px"></label><button id="recordPrimeNearRecord" type="button" style="background:#4b3b18;border-color:#a88639;color:#ffe6a8">Load near-record size</button><button id="recordPrimeLocate" type="button" style="background:#17415a;border-color:#3c9bc1;color:#d9f5ff">Locate exponent on pyramid</button><button id="recordPrimeCheck" type="button">Check exponent</button><button id="recordPrimeExport" type="button">Export candidate packet</button></div>
+<div id="recordPrimeKnownStatus" role="status" aria-live="polite" style="margin-top:9px;padding:10px;border:1px solid #36536e;border-radius:9px;background:#0b1b2b;color:#dcecff;font-size:12px">Known-prime status will appear after checking the exponent.</div>
 <div id="recordPrimeStatus" role="status" aria-live="polite" style="margin-top:10px;padding:10px;border-radius:9px;background:#10263b;color:#dcecff;font-size:12px">Enter a prime exponent to inspect its Mersenne candidate.</div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px"><button id="recordPrimeRun" type="button" disabled>Run local Lucas–Lehmer test</button><button id="recordPrimeStop" type="button" disabled>Stop test</button></div>
 <div style="height:7px;background:#1b3046;border-radius:9px;overflow:hidden;margin-top:10px"><div id="recordPrimeProgress" style="height:100%;width:0%;background:linear-gradient(90deg,#42b7ff,#ffd166);transition:width .12s"></div></div>
+<p style="font-size:10px;color:#9eb4cc;margin:5px 0 0">Known-list source: <a href="https://www.mersenne.org/primes/" target="_blank" rel="noopener" style="color:#8fd7ff">GIMPS official list</a>. Embedded snapshot contains 52 listed exponents and must be refreshed as discoveries are confirmed.</p>
 <p style="font-size:10px;color:#9eb4cc;margin:9px 0 0">On-device Lucas–Lehmer is capped at p ≤ 5,000 to protect a phone. Larger exponents can be packaged for specialist computing; this app does not claim to test them. Recheck the live record before a real record campaign. Encoded benchmark: 2<sup>136,279,841</sup> − 1 (41,024,320 digits; October 2024 GIMPS discovery).</p>
 </div></details></section>
 <script id="record-prime-lab-script">
 (()=>{
  const $=id=>document.getElementById(id);
  const exp=$('recordPrimeExponent'),status=$('recordPrimeStatus'),run=$('recordPrimeRun'),stop=$('recordPrimeStop'),progress=$('recordPrimeProgress');
+ const knownStatus=$('recordPrimeKnownStatus');
+ const knownMersenneExponents=new Set([2,3,5,7,13,17,19,31,61,89,107,127,521,607,1279,2203,2281,3217,4253,4423,9689,9941,11213,19937,21701,23209,44497,86243,110503,132049,216091,756839,859433,1257787,1398269,2976221,3021377,6972593,13466917,20996011,24036583,25964951,30402457,32582657,37156667,42643801,43112609,57885161,74207281,77232917,82589933,136279841]);
  if(!exp||!status||!run||!stop||!progress)return;
  const LIMIT=5000,RECORD=136279841,DIGITS=41024320;
  let checked=null,job=0,cancelled=false;
@@ -1849,9 +1853,11 @@ button{min-height:42px}
  function inspect(){
   cancelled=true;job++;stop.disabled=true;
   const p=getP();checked=null;run.disabled=true;progress.style.width='0%';
-  if(p===null){status.textContent='Enter a whole-number exponent from 2 to 1,000,000,000.';return}
+  if(p===null){status.textContent='Enter a whole-number exponent from 2 to 1,000,000,000.';if(knownStatus)knownStatus.textContent='No known-prime comparison: enter an exponent first.';return}
   if(!isPrime(p)){status.textContent='Exponent '+fmt(p)+' is composite or invalid. A Mersenne number with a composite exponent cannot be prime.';return}
+  if(knownStatus)knownStatus.innerHTML='<b style="color:#ffadad">NOT A PRIME CANDIDATE.</b> The exponent is composite, so 2^p−1 is composite.';
   checked={p,digits:digitCount(p)};
+  if(knownStatus)knownStatus.innerHTML=knownMersenneExponents.has(p)?'<b style="color:#8ee5bb">ALREADY KNOWN — listed Mersenne prime.</b><br>Exponent p='+fmt(p)+' appears in the official GIMPS list of 52 known Mersenne primes.':'<b style="color:#ffd166">NOT FOUND in the known Mersenne-prime list.</b><br>Exponent p='+fmt(p)+' is absent from the embedded 52-entry GIMPS list snapshot. This does not mean the candidate is prime, untested, or a new discovery.';
   status.innerHTML='<b style="color:#8ee5bb">Prime exponent verified.</b> Candidate: M<sub>'+fmt(p)+'</sub> = 2<sup>'+fmt(p)+'</sup> − 1<br>Estimated decimal digits: '+fmt(checked.digits)+'. '+(p>RECORD?'<b style="color:#ffd166">Exponent exceeds the encoded record exponent.</b>':'This exponent does not exceed the encoded record exponent.')+(p<=LIMIT?'<br>Local exact Lucas–Lehmer test is available.':'<br>Too large for the on-device test; export a candidate packet for specialist computing.');
   run.disabled=p>LIMIT;
  }
@@ -1890,6 +1896,7 @@ button{min-height:42px}
    if(cancelled||id!==job)return;
    const prime=state===0n;
    status.textContent=(prime?'Lucas–Lehmer test passed: M_'+fmt(p)+' is prime.':'Lucas–Lehmer test failed: M_'+fmt(p)+' is composite.')+' Independently reproduce any positive result before treating it as a research finding.';
+   if(knownStatus)knownStatus.innerHTML=prime?(knownMersenneExponents.has(p)?'<b style="color:#8ee5bb">PROVEN PRIME — ALREADY KNOWN.</b><br>This exponent is in the GIMPS list.':'<b style="color:#ffd166">PROVEN PRIME — POTENTIALLY NEW MERSENNE PRIME.</b><br>Absent from the embedded GIMPS list snapshot. Independent verification and live-register confirmation are required before claiming discovery.'):'<b style="color:#ffadad">COMPOSITE — NOT PRIME.</b><br>The Lucas–Lehmer test ruled out this candidate.';
   }catch(e){status.textContent='Calculation could not complete: '+(e&&e.message?e.message:String(e))+'. No conclusion.'}
   finally{if(id===job){run.disabled=false;stop.disabled=true}}
  });
