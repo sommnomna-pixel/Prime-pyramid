@@ -336,7 +336,27 @@ window.ppArithmeticCore=(()=>{
   if(!Number.isSafeInteger(n)||!Array.isArray(moduli)||moduli.some(m=>!Number.isSafeInteger(m)||m<1))throw new TypeError('invalid residue signature input');
   return moduli.map(modulus=>({modulus,residue:mod(n,modulus)}));
  }
- return Object.freeze({wheel30,sieve,mod,passesWheel30,quadraticPolynomialValue,quadraticTrackValue,pyramidStartIndex,pyramidIndexAtSlot,pyramidValueAtSlot,pyramidAddress,columnSlot,columnStart,residueSignature});
+ function quadraticResidueProfile(column,origin=1,moduli=[2,3,5,7,11,13,17,19,23,29,31],offsets=[0]){
+  if(!Number.isSafeInteger(column)||!Number.isSafeInteger(origin)||origin<1||!Array.isArray(moduli)||!moduli.length||!Array.isArray(offsets)||!offsets.length)throw new TypeError('invalid quadratic residue profile input');
+  if(offsets.some(x=>!Number.isSafeInteger(x))||new Set(offsets).size!==offsets.length)throw new TypeError('offsets must be unique safe integers');
+  if(moduli.some(q=>!Number.isSafeInteger(q)||q<2)||new Set(moduli).size!==moduli.length)throw new TypeError('moduli must be unique integers greater than one');
+  let singularProduct=1,admissible=true;
+  const records=moduli.map(q=>{
+   const roots=[];
+   for(let r=0;r<q;r++){
+    let hit=false;
+    for(const offset of offsets)if(mod(quadraticPolynomialValue(r,column+offset,origin),q)===0){hit=true;break}
+    if(hit)roots.push(r);
+   }
+   const allowed=q-roots.length;
+   const localFactor=allowed===0?0:(1-roots.length/q)/Math.pow(1-1/q,offsets.length);
+   if(allowed===0)admissible=false;
+   singularProduct*=localFactor;
+   return {modulus:q,roots,allowed,localFactor};
+  });
+  return {column,origin,offsets:offsets.slice(),records,singularProduct,admissible,smallPrimeCutoff:Math.max(...moduli)};
+ }
+ return Object.freeze({wheel30,sieve,mod,passesWheel30,quadraticPolynomialValue,quadraticTrackValue,pyramidStartIndex,pyramidIndexAtSlot,pyramidValueAtSlot,pyramidAddress,columnSlot,columnStart,residueSignature,quadraticResidueProfile});
 })();
 </script>
 <script id="prime-factor-core">
@@ -1112,7 +1132,7 @@ function runDeepColumnTest(){
  deepFlags=null;deepLimit=limit;
  const c=selectedCol,start=columnStart(c),rs=[];for(let r=start;r<=R;r++){const v=window.ppArithmeticCore.quadraticTrackValue(r,c,origin);if(v>1&&v<=limit)rs.push({r,v,prime:isPrimeExact(v)})}
  const hits=rs.filter(x=>x.prime),qps=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97];
- let S=1,avoids=[];for(const q of qps){let roots=0;for(let rr=0;rr<q;rr++)if(window.ppArithmeticCore.quadraticPolynomialValue(rr,c,origin)%q===0)roots++;S*=(1-roots/q)/(1-1/q);if(!roots)avoids.push(q)}
+ const profile=window.ppArithmeticCore.quadraticResidueProfile(c,origin,qps);let S=profile.singularProduct,avoids=profile.records.filter(x=>x.roots.length===0).map(x=>x.modulus);
  let bh=0;for(const x of rs)bh+=1/Math.log(x.v);let expected=S*bh;
  const split=Math.floor((start+R)/2),train=rs.filter(x=>x.r<=split),holdout=rs.filter(x=>x.r>split);
  const trainHits=train.filter(x=>x.prime).length,holdHits=holdout.filter(x=>x.prime).length;
@@ -1122,7 +1142,7 @@ function runDeepColumnTest(){
  // Rank a fixed central band of columns of the same admissible residue, on identical tiers.
  const bandCols=[];for(let cc=-30;cc<=30;cc++)if(((cc-selectedCol)%6+6)%6===0)bandCols.push(cc);
  const band=bandCols.map(cc=>{let count=0,total=0,Scc=1;for(let r=10;r<=R;r++){let v=window.ppArithmeticCore.quadraticTrackValue(r,cc,origin);total++;if(isPrimeExact(v))count++}
-   for(const q of [2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97]){let roots=0;for(let rr=0;rr<q;rr++)if(window.ppArithmeticCore.quadraticPolynomialValue(rr,cc,origin)%q===0)roots++;Scc*=(1-roots/q)/(1-1/q)}
+   Scc=window.ppArithmeticCore.quadraticResidueProfile(cc,origin,[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97]).singularProduct;
    return{cc,count,total,rate:100*count/total,Scc}
  }).sort((a,b)=>b.rate-a.rate);
  const list=hits.slice(0,18).map(x=>x.v).join(', ');
@@ -1138,12 +1158,10 @@ function updateColumnStats(c){
  // For f_c(r)=6r(r-1)+4+c, count roots modulo each small prime.
  // A zero-root modulus is a genuine local obstruction: no term in this column is divisible by that prime.
  const smallPrimes=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97];
- let singular=1,avoids=[],rootNotes=[];
- for(const q of smallPrimes){
-   let roots=[];for(let rr=0;rr<q;rr++)if(window.ppArithmeticCore.quadraticPolynomialValue(rr,c,origin)%q===0)roots.push(rr);
-   let local=(1-roots.length/q)/(1-1/q);singular*=local;
-   if(roots.length===0)avoids.push(q);else if(q<=31)rootNotes.push(`${q}: r ≡ ${roots.join(',')} (mod ${q})`);
- }
+ const residueProfile=window.ppArithmeticCore.quadraticResidueProfile(c,origin,smallPrimes);
+ const singular=residueProfile.singularProduct;
+ const avoids=residueProfile.records.filter(x=>x.roots.length===0).map(x=>x.modulus);
+ const rootNotes=residueProfile.records.filter(x=>x.modulus<=31&&x.roots.length>0).map(x=>`${x.modulus}: r ≡ ${x.roots.join(',')} (mod ${x.modulus})`);
  let bhSum=0;for(let rr=start;rr<=T;rr++){let fv=window.ppArithmeticCore.quadraticTrackValue(rr,c,origin);if(fv>2)bhSum+=1/Math.log(fv)}
  let estimate=singular*bhSum;
  document.getElementById('localsig').innerHTML=`<span class="pill">truncated local factor ≈ ${singular.toFixed(3)}</span><span class="pill">heuristic expected ≈ ${estimate.toFixed(1)} primes</span><p><b>Avoids divisibility by:</b> ${avoids.join(', ')||'none'} (among tested primes ≤97).</p><p class="muted">For primes with roots, the corresponding tier indices are excluded: ${rootNotes.join(' · ')||'no small-prime roots listed'}.</p><p class="muted">The local factor is a truncated Bateman–Horn-style heuristic, not a theorem or a guaranteed forecast. It estimates prime frequency from modular divisibility constraints.</p>`;
