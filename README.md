@@ -76,3 +76,5 @@ The track-statistics panels and the residue-lab now share one exact residue-prof
 ## Selection relationship graph
 
 A shared relationship-analysis core now produces structured links from a selected ordinary integer to its same-quadratic-column neighbours, previous/next primes and gap, exact prime factorisation, modular signatures, and Mersenne form when applicable. It returns graph nodes and typed edges for a future cross-highlight/3D inspector. This is a tested data model; the full interactive relationship graph and 3D visual highlighting still need browser/UI implementation.
+
+The main canvas now uses that relationship graph when an ordinary integer is selected. It overlays same-column peers, prime factors, previous/next primes and a related Mersenne exponent when those integers exist in the currently generated range. The underlying graph data is tested; visual legibility and hit behaviour still require real-browser and mobile acceptance checks.
