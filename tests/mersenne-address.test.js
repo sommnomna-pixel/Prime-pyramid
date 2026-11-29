@@ -310,3 +310,39 @@ test('discovery evidence schema separates candidates, local results and invalid 
   assert.equal(normalize({ family: 'Mersenne', exponent: 9 }), null);
   assert.equal(normalize({ family: 'other', number: 97 }), null);
 });
+
+
+test('production geometry maps every ring slot to one face and stable coordinates', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const match = html.match(/<script id="prime-geometry-core">([\s\S]*?)<\/script>/);
+  assert.ok(match, 'expected production four-face geometry core');
+  const window = {};
+  vm.runInNewContext(match[1], { window, Number, Math, Object, String, Array });
+  const core = window.ppGeometryCore;
+  const x = new Float64Array(1), y = new Float64Array(1), z = new Float64Array(1);
+  for (let ring = 1; ring <= 100; ring++) {
+    const sides = [3 * ring - 1, 3 * ring - 2, 3 * ring - 1, 3 * ring - 2];
+    for (let slot = 1; slot <= 12 * ring - 6; slot++) {
+      const address = core.slotAddress(ring, slot);
+      let offset = slot - 1, expectedFace = 0;
+      while (expectedFace < 3 && offset >= sides[expectedFace]) {
+        offset -= sides[expectedFace];
+        expectedFace++;
+      }
+      assert.equal(address.face, expectedFace);
+      assert.equal(address.offset, offset);
+      assert.ok(address.u > 0 && address.u < 1);
+      const expected = core.facePoint(address.face, 0.37, address.u);
+      core.writeSlotPoint(ring, slot, 0.37, x, y, z, 0);
+      assert.ok(Math.abs(x[0] - expected.x) < 1e-12);
+      assert.ok(Math.abs(y[0] - expected.y) < 1e-12);
+      assert.ok(Math.abs(z[0] - expected.z) < 1e-12);
+      const apexPoint = core.facePoint(address.face, 0, address.u);
+      assert.deepEqual([apexPoint.x, apexPoint.y, apexPoint.z], [0, -1.25, 0]);
+      const basePoint = core.facePoint(address.face, 1, address.u);
+      assert.equal(basePoint.y, 1);
+    }
+  }
+  assert.throws(() => core.slotAddress(2, 19), /ring\/slot/);
+  assert.throws(() => core.facePoint(4, 0.5, 0.5), /face coordinate/);
+});
