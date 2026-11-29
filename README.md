@@ -52,3 +52,7 @@ Saved discoveries now carry a versioned evidence record that separates the mathe
 The main renderer and native Mersenne placement now share a canonical geometry core. It maps every ring/slot to one of the four faces and computes the face-interior coordinate. The hot path writes directly into the existing typed coordinate arrays without allocating a JavaScript object for each rendered number. The reference suite checks face boundaries and coordinate agreement across every slot through ring 100. This is still the existing canvas projection, not yet a WebGL mesh or a completed interactive 3D scene.
 
 The geometry core also owns the camera projection transform and nearest-node hit test. This keeps screen-space picking tied to the same camera transform used to render points and makes the distance threshold explicit. Tests cover the projection baseline, nearest-node selection, the pick-radius boundary, and empty rendered sets.
+
+## Canonical address and quadratic-sequence arithmetic
+
+The shared arithmetic core now provides the ordinary pyramid integer-to-ring/slot address, ring start, slot-to-integer conversion, and both positive-tier and residue-polynomial forms of the quadratic track formula. Deep-column scans, neighbouring-column comparisons, local congruence analysis, column summaries, and the residue-lab tool have been redirected to these shared functions. The regression suite round-trips every slot through ring 100 and checks address/value round trips across multiple origins.
