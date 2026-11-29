@@ -288,7 +288,7 @@ window.ppArithmeticCore=(()=>{
   return value;
  }
  function quadraticTrackValue(r,column,origin=1){
-  if(!Number.isSafeInteger(r)||r<1)throw new RangeError('track tier must be a positive integer');
+  if(!Number.isSafeInteger(r)||r<1)throw new RangeError('invalid quadratic track tier: must be a positive integer');
   return quadraticPolynomialValue(r,column,origin);
  }
  function pyramidStartIndex(r){
