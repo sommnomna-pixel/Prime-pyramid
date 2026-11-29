@@ -603,3 +603,28 @@ test('selection history JSON interchange is versioned, bounded and strictly vali
   assert.throws(() => core.parse({ schema: 'prime-pyramid.selection-history', version: 1, items: [1, -2] }), /invalid/);
   assert.throws(() => core.parse({ schema: 'prime-pyramid.selection-history', version: 1, items: Array(10001).fill(1) }), /excessive/);
 });
+
+
+test('constellation core enumerates only supplied twin pairs and prime triplet patterns', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const match = html.match(/<script id="prime-constellation-core">([\s\S]*?)<\/script>/);
+  assert.ok(match);
+  const window = {};
+  vm.runInNewContext(match[1], { window, Number, Object, Array, Set, Math, TypeError });
+  const core = window.ppConstellationCore;
+  const primes = [3, 5, 7, 11, 13, 17, 19, 23, 31, 5, 7];
+  const edges = core.enumerate(primes, 1, 40);
+  const pairs = edges.filter(edge => edge.kind === 'twin').map(edge => [edge.a, edge.b]);
+  const a = edges.filter(edge => edge.kind === 'tripletA').map(edge => [edge.a, edge.b, edge.c]);
+  const b = edges.filter(edge => edge.kind === 'tripletB').map(edge => [edge.a, edge.b, edge.c]);
+  assert.equal(JSON.stringify(pairs), JSON.stringify([[3, 5], [5, 7], [11, 13], [17, 19]]));
+  assert.equal(JSON.stringify(a), JSON.stringify([[5, 7, 11], [11, 13, 17], [17, 19, 23]]));
+  assert.equal(JSON.stringify(b), JSON.stringify([[7, 11, 13], [13, 17, 19]]));
+  assert.equal(core.classify([5], primes), 'prime triplet (+2, +6)');
+  assert.equal(core.classify([7], primes), 'prime triplet (+4, +6)');
+  assert.equal(core.classify([5, 7], primes), 'prime triplets (both patterns)');
+  assert.equal(core.classify([3], primes), 'twin-prime pair');
+  assert.equal(core.classify([23], primes), null);
+  assert.equal(JSON.stringify(core.enumerate([5, 7, 11], 1, 10)), JSON.stringify([{ a: 5, b: 7, kind: 'twin' }]));
+  assert.throws(() => core.enumerate([2, 3.5], 1, 20), /positive safe integers/);
+});
