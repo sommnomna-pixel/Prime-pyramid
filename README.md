@@ -64,3 +64,7 @@ The native Mersenne integer address logic is now isolated as a testable producti
 Quadratic column navigation also shares a tested column-to-slot function and a formula for the first valid tier. The research trail and deep-column analysis use the same column start and slot arithmetic as the pyramid's ring layout.
 
 The discovery evidence schema accepts a Mersenne prime result only when the two final residues agree, the bit-fold cross-check is identified, the iteration count is exactly p − 2, and the modulus expression matches the exponent. Otherwise the record remains an untested candidate.
+
+## Mersenne exponent reference catalogue
+
+All Mersenne-related views now use one shared, sorted 52-exponent snapshot instead of maintaining separate duplicate lists. The catalogue records its source and explicitly warns that an absent exponent is not evidence of novelty; the live GIMPS register must be checked before making any discovery claim. Automated checks confirm that every embedded exponent is prime and the list is strictly ascending and duplicate-free.
