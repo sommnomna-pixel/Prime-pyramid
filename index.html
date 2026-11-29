@@ -233,6 +233,38 @@ button{min-height:40px}
 <h3>Model notes</h3><p class="muted">Prime candidates above 5 must be coprime to 30, so only eight residues modulo 30 survive the 2·3·5 wheel. Surviving the wheel does not prove primality; every candidate is checked exactly by trial division.</p>
 </aside>
 </main>
+<script id="prime-classification-core">
+/* Deterministic Miller-Rabin for every JavaScript safe integer. */
+window.ppPrimeClassificationCore=(()=>{
+ 'use strict';
+ const small=[2,3,5,7,11,13,17,19,23,29,31,37];
+ const bases=[2n,325n,9375n,28178n,450775n,9780504n,1795265022n];
+ const LIMIT=1n<<64n;
+ function modPow(a,e,m){
+  let result=1n;a%=m;
+  while(e>0n){if(e&1n)result=result*a%m;a=a*a%m;e>>=1n}
+  return result;
+ }
+ function isPrime(n){
+  if(!Number.isSafeInteger(n)||n<2)return false;
+  for(const p of small){if(n===p)return true;if(n%p===0)return false}
+  const N=BigInt(n);
+  if(N>=LIMIT)return false;
+  let d=N-1n,s=0;
+  while((d&1n)===0n){d>>=1n;s++}
+  for(const base of bases){
+   const a=base%N;if(a===0n)continue;
+   let x=modPow(a,d,N);
+   if(x===1n||x===N-1n)continue;
+   let witness=true;
+   for(let r=1;r<s;r++){x=x*x%N;if(x===N-1n){witness=false;break}}
+   if(witness)return false;
+  }
+  return true;
+ }
+ return Object.freeze({isPrime,algorithm:'Deterministic Miller-Rabin',domain:'JavaScript safe integers',bases:bases.map(String)});
+})();
+</script>
 <script>(()=>{
 const canvas=document.getElementById('pyramid'),ctx=canvas.getContext('2d'),tiersEl=document.getElementById('tiers'),trackEl=document.getElementById('track');
 const W=canvas.width,H=canvas.height,apex={x:0,y:-1.25,z:0},base=[{x:-1,y:1,z:-1},{x:1,y:1,z:-1},{x:1,y:1,z:1},{x:-1,y:1,z:1}];
@@ -270,16 +302,7 @@ function modPowBig(a,e,m){let r=1n;a%=m;while(e>0n){if(e&1n)r=r*a%m;a=a*a%m;e>>=
 function isPrimeExact(n){
  if(!Number.isSafeInteger(n)||n<2)return false;
  if(primeFlags&&n<primeFlags.length)return !!primeFlags[n];
- const small=[2,3,5,7,11,13,17,19,23,29,31,37];
- for(const p of small){if(n===p)return true;if(n%p===0)return false}
- if(n>=18446744073709551616)return false;
- const N=BigInt(n);let d=N-1n,s=0;while((d&1n)===0n){d>>=1n;s++}
- for(const a0 of [2n,325n,9375n,28178n,450775n,9780504n,1795265022n]){
-  const a=a0%N;if(a===0n)continue;let x=modPowBig(a,d,N);if(x===1n||x===N-1n)continue;
-  let witness=true;for(let r=1;r<s;r++){x=x*x%N;if(x===N-1n){witness=false;break}}
-  if(witness)return false;
- }
- return true
+ return window.ppPrimeClassificationCore.isPrime(n);
 }
 function isPrime(n){return isPrimeExact(n)}
 function factor(n){
