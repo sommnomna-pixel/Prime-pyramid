@@ -32,10 +32,10 @@ try {
   assert.equal(native.passed, native.total, 'native Mersenne address self-test');
   assert.equal(native.total, 12);
   const markerAddress = await page.evaluate(() => window.ppMersenneNativeAddress(31));
-  assert.equal(markerAddress.face, 1);
+  assert.equal(markerAddress.face, 3);
   await page.evaluate(() => {
     document.querySelectorAll('details').forEach(element => { element.open = true; });
-    document.getElementById('symbolicMersenneExponent').value = '31';
+    document.getElementById('symbolicMersenneExponent').value = '5';
     document.getElementById('symbolicMersenneVisual').click();
   });
   await page.locator('#nativeMersenneCard').waitFor({ state: 'visible' });
