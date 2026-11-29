@@ -1913,7 +1913,7 @@ button{min-height:42px}
  <p style="font-size:11px;color:#b4cbe0;margin:6px 0 10px">Huge values are represented by exact mathematical descriptions and compact fingerprints, not forced into the ordinary pyramid's integer grid.</p>
  <label style="display:block;font-size:11px;color:#bcd2e9">Mersenne exponent p
  <input id="symbolicMersenneExponent" type="number" min="2" max="1000000000" step="1" value="127" style="display:block;box-sizing:border-box;width:100%;margin-top:4px;padding:9px;border-radius:8px;background:#07111e;border:1px solid #46617e;color:white;font-size:16px"></label>
- <button type="button" id="symbolicMersenneGo" style="margin-top:7px">Navigate Mₚ = 2ᵖ − 1</button>
+ <button type="button" id="symbolicMersenneGo" style="margin-top:7px">Generate symbolic address Mₚ = 2ᵖ − 1</button>
  <div id="symbolicMersenneResult" aria-live="polite" style="margin-top:8px;padding:9px;border-radius:8px;background:#10263b;font-size:11px;line-height:1.55">Enter an exponent to create its symbolic address.</div>
  <div style="height:1px;background:#29465b;margin:12px 0"></div>
  <label style="display:block;font-size:11px;color:#bcd2e9">Or enter an exact decimal integer
@@ -2198,11 +2198,20 @@ button{min-height:42px}
  }
  $('recordPrimeSymbolicOpen').addEventListener('click',()=>{panel.style.display='block';pInput.value=$('recordPrimeExponent').value||'127';mersenne(Number(pInput.value));panel.scrollIntoView({behavior:'smooth',block:'center'})});
  $('symbolicNavClose').addEventListener('click',()=>panel.style.display='none');
- $('symbolicMersenneGo').addEventListener('click',()=>mersenne(Number(pInput.value)));
+ $('symbolicMersenneGo').addEventListener('click',()=>{
+  try{
+   const raw=pInput.value.trim(),p=Number(raw);
+   if(!/^\\d+$/.test(raw)||!Number.isSafeInteger(p)||p<2||p>1000000000){mOut.textContent='Enter a whole-number exponent from 2 to 1,000,000,000.';return}
+   $('recordPrimeExponent').value=String(p);
+   mersenne(p);
+   mOut.scrollIntoView({behavior:'smooth',block:'nearest'});
+   $('symbolicMersenneGo').textContent='Address generated · M('+p+')';
+  }catch(err){mOut.textContent='Symbolic navigation failed: '+String(err&&err.message||err)}
+ });
  $('symbolicDecimalGo').addEventListener('click',decimal);
  $('symbolicCopyAddress').addEventListener('click',()=>{if(!addressText){mOut.textContent='Create a symbolic address first.';return}if(navigator.clipboard?.writeText)navigator.clipboard.writeText(addressText).then(()=>mOut.insertAdjacentHTML('beforeend','<br><b style="color:#8ee5bb">Address copied.</b>')).catch(()=>{mOut.textContent=addressText});else mOut.textContent=addressText});
  ordinary.addEventListener('click',()=>{if(ordinaryValue!==null&&typeof window.ppLocateIntegerWindow==='function')window.ppLocateIntegerWindow(ordinaryValue)});
- $('symbolicMersenneGo').addEventListener('click',()=>{ $('recordPrimeExponent').value=pInput.value; $('recordPrimeCheck').click(); });
+ 
  $('symbolicSaveAddress').addEventListener('click',()=>{
   if(!currentRecord){mOut.textContent='Create a symbolic address before saving.';return}
   const a=readBookmarks();if(!a.some(x=>x.canonical===currentRecord.canonical)){a.push({...currentRecord,savedAt:new Date().toISOString()});saveBookmarks(a)}
