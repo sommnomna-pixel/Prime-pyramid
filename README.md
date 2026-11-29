@@ -88,3 +88,5 @@ Selection history is retained locally on the current device (up to 500 entries).
 ## Chromium browser smoke tests
 
 The pull-request workflow now runs both the Node mathematical regression suite and a real Chromium smoke test. The browser test launches the page over a local HTTP server and exercises startup, the exported pyramid API, native Mersenne marker/detail-card placement (including exact-node versus scale-lens labelling), integer selection, keyboard history, Lucas–Lehmer worker completion, worker cancellation, mobile canvas visibility and uncaught runtime errors. The latest completed run passed both jobs. This is a focused smoke test, not a complete browser/device, screen-reader or visual-regression audit.
+
+The native Mersenne anchor is cached by exponent, origin and generated range. The 17 MB-scale BigInt for the largest supported exponent is therefore not rebuilt on every animation frame. The Chromium smoke test now asserts that repeated redraws do not increment the anchor-cache build count.
