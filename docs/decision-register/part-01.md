@@ -1,0 +1,1034 @@
+# Prime Pyramid — 5,000-decision register, part 01
+
+This part contains decisions 1–1000. Each decision is a design commitment or acceptance requirement for the named subsystem; it is not a claim that the capability has already shipped. Implementation status must be verified separately.
+
+## 1. Integer identity and canonical values
+
+- **D0001** — For **Integer identity and canonical values**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D0002** — For **Integer identity and canonical values**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D0003** — For **Integer identity and canonical values**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D0004** — For **Integer identity and canonical values**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D0005** — For **Integer identity and canonical values**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D0006** — For **Integer identity and canonical values**: Document the invariant that must remain true before and after every operation.
+- **D0007** — For **Integer identity and canonical values**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D0008** — For **Integer identity and canonical values**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D0009** — For **Integer identity and canonical values**: Never infer a mathematical result from a visual pattern or colour.
+- **D0010** — For **Integer identity and canonical values**: Separate computation from presentation so the result can be tested without a user interface.
+- **D0011** — For **Integer identity and canonical values**: Give every public operation a stable, documented input and output contract.
+- **D0012** — For **Integer identity and canonical values**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D0013** — For **Integer identity and canonical values**: Validate configuration at the point it enters the subsystem.
+- **D0014** — For **Integer identity and canonical values**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D0015** — For **Integer identity and canonical values**: Make ordering rules explicit and independent of object iteration order.
+- **D0016** — For **Integer identity and canonical values**: Define how the subsystem behaves when its input is empty.
+- **D0017** — For **Integer identity and canonical values**: Define how the subsystem behaves when only one valid item exists.
+- **D0018** — For **Integer identity and canonical values**: Preserve source precision and provenance when values move between layers.
+- **D0019** — For **Integer identity and canonical values**: Never silently truncate a value, collection, or computation.
+- **D0020** — For **Integer identity and canonical values**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D0021** — For **Integer identity and canonical values**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D0022** — For **Integer identity and canonical values**: Expose a concise explanation of why an operation succeeded or failed.
+- **D0023** — For **Integer identity and canonical values**: Return structured errors that can be handled without parsing human-readable messages.
+- **D0024** — For **Integer identity and canonical values**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D0025** — For **Integer identity and canonical values**: Keep recovery paths available after a recoverable error.
+- **D0026** — For **Integer identity and canonical values**: Make expensive operations cancellable when cancellation is meaningful.
+- **D0027** — For **Integer identity and canonical values**: Do not publish partial output as a completed result.
+- **D0028** — For **Integer identity and canonical values**: Mark provisional results and show what remains to be verified.
+- **D0029** — For **Integer identity and canonical values**: Attach a version to persistent records whose interpretation may change.
+- **D0030** — For **Integer identity and canonical values**: Validate imported or externally supplied records against a schema before use.
+- **D0031** — For **Integer identity and canonical values**: Keep derived values reproducible from their canonical inputs.
+- **D0032** — For **Integer identity and canonical values**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D0033** — For **Integer identity and canonical values**: Cache only when the cache key includes every input that affects the result.
+- **D0034** — For **Integer identity and canonical values**: Invalidate cached results whenever a dependency changes.
+- **D0035** — For **Integer identity and canonical values**: Bound cache size and define an eviction policy.
+- **D0036** — For **Integer identity and canonical values**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D0037** — For **Integer identity and canonical values**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D0038** — For **Integer identity and canonical values**: Keep long-running work off the main interaction thread.
+- **D0039** — For **Integer identity and canonical values**: Report progress in units that correspond to actual completed work.
+- **D0040** — For **Integer identity and canonical values**: Make progress monotonic unless a restart is explicitly announced.
+- **D0041** — For **Integer identity and canonical values**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D0042** — For **Integer identity and canonical values**: Validate checkpoint integrity before resuming a task.
+- **D0043** — For **Integer identity and canonical values**: Ensure cancellation leaves persistent state consistent.
+- **D0044** — For **Integer identity and canonical values**: Use deterministic seeds for any algorithm that includes randomness.
+- **D0045** — For **Integer identity and canonical values**: Record algorithm name and version when results depend on implementation details.
+- **D0046** — For **Integer identity and canonical values**: Cross-check critical calculations with an independent implementation or identity.
+- **D0047** — For **Integer identity and canonical values**: Include known-answer test vectors for canonical cases.
+- **D0048** — For **Integer identity and canonical values**: Add regression tests for every discovered defect.
+- **D0049** — For **Integer identity and canonical values**: Use property-based tests for invariants that span broad input ranges.
+- **D0050** — For **Integer identity and canonical values**: Test exact boundary cases rather than relying only on random examples.
+- **D0051** — For **Integer identity and canonical values**: Test invalid inputs as deliberately as valid inputs.
+- **D0052** — For **Integer identity and canonical values**: Test non-default configuration and origin settings.
+- **D0053** — For **Integer identity and canonical values**: Test very large inputs without converting them to unsafe numeric types.
+- **D0054** — For **Integer identity and canonical values**: Test the smallest supported runtime and the current supported runtime.
+- **D0055** — For **Integer identity and canonical values**: Keep test fixtures independent from production implementation details.
+- **D0056** — For **Integer identity and canonical values**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D0057** — For **Integer identity and canonical values**: Make the test command reproducible in local development and continuous integration.
+- **D0058** — For **Integer identity and canonical values**: Keep the subsystem usable when optional network services are unavailable.
+- **D0059** — For **Integer identity and canonical values**: Do not require an account or external service for core offline mathematics.
+- **D0060** — For **Integer identity and canonical values**: Treat network responses as untrusted data and validate them before use.
+- **D0061** — For **Integer identity and canonical values**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D0062** — For **Integer identity and canonical values**: Never retry a non-idempotent action without an idempotency strategy.
+- **D0063** — For **Integer identity and canonical values**: Do not send private user research or saved work to external services by default.
+- **D0064** — For **Integer identity and canonical values**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D0065** — For **Integer identity and canonical values**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D0066** — For **Integer identity and canonical values**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D0067** — For **Integer identity and canonical values**: Use least-privilege permissions for any connected service.
+- **D0068** — For **Integer identity and canonical values**: Escape untrusted text before inserting it into a document or user interface.
+- **D0069** — For **Integer identity and canonical values**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D0070** — For **Integer identity and canonical values**: Keep data retention and cleanup rules explicit.
+- **D0071** — For **Integer identity and canonical values**: Use accessible names for interactive controls.
+- **D0072** — For **Integer identity and canonical values**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D0073** — For **Integer identity and canonical values**: Show keyboard focus clearly without relying on colour alone.
+- **D0074** — For **Integer identity and canonical values**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D0075** — For **Integer identity and canonical values**: Respect reduced-motion preferences for nonessential animation.
+- **D0076** — For **Integer identity and canonical values**: Maintain readable contrast across the supported themes.
+- **D0077** — For **Integer identity and canonical values**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D0078** — For **Integer identity and canonical values**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D0079** — For **Integer identity and canonical values**: Keep controls large enough for reliable touch interaction.
+- **D0080** — For **Integer identity and canonical values**: Do not let overlays permanently obscure essential navigation or status.
+- **D0081** — For **Integer identity and canonical values**: Preserve user context when opening and closing detail panels.
+- **D0082** — For **Integer identity and canonical values**: Keep selection state separate from hover state.
+- **D0083** — For **Integer identity and canonical values**: Keep focus state separate from mathematical classification.
+- **D0084** — For **Integer identity and canonical values**: Make hit regions forgiving without changing the true underlying geometry.
+- **D0085** — For **Integer identity and canonical values**: Ensure zoom and camera changes do not change mathematical identity.
+- **D0086** — For **Integer identity and canonical values**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D0087** — For **Integer identity and canonical values**: Keep visual effects subordinate to the information they explain.
+- **D0088** — For **Integer identity and canonical values**: Use animation only when it communicates a meaningful state transition.
+- **D0089** — For **Integer identity and canonical values**: Provide a static or reduced-motion representation of animated information.
+- **D0090** — For **Integer identity and canonical values**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D0091** — For **Integer identity and canonical values**: Keep visual legends and scales consistent across related views.
+- **D0092** — For **Integer identity and canonical values**: Make every visual encoding traceable to a documented data field.
+- **D0093** — For **Integer identity and canonical values**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D0094** — For **Integer identity and canonical values**: Keep saved records independent from transient interface state.
+- **D0095** — For **Integer identity and canonical values**: Make export formats documented, versioned, and round-trip testable.
+- **D0096** — For **Integer identity and canonical values**: Include enough metadata in exports to reproduce the displayed result.
+- **D0097** — For **Integer identity and canonical values**: Do not silently overwrite a user's saved work.
+- **D0098** — For **Integer identity and canonical values**: Provide explicit conflict handling when two versions of a record differ.
+- **D0099** — For **Integer identity and canonical values**: Keep reference data separate from user-created data.
+- **D0100** — For **Integer identity and canonical values**: Record the source and retrieval date for external reference datasets.
+
+## 2. Pyramid ring arithmetic
+
+- **D0101** — For **Pyramid ring arithmetic**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D0102** — For **Pyramid ring arithmetic**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D0103** — For **Pyramid ring arithmetic**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D0104** — For **Pyramid ring arithmetic**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D0105** — For **Pyramid ring arithmetic**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D0106** — For **Pyramid ring arithmetic**: Document the invariant that must remain true before and after every operation.
+- **D0107** — For **Pyramid ring arithmetic**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D0108** — For **Pyramid ring arithmetic**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D0109** — For **Pyramid ring arithmetic**: Never infer a mathematical result from a visual pattern or colour.
+- **D0110** — For **Pyramid ring arithmetic**: Separate computation from presentation so the result can be tested without a user interface.
+- **D0111** — For **Pyramid ring arithmetic**: Give every public operation a stable, documented input and output contract.
+- **D0112** — For **Pyramid ring arithmetic**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D0113** — For **Pyramid ring arithmetic**: Validate configuration at the point it enters the subsystem.
+- **D0114** — For **Pyramid ring arithmetic**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D0115** — For **Pyramid ring arithmetic**: Make ordering rules explicit and independent of object iteration order.
+- **D0116** — For **Pyramid ring arithmetic**: Define how the subsystem behaves when its input is empty.
+- **D0117** — For **Pyramid ring arithmetic**: Define how the subsystem behaves when only one valid item exists.
+- **D0118** — For **Pyramid ring arithmetic**: Preserve source precision and provenance when values move between layers.
+- **D0119** — For **Pyramid ring arithmetic**: Never silently truncate a value, collection, or computation.
+- **D0120** — For **Pyramid ring arithmetic**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D0121** — For **Pyramid ring arithmetic**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D0122** — For **Pyramid ring arithmetic**: Expose a concise explanation of why an operation succeeded or failed.
+- **D0123** — For **Pyramid ring arithmetic**: Return structured errors that can be handled without parsing human-readable messages.
+- **D0124** — For **Pyramid ring arithmetic**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D0125** — For **Pyramid ring arithmetic**: Keep recovery paths available after a recoverable error.
+- **D0126** — For **Pyramid ring arithmetic**: Make expensive operations cancellable when cancellation is meaningful.
+- **D0127** — For **Pyramid ring arithmetic**: Do not publish partial output as a completed result.
+- **D0128** — For **Pyramid ring arithmetic**: Mark provisional results and show what remains to be verified.
+- **D0129** — For **Pyramid ring arithmetic**: Attach a version to persistent records whose interpretation may change.
+- **D0130** — For **Pyramid ring arithmetic**: Validate imported or externally supplied records against a schema before use.
+- **D0131** — For **Pyramid ring arithmetic**: Keep derived values reproducible from their canonical inputs.
+- **D0132** — For **Pyramid ring arithmetic**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D0133** — For **Pyramid ring arithmetic**: Cache only when the cache key includes every input that affects the result.
+- **D0134** — For **Pyramid ring arithmetic**: Invalidate cached results whenever a dependency changes.
+- **D0135** — For **Pyramid ring arithmetic**: Bound cache size and define an eviction policy.
+- **D0136** — For **Pyramid ring arithmetic**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D0137** — For **Pyramid ring arithmetic**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D0138** — For **Pyramid ring arithmetic**: Keep long-running work off the main interaction thread.
+- **D0139** — For **Pyramid ring arithmetic**: Report progress in units that correspond to actual completed work.
+- **D0140** — For **Pyramid ring arithmetic**: Make progress monotonic unless a restart is explicitly announced.
+- **D0141** — For **Pyramid ring arithmetic**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D0142** — For **Pyramid ring arithmetic**: Validate checkpoint integrity before resuming a task.
+- **D0143** — For **Pyramid ring arithmetic**: Ensure cancellation leaves persistent state consistent.
+- **D0144** — For **Pyramid ring arithmetic**: Use deterministic seeds for any algorithm that includes randomness.
+- **D0145** — For **Pyramid ring arithmetic**: Record algorithm name and version when results depend on implementation details.
+- **D0146** — For **Pyramid ring arithmetic**: Cross-check critical calculations with an independent implementation or identity.
+- **D0147** — For **Pyramid ring arithmetic**: Include known-answer test vectors for canonical cases.
+- **D0148** — For **Pyramid ring arithmetic**: Add regression tests for every discovered defect.
+- **D0149** — For **Pyramid ring arithmetic**: Use property-based tests for invariants that span broad input ranges.
+- **D0150** — For **Pyramid ring arithmetic**: Test exact boundary cases rather than relying only on random examples.
+- **D0151** — For **Pyramid ring arithmetic**: Test invalid inputs as deliberately as valid inputs.
+- **D0152** — For **Pyramid ring arithmetic**: Test non-default configuration and origin settings.
+- **D0153** — For **Pyramid ring arithmetic**: Test very large inputs without converting them to unsafe numeric types.
+- **D0154** — For **Pyramid ring arithmetic**: Test the smallest supported runtime and the current supported runtime.
+- **D0155** — For **Pyramid ring arithmetic**: Keep test fixtures independent from production implementation details.
+- **D0156** — For **Pyramid ring arithmetic**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D0157** — For **Pyramid ring arithmetic**: Make the test command reproducible in local development and continuous integration.
+- **D0158** — For **Pyramid ring arithmetic**: Keep the subsystem usable when optional network services are unavailable.
+- **D0159** — For **Pyramid ring arithmetic**: Do not require an account or external service for core offline mathematics.
+- **D0160** — For **Pyramid ring arithmetic**: Treat network responses as untrusted data and validate them before use.
+- **D0161** — For **Pyramid ring arithmetic**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D0162** — For **Pyramid ring arithmetic**: Never retry a non-idempotent action without an idempotency strategy.
+- **D0163** — For **Pyramid ring arithmetic**: Do not send private user research or saved work to external services by default.
+- **D0164** — For **Pyramid ring arithmetic**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D0165** — For **Pyramid ring arithmetic**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D0166** — For **Pyramid ring arithmetic**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D0167** — For **Pyramid ring arithmetic**: Use least-privilege permissions for any connected service.
+- **D0168** — For **Pyramid ring arithmetic**: Escape untrusted text before inserting it into a document or user interface.
+- **D0169** — For **Pyramid ring arithmetic**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D0170** — For **Pyramid ring arithmetic**: Keep data retention and cleanup rules explicit.
+- **D0171** — For **Pyramid ring arithmetic**: Use accessible names for interactive controls.
+- **D0172** — For **Pyramid ring arithmetic**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D0173** — For **Pyramid ring arithmetic**: Show keyboard focus clearly without relying on colour alone.
+- **D0174** — For **Pyramid ring arithmetic**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D0175** — For **Pyramid ring arithmetic**: Respect reduced-motion preferences for nonessential animation.
+- **D0176** — For **Pyramid ring arithmetic**: Maintain readable contrast across the supported themes.
+- **D0177** — For **Pyramid ring arithmetic**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D0178** — For **Pyramid ring arithmetic**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D0179** — For **Pyramid ring arithmetic**: Keep controls large enough for reliable touch interaction.
+- **D0180** — For **Pyramid ring arithmetic**: Do not let overlays permanently obscure essential navigation or status.
+- **D0181** — For **Pyramid ring arithmetic**: Preserve user context when opening and closing detail panels.
+- **D0182** — For **Pyramid ring arithmetic**: Keep selection state separate from hover state.
+- **D0183** — For **Pyramid ring arithmetic**: Keep focus state separate from mathematical classification.
+- **D0184** — For **Pyramid ring arithmetic**: Make hit regions forgiving without changing the true underlying geometry.
+- **D0185** — For **Pyramid ring arithmetic**: Ensure zoom and camera changes do not change mathematical identity.
+- **D0186** — For **Pyramid ring arithmetic**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D0187** — For **Pyramid ring arithmetic**: Keep visual effects subordinate to the information they explain.
+- **D0188** — For **Pyramid ring arithmetic**: Use animation only when it communicates a meaningful state transition.
+- **D0189** — For **Pyramid ring arithmetic**: Provide a static or reduced-motion representation of animated information.
+- **D0190** — For **Pyramid ring arithmetic**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D0191** — For **Pyramid ring arithmetic**: Keep visual legends and scales consistent across related views.
+- **D0192** — For **Pyramid ring arithmetic**: Make every visual encoding traceable to a documented data field.
+- **D0193** — For **Pyramid ring arithmetic**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D0194** — For **Pyramid ring arithmetic**: Keep saved records independent from transient interface state.
+- **D0195** — For **Pyramid ring arithmetic**: Make export formats documented, versioned, and round-trip testable.
+- **D0196** — For **Pyramid ring arithmetic**: Include enough metadata in exports to reproduce the displayed result.
+- **D0197** — For **Pyramid ring arithmetic**: Do not silently overwrite a user's saved work.
+- **D0198** — For **Pyramid ring arithmetic**: Provide explicit conflict handling when two versions of a record differ.
+- **D0199** — For **Pyramid ring arithmetic**: Keep reference data separate from user-created data.
+- **D0200** — For **Pyramid ring arithmetic**: Record the source and retrieval date for external reference datasets.
+
+## 3. Four-face slot geometry
+
+- **D0201** — For **Four-face slot geometry**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D0202** — For **Four-face slot geometry**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D0203** — For **Four-face slot geometry**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D0204** — For **Four-face slot geometry**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D0205** — For **Four-face slot geometry**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D0206** — For **Four-face slot geometry**: Document the invariant that must remain true before and after every operation.
+- **D0207** — For **Four-face slot geometry**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D0208** — For **Four-face slot geometry**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D0209** — For **Four-face slot geometry**: Never infer a mathematical result from a visual pattern or colour.
+- **D0210** — For **Four-face slot geometry**: Separate computation from presentation so the result can be tested without a user interface.
+- **D0211** — For **Four-face slot geometry**: Give every public operation a stable, documented input and output contract.
+- **D0212** — For **Four-face slot geometry**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D0213** — For **Four-face slot geometry**: Validate configuration at the point it enters the subsystem.
+- **D0214** — For **Four-face slot geometry**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D0215** — For **Four-face slot geometry**: Make ordering rules explicit and independent of object iteration order.
+- **D0216** — For **Four-face slot geometry**: Define how the subsystem behaves when its input is empty.
+- **D0217** — For **Four-face slot geometry**: Define how the subsystem behaves when only one valid item exists.
+- **D0218** — For **Four-face slot geometry**: Preserve source precision and provenance when values move between layers.
+- **D0219** — For **Four-face slot geometry**: Never silently truncate a value, collection, or computation.
+- **D0220** — For **Four-face slot geometry**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D0221** — For **Four-face slot geometry**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D0222** — For **Four-face slot geometry**: Expose a concise explanation of why an operation succeeded or failed.
+- **D0223** — For **Four-face slot geometry**: Return structured errors that can be handled without parsing human-readable messages.
+- **D0224** — For **Four-face slot geometry**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D0225** — For **Four-face slot geometry**: Keep recovery paths available after a recoverable error.
+- **D0226** — For **Four-face slot geometry**: Make expensive operations cancellable when cancellation is meaningful.
+- **D0227** — For **Four-face slot geometry**: Do not publish partial output as a completed result.
+- **D0228** — For **Four-face slot geometry**: Mark provisional results and show what remains to be verified.
+- **D0229** — For **Four-face slot geometry**: Attach a version to persistent records whose interpretation may change.
+- **D0230** — For **Four-face slot geometry**: Validate imported or externally supplied records against a schema before use.
+- **D0231** — For **Four-face slot geometry**: Keep derived values reproducible from their canonical inputs.
+- **D0232** — For **Four-face slot geometry**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D0233** — For **Four-face slot geometry**: Cache only when the cache key includes every input that affects the result.
+- **D0234** — For **Four-face slot geometry**: Invalidate cached results whenever a dependency changes.
+- **D0235** — For **Four-face slot geometry**: Bound cache size and define an eviction policy.
+- **D0236** — For **Four-face slot geometry**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D0237** — For **Four-face slot geometry**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D0238** — For **Four-face slot geometry**: Keep long-running work off the main interaction thread.
+- **D0239** — For **Four-face slot geometry**: Report progress in units that correspond to actual completed work.
+- **D0240** — For **Four-face slot geometry**: Make progress monotonic unless a restart is explicitly announced.
+- **D0241** — For **Four-face slot geometry**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D0242** — For **Four-face slot geometry**: Validate checkpoint integrity before resuming a task.
+- **D0243** — For **Four-face slot geometry**: Ensure cancellation leaves persistent state consistent.
+- **D0244** — For **Four-face slot geometry**: Use deterministic seeds for any algorithm that includes randomness.
+- **D0245** — For **Four-face slot geometry**: Record algorithm name and version when results depend on implementation details.
+- **D0246** — For **Four-face slot geometry**: Cross-check critical calculations with an independent implementation or identity.
+- **D0247** — For **Four-face slot geometry**: Include known-answer test vectors for canonical cases.
+- **D0248** — For **Four-face slot geometry**: Add regression tests for every discovered defect.
+- **D0249** — For **Four-face slot geometry**: Use property-based tests for invariants that span broad input ranges.
+- **D0250** — For **Four-face slot geometry**: Test exact boundary cases rather than relying only on random examples.
+- **D0251** — For **Four-face slot geometry**: Test invalid inputs as deliberately as valid inputs.
+- **D0252** — For **Four-face slot geometry**: Test non-default configuration and origin settings.
+- **D0253** — For **Four-face slot geometry**: Test very large inputs without converting them to unsafe numeric types.
+- **D0254** — For **Four-face slot geometry**: Test the smallest supported runtime and the current supported runtime.
+- **D0255** — For **Four-face slot geometry**: Keep test fixtures independent from production implementation details.
+- **D0256** — For **Four-face slot geometry**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D0257** — For **Four-face slot geometry**: Make the test command reproducible in local development and continuous integration.
+- **D0258** — For **Four-face slot geometry**: Keep the subsystem usable when optional network services are unavailable.
+- **D0259** — For **Four-face slot geometry**: Do not require an account or external service for core offline mathematics.
+- **D0260** — For **Four-face slot geometry**: Treat network responses as untrusted data and validate them before use.
+- **D0261** — For **Four-face slot geometry**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D0262** — For **Four-face slot geometry**: Never retry a non-idempotent action without an idempotency strategy.
+- **D0263** — For **Four-face slot geometry**: Do not send private user research or saved work to external services by default.
+- **D0264** — For **Four-face slot geometry**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D0265** — For **Four-face slot geometry**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D0266** — For **Four-face slot geometry**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D0267** — For **Four-face slot geometry**: Use least-privilege permissions for any connected service.
+- **D0268** — For **Four-face slot geometry**: Escape untrusted text before inserting it into a document or user interface.
+- **D0269** — For **Four-face slot geometry**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D0270** — For **Four-face slot geometry**: Keep data retention and cleanup rules explicit.
+- **D0271** — For **Four-face slot geometry**: Use accessible names for interactive controls.
+- **D0272** — For **Four-face slot geometry**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D0273** — For **Four-face slot geometry**: Show keyboard focus clearly without relying on colour alone.
+- **D0274** — For **Four-face slot geometry**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D0275** — For **Four-face slot geometry**: Respect reduced-motion preferences for nonessential animation.
+- **D0276** — For **Four-face slot geometry**: Maintain readable contrast across the supported themes.
+- **D0277** — For **Four-face slot geometry**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D0278** — For **Four-face slot geometry**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D0279** — For **Four-face slot geometry**: Keep controls large enough for reliable touch interaction.
+- **D0280** — For **Four-face slot geometry**: Do not let overlays permanently obscure essential navigation or status.
+- **D0281** — For **Four-face slot geometry**: Preserve user context when opening and closing detail panels.
+- **D0282** — For **Four-face slot geometry**: Keep selection state separate from hover state.
+- **D0283** — For **Four-face slot geometry**: Keep focus state separate from mathematical classification.
+- **D0284** — For **Four-face slot geometry**: Make hit regions forgiving without changing the true underlying geometry.
+- **D0285** — For **Four-face slot geometry**: Ensure zoom and camera changes do not change mathematical identity.
+- **D0286** — For **Four-face slot geometry**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D0287** — For **Four-face slot geometry**: Keep visual effects subordinate to the information they explain.
+- **D0288** — For **Four-face slot geometry**: Use animation only when it communicates a meaningful state transition.
+- **D0289** — For **Four-face slot geometry**: Provide a static or reduced-motion representation of animated information.
+- **D0290** — For **Four-face slot geometry**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D0291** — For **Four-face slot geometry**: Keep visual legends and scales consistent across related views.
+- **D0292** — For **Four-face slot geometry**: Make every visual encoding traceable to a documented data field.
+- **D0293** — For **Four-face slot geometry**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D0294** — For **Four-face slot geometry**: Keep saved records independent from transient interface state.
+- **D0295** — For **Four-face slot geometry**: Make export formats documented, versioned, and round-trip testable.
+- **D0296** — For **Four-face slot geometry**: Include enough metadata in exports to reproduce the displayed result.
+- **D0297** — For **Four-face slot geometry**: Do not silently overwrite a user's saved work.
+- **D0298** — For **Four-face slot geometry**: Provide explicit conflict handling when two versions of a record differ.
+- **D0299** — For **Four-face slot geometry**: Keep reference data separate from user-created data.
+- **D0300** — For **Four-face slot geometry**: Record the source and retrieval date for external reference datasets.
+
+## 4. Origin and coordinate transforms
+
+- **D0301** — For **Origin and coordinate transforms**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D0302** — For **Origin and coordinate transforms**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D0303** — For **Origin and coordinate transforms**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D0304** — For **Origin and coordinate transforms**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D0305** — For **Origin and coordinate transforms**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D0306** — For **Origin and coordinate transforms**: Document the invariant that must remain true before and after every operation.
+- **D0307** — For **Origin and coordinate transforms**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D0308** — For **Origin and coordinate transforms**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D0309** — For **Origin and coordinate transforms**: Never infer a mathematical result from a visual pattern or colour.
+- **D0310** — For **Origin and coordinate transforms**: Separate computation from presentation so the result can be tested without a user interface.
+- **D0311** — For **Origin and coordinate transforms**: Give every public operation a stable, documented input and output contract.
+- **D0312** — For **Origin and coordinate transforms**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D0313** — For **Origin and coordinate transforms**: Validate configuration at the point it enters the subsystem.
+- **D0314** — For **Origin and coordinate transforms**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D0315** — For **Origin and coordinate transforms**: Make ordering rules explicit and independent of object iteration order.
+- **D0316** — For **Origin and coordinate transforms**: Define how the subsystem behaves when its input is empty.
+- **D0317** — For **Origin and coordinate transforms**: Define how the subsystem behaves when only one valid item exists.
+- **D0318** — For **Origin and coordinate transforms**: Preserve source precision and provenance when values move between layers.
+- **D0319** — For **Origin and coordinate transforms**: Never silently truncate a value, collection, or computation.
+- **D0320** — For **Origin and coordinate transforms**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D0321** — For **Origin and coordinate transforms**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D0322** — For **Origin and coordinate transforms**: Expose a concise explanation of why an operation succeeded or failed.
+- **D0323** — For **Origin and coordinate transforms**: Return structured errors that can be handled without parsing human-readable messages.
+- **D0324** — For **Origin and coordinate transforms**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D0325** — For **Origin and coordinate transforms**: Keep recovery paths available after a recoverable error.
+- **D0326** — For **Origin and coordinate transforms**: Make expensive operations cancellable when cancellation is meaningful.
+- **D0327** — For **Origin and coordinate transforms**: Do not publish partial output as a completed result.
+- **D0328** — For **Origin and coordinate transforms**: Mark provisional results and show what remains to be verified.
+- **D0329** — For **Origin and coordinate transforms**: Attach a version to persistent records whose interpretation may change.
+- **D0330** — For **Origin and coordinate transforms**: Validate imported or externally supplied records against a schema before use.
+- **D0331** — For **Origin and coordinate transforms**: Keep derived values reproducible from their canonical inputs.
+- **D0332** — For **Origin and coordinate transforms**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D0333** — For **Origin and coordinate transforms**: Cache only when the cache key includes every input that affects the result.
+- **D0334** — For **Origin and coordinate transforms**: Invalidate cached results whenever a dependency changes.
+- **D0335** — For **Origin and coordinate transforms**: Bound cache size and define an eviction policy.
+- **D0336** — For **Origin and coordinate transforms**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D0337** — For **Origin and coordinate transforms**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D0338** — For **Origin and coordinate transforms**: Keep long-running work off the main interaction thread.
+- **D0339** — For **Origin and coordinate transforms**: Report progress in units that correspond to actual completed work.
+- **D0340** — For **Origin and coordinate transforms**: Make progress monotonic unless a restart is explicitly announced.
+- **D0341** — For **Origin and coordinate transforms**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D0342** — For **Origin and coordinate transforms**: Validate checkpoint integrity before resuming a task.
+- **D0343** — For **Origin and coordinate transforms**: Ensure cancellation leaves persistent state consistent.
+- **D0344** — For **Origin and coordinate transforms**: Use deterministic seeds for any algorithm that includes randomness.
+- **D0345** — For **Origin and coordinate transforms**: Record algorithm name and version when results depend on implementation details.
+- **D0346** — For **Origin and coordinate transforms**: Cross-check critical calculations with an independent implementation or identity.
+- **D0347** — For **Origin and coordinate transforms**: Include known-answer test vectors for canonical cases.
+- **D0348** — For **Origin and coordinate transforms**: Add regression tests for every discovered defect.
+- **D0349** — For **Origin and coordinate transforms**: Use property-based tests for invariants that span broad input ranges.
+- **D0350** — For **Origin and coordinate transforms**: Test exact boundary cases rather than relying only on random examples.
+- **D0351** — For **Origin and coordinate transforms**: Test invalid inputs as deliberately as valid inputs.
+- **D0352** — For **Origin and coordinate transforms**: Test non-default configuration and origin settings.
+- **D0353** — For **Origin and coordinate transforms**: Test very large inputs without converting them to unsafe numeric types.
+- **D0354** — For **Origin and coordinate transforms**: Test the smallest supported runtime and the current supported runtime.
+- **D0355** — For **Origin and coordinate transforms**: Keep test fixtures independent from production implementation details.
+- **D0356** — For **Origin and coordinate transforms**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D0357** — For **Origin and coordinate transforms**: Make the test command reproducible in local development and continuous integration.
+- **D0358** — For **Origin and coordinate transforms**: Keep the subsystem usable when optional network services are unavailable.
+- **D0359** — For **Origin and coordinate transforms**: Do not require an account or external service for core offline mathematics.
+- **D0360** — For **Origin and coordinate transforms**: Treat network responses as untrusted data and validate them before use.
+- **D0361** — For **Origin and coordinate transforms**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D0362** — For **Origin and coordinate transforms**: Never retry a non-idempotent action without an idempotency strategy.
+- **D0363** — For **Origin and coordinate transforms**: Do not send private user research or saved work to external services by default.
+- **D0364** — For **Origin and coordinate transforms**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D0365** — For **Origin and coordinate transforms**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D0366** — For **Origin and coordinate transforms**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D0367** — For **Origin and coordinate transforms**: Use least-privilege permissions for any connected service.
+- **D0368** — For **Origin and coordinate transforms**: Escape untrusted text before inserting it into a document or user interface.
+- **D0369** — For **Origin and coordinate transforms**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D0370** — For **Origin and coordinate transforms**: Keep data retention and cleanup rules explicit.
+- **D0371** — For **Origin and coordinate transforms**: Use accessible names for interactive controls.
+- **D0372** — For **Origin and coordinate transforms**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D0373** — For **Origin and coordinate transforms**: Show keyboard focus clearly without relying on colour alone.
+- **D0374** — For **Origin and coordinate transforms**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D0375** — For **Origin and coordinate transforms**: Respect reduced-motion preferences for nonessential animation.
+- **D0376** — For **Origin and coordinate transforms**: Maintain readable contrast across the supported themes.
+- **D0377** — For **Origin and coordinate transforms**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D0378** — For **Origin and coordinate transforms**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D0379** — For **Origin and coordinate transforms**: Keep controls large enough for reliable touch interaction.
+- **D0380** — For **Origin and coordinate transforms**: Do not let overlays permanently obscure essential navigation or status.
+- **D0381** — For **Origin and coordinate transforms**: Preserve user context when opening and closing detail panels.
+- **D0382** — For **Origin and coordinate transforms**: Keep selection state separate from hover state.
+- **D0383** — For **Origin and coordinate transforms**: Keep focus state separate from mathematical classification.
+- **D0384** — For **Origin and coordinate transforms**: Make hit regions forgiving without changing the true underlying geometry.
+- **D0385** — For **Origin and coordinate transforms**: Ensure zoom and camera changes do not change mathematical identity.
+- **D0386** — For **Origin and coordinate transforms**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D0387** — For **Origin and coordinate transforms**: Keep visual effects subordinate to the information they explain.
+- **D0388** — For **Origin and coordinate transforms**: Use animation only when it communicates a meaningful state transition.
+- **D0389** — For **Origin and coordinate transforms**: Provide a static or reduced-motion representation of animated information.
+- **D0390** — For **Origin and coordinate transforms**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D0391** — For **Origin and coordinate transforms**: Keep visual legends and scales consistent across related views.
+- **D0392** — For **Origin and coordinate transforms**: Make every visual encoding traceable to a documented data field.
+- **D0393** — For **Origin and coordinate transforms**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D0394** — For **Origin and coordinate transforms**: Keep saved records independent from transient interface state.
+- **D0395** — For **Origin and coordinate transforms**: Make export formats documented, versioned, and round-trip testable.
+- **D0396** — For **Origin and coordinate transforms**: Include enough metadata in exports to reproduce the displayed result.
+- **D0397** — For **Origin and coordinate transforms**: Do not silently overwrite a user's saved work.
+- **D0398** — For **Origin and coordinate transforms**: Provide explicit conflict handling when two versions of a record differ.
+- **D0399** — For **Origin and coordinate transforms**: Keep reference data separate from user-created data.
+- **D0400** — For **Origin and coordinate transforms**: Record the source and retrieval date for external reference datasets.
+
+## 5. Mersenne integer representation
+
+- **D0401** — For **Mersenne integer representation**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D0402** — For **Mersenne integer representation**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D0403** — For **Mersenne integer representation**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D0404** — For **Mersenne integer representation**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D0405** — For **Mersenne integer representation**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D0406** — For **Mersenne integer representation**: Document the invariant that must remain true before and after every operation.
+- **D0407** — For **Mersenne integer representation**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D0408** — For **Mersenne integer representation**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D0409** — For **Mersenne integer representation**: Never infer a mathematical result from a visual pattern or colour.
+- **D0410** — For **Mersenne integer representation**: Separate computation from presentation so the result can be tested without a user interface.
+- **D0411** — For **Mersenne integer representation**: Give every public operation a stable, documented input and output contract.
+- **D0412** — For **Mersenne integer representation**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D0413** — For **Mersenne integer representation**: Validate configuration at the point it enters the subsystem.
+- **D0414** — For **Mersenne integer representation**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D0415** — For **Mersenne integer representation**: Make ordering rules explicit and independent of object iteration order.
+- **D0416** — For **Mersenne integer representation**: Define how the subsystem behaves when its input is empty.
+- **D0417** — For **Mersenne integer representation**: Define how the subsystem behaves when only one valid item exists.
+- **D0418** — For **Mersenne integer representation**: Preserve source precision and provenance when values move between layers.
+- **D0419** — For **Mersenne integer representation**: Never silently truncate a value, collection, or computation.
+- **D0420** — For **Mersenne integer representation**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D0421** — For **Mersenne integer representation**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D0422** — For **Mersenne integer representation**: Expose a concise explanation of why an operation succeeded or failed.
+- **D0423** — For **Mersenne integer representation**: Return structured errors that can be handled without parsing human-readable messages.
+- **D0424** — For **Mersenne integer representation**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D0425** — For **Mersenne integer representation**: Keep recovery paths available after a recoverable error.
+- **D0426** — For **Mersenne integer representation**: Make expensive operations cancellable when cancellation is meaningful.
+- **D0427** — For **Mersenne integer representation**: Do not publish partial output as a completed result.
+- **D0428** — For **Mersenne integer representation**: Mark provisional results and show what remains to be verified.
+- **D0429** — For **Mersenne integer representation**: Attach a version to persistent records whose interpretation may change.
+- **D0430** — For **Mersenne integer representation**: Validate imported or externally supplied records against a schema before use.
+- **D0431** — For **Mersenne integer representation**: Keep derived values reproducible from their canonical inputs.
+- **D0432** — For **Mersenne integer representation**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D0433** — For **Mersenne integer representation**: Cache only when the cache key includes every input that affects the result.
+- **D0434** — For **Mersenne integer representation**: Invalidate cached results whenever a dependency changes.
+- **D0435** — For **Mersenne integer representation**: Bound cache size and define an eviction policy.
+- **D0436** — For **Mersenne integer representation**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D0437** — For **Mersenne integer representation**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D0438** — For **Mersenne integer representation**: Keep long-running work off the main interaction thread.
+- **D0439** — For **Mersenne integer representation**: Report progress in units that correspond to actual completed work.
+- **D0440** — For **Mersenne integer representation**: Make progress monotonic unless a restart is explicitly announced.
+- **D0441** — For **Mersenne integer representation**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D0442** — For **Mersenne integer representation**: Validate checkpoint integrity before resuming a task.
+- **D0443** — For **Mersenne integer representation**: Ensure cancellation leaves persistent state consistent.
+- **D0444** — For **Mersenne integer representation**: Use deterministic seeds for any algorithm that includes randomness.
+- **D0445** — For **Mersenne integer representation**: Record algorithm name and version when results depend on implementation details.
+- **D0446** — For **Mersenne integer representation**: Cross-check critical calculations with an independent implementation or identity.
+- **D0447** — For **Mersenne integer representation**: Include known-answer test vectors for canonical cases.
+- **D0448** — For **Mersenne integer representation**: Add regression tests for every discovered defect.
+- **D0449** — For **Mersenne integer representation**: Use property-based tests for invariants that span broad input ranges.
+- **D0450** — For **Mersenne integer representation**: Test exact boundary cases rather than relying only on random examples.
+- **D0451** — For **Mersenne integer representation**: Test invalid inputs as deliberately as valid inputs.
+- **D0452** — For **Mersenne integer representation**: Test non-default configuration and origin settings.
+- **D0453** — For **Mersenne integer representation**: Test very large inputs without converting them to unsafe numeric types.
+- **D0454** — For **Mersenne integer representation**: Test the smallest supported runtime and the current supported runtime.
+- **D0455** — For **Mersenne integer representation**: Keep test fixtures independent from production implementation details.
+- **D0456** — For **Mersenne integer representation**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D0457** — For **Mersenne integer representation**: Make the test command reproducible in local development and continuous integration.
+- **D0458** — For **Mersenne integer representation**: Keep the subsystem usable when optional network services are unavailable.
+- **D0459** — For **Mersenne integer representation**: Do not require an account or external service for core offline mathematics.
+- **D0460** — For **Mersenne integer representation**: Treat network responses as untrusted data and validate them before use.
+- **D0461** — For **Mersenne integer representation**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D0462** — For **Mersenne integer representation**: Never retry a non-idempotent action without an idempotency strategy.
+- **D0463** — For **Mersenne integer representation**: Do not send private user research or saved work to external services by default.
+- **D0464** — For **Mersenne integer representation**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D0465** — For **Mersenne integer representation**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D0466** — For **Mersenne integer representation**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D0467** — For **Mersenne integer representation**: Use least-privilege permissions for any connected service.
+- **D0468** — For **Mersenne integer representation**: Escape untrusted text before inserting it into a document or user interface.
+- **D0469** — For **Mersenne integer representation**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D0470** — For **Mersenne integer representation**: Keep data retention and cleanup rules explicit.
+- **D0471** — For **Mersenne integer representation**: Use accessible names for interactive controls.
+- **D0472** — For **Mersenne integer representation**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D0473** — For **Mersenne integer representation**: Show keyboard focus clearly without relying on colour alone.
+- **D0474** — For **Mersenne integer representation**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D0475** — For **Mersenne integer representation**: Respect reduced-motion preferences for nonessential animation.
+- **D0476** — For **Mersenne integer representation**: Maintain readable contrast across the supported themes.
+- **D0477** — For **Mersenne integer representation**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D0478** — For **Mersenne integer representation**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D0479** — For **Mersenne integer representation**: Keep controls large enough for reliable touch interaction.
+- **D0480** — For **Mersenne integer representation**: Do not let overlays permanently obscure essential navigation or status.
+- **D0481** — For **Mersenne integer representation**: Preserve user context when opening and closing detail panels.
+- **D0482** — For **Mersenne integer representation**: Keep selection state separate from hover state.
+- **D0483** — For **Mersenne integer representation**: Keep focus state separate from mathematical classification.
+- **D0484** — For **Mersenne integer representation**: Make hit regions forgiving without changing the true underlying geometry.
+- **D0485** — For **Mersenne integer representation**: Ensure zoom and camera changes do not change mathematical identity.
+- **D0486** — For **Mersenne integer representation**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D0487** — For **Mersenne integer representation**: Keep visual effects subordinate to the information they explain.
+- **D0488** — For **Mersenne integer representation**: Use animation only when it communicates a meaningful state transition.
+- **D0489** — For **Mersenne integer representation**: Provide a static or reduced-motion representation of animated information.
+- **D0490** — For **Mersenne integer representation**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D0491** — For **Mersenne integer representation**: Keep visual legends and scales consistent across related views.
+- **D0492** — For **Mersenne integer representation**: Make every visual encoding traceable to a documented data field.
+- **D0493** — For **Mersenne integer representation**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D0494** — For **Mersenne integer representation**: Keep saved records independent from transient interface state.
+- **D0495** — For **Mersenne integer representation**: Make export formats documented, versioned, and round-trip testable.
+- **D0496** — For **Mersenne integer representation**: Include enough metadata in exports to reproduce the displayed result.
+- **D0497** — For **Mersenne integer representation**: Do not silently overwrite a user's saved work.
+- **D0498** — For **Mersenne integer representation**: Provide explicit conflict handling when two versions of a record differ.
+- **D0499** — For **Mersenne integer representation**: Keep reference data separate from user-created data.
+- **D0500** — For **Mersenne integer representation**: Record the source and retrieval date for external reference datasets.
+
+## 6. Mersenne exponent catalogue
+
+- **D0501** — For **Mersenne exponent catalogue**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D0502** — For **Mersenne exponent catalogue**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D0503** — For **Mersenne exponent catalogue**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D0504** — For **Mersenne exponent catalogue**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D0505** — For **Mersenne exponent catalogue**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D0506** — For **Mersenne exponent catalogue**: Document the invariant that must remain true before and after every operation.
+- **D0507** — For **Mersenne exponent catalogue**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D0508** — For **Mersenne exponent catalogue**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D0509** — For **Mersenne exponent catalogue**: Never infer a mathematical result from a visual pattern or colour.
+- **D0510** — For **Mersenne exponent catalogue**: Separate computation from presentation so the result can be tested without a user interface.
+- **D0511** — For **Mersenne exponent catalogue**: Give every public operation a stable, documented input and output contract.
+- **D0512** — For **Mersenne exponent catalogue**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D0513** — For **Mersenne exponent catalogue**: Validate configuration at the point it enters the subsystem.
+- **D0514** — For **Mersenne exponent catalogue**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D0515** — For **Mersenne exponent catalogue**: Make ordering rules explicit and independent of object iteration order.
+- **D0516** — For **Mersenne exponent catalogue**: Define how the subsystem behaves when its input is empty.
+- **D0517** — For **Mersenne exponent catalogue**: Define how the subsystem behaves when only one valid item exists.
+- **D0518** — For **Mersenne exponent catalogue**: Preserve source precision and provenance when values move between layers.
+- **D0519** — For **Mersenne exponent catalogue**: Never silently truncate a value, collection, or computation.
+- **D0520** — For **Mersenne exponent catalogue**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D0521** — For **Mersenne exponent catalogue**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D0522** — For **Mersenne exponent catalogue**: Expose a concise explanation of why an operation succeeded or failed.
+- **D0523** — For **Mersenne exponent catalogue**: Return structured errors that can be handled without parsing human-readable messages.
+- **D0524** — For **Mersenne exponent catalogue**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D0525** — For **Mersenne exponent catalogue**: Keep recovery paths available after a recoverable error.
+- **D0526** — For **Mersenne exponent catalogue**: Make expensive operations cancellable when cancellation is meaningful.
+- **D0527** — For **Mersenne exponent catalogue**: Do not publish partial output as a completed result.
+- **D0528** — For **Mersenne exponent catalogue**: Mark provisional results and show what remains to be verified.
+- **D0529** — For **Mersenne exponent catalogue**: Attach a version to persistent records whose interpretation may change.
+- **D0530** — For **Mersenne exponent catalogue**: Validate imported or externally supplied records against a schema before use.
+- **D0531** — For **Mersenne exponent catalogue**: Keep derived values reproducible from their canonical inputs.
+- **D0532** — For **Mersenne exponent catalogue**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D0533** — For **Mersenne exponent catalogue**: Cache only when the cache key includes every input that affects the result.
+- **D0534** — For **Mersenne exponent catalogue**: Invalidate cached results whenever a dependency changes.
+- **D0535** — For **Mersenne exponent catalogue**: Bound cache size and define an eviction policy.
+- **D0536** — For **Mersenne exponent catalogue**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D0537** — For **Mersenne exponent catalogue**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D0538** — For **Mersenne exponent catalogue**: Keep long-running work off the main interaction thread.
+- **D0539** — For **Mersenne exponent catalogue**: Report progress in units that correspond to actual completed work.
+- **D0540** — For **Mersenne exponent catalogue**: Make progress monotonic unless a restart is explicitly announced.
+- **D0541** — For **Mersenne exponent catalogue**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D0542** — For **Mersenne exponent catalogue**: Validate checkpoint integrity before resuming a task.
+- **D0543** — For **Mersenne exponent catalogue**: Ensure cancellation leaves persistent state consistent.
+- **D0544** — For **Mersenne exponent catalogue**: Use deterministic seeds for any algorithm that includes randomness.
+- **D0545** — For **Mersenne exponent catalogue**: Record algorithm name and version when results depend on implementation details.
+- **D0546** — For **Mersenne exponent catalogue**: Cross-check critical calculations with an independent implementation or identity.
+- **D0547** — For **Mersenne exponent catalogue**: Include known-answer test vectors for canonical cases.
+- **D0548** — For **Mersenne exponent catalogue**: Add regression tests for every discovered defect.
+- **D0549** — For **Mersenne exponent catalogue**: Use property-based tests for invariants that span broad input ranges.
+- **D0550** — For **Mersenne exponent catalogue**: Test exact boundary cases rather than relying only on random examples.
+- **D0551** — For **Mersenne exponent catalogue**: Test invalid inputs as deliberately as valid inputs.
+- **D0552** — For **Mersenne exponent catalogue**: Test non-default configuration and origin settings.
+- **D0553** — For **Mersenne exponent catalogue**: Test very large inputs without converting them to unsafe numeric types.
+- **D0554** — For **Mersenne exponent catalogue**: Test the smallest supported runtime and the current supported runtime.
+- **D0555** — For **Mersenne exponent catalogue**: Keep test fixtures independent from production implementation details.
+- **D0556** — For **Mersenne exponent catalogue**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D0557** — For **Mersenne exponent catalogue**: Make the test command reproducible in local development and continuous integration.
+- **D0558** — For **Mersenne exponent catalogue**: Keep the subsystem usable when optional network services are unavailable.
+- **D0559** — For **Mersenne exponent catalogue**: Do not require an account or external service for core offline mathematics.
+- **D0560** — For **Mersenne exponent catalogue**: Treat network responses as untrusted data and validate them before use.
+- **D0561** — For **Mersenne exponent catalogue**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D0562** — For **Mersenne exponent catalogue**: Never retry a non-idempotent action without an idempotency strategy.
+- **D0563** — For **Mersenne exponent catalogue**: Do not send private user research or saved work to external services by default.
+- **D0564** — For **Mersenne exponent catalogue**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D0565** — For **Mersenne exponent catalogue**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D0566** — For **Mersenne exponent catalogue**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D0567** — For **Mersenne exponent catalogue**: Use least-privilege permissions for any connected service.
+- **D0568** — For **Mersenne exponent catalogue**: Escape untrusted text before inserting it into a document or user interface.
+- **D0569** — For **Mersenne exponent catalogue**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D0570** — For **Mersenne exponent catalogue**: Keep data retention and cleanup rules explicit.
+- **D0571** — For **Mersenne exponent catalogue**: Use accessible names for interactive controls.
+- **D0572** — For **Mersenne exponent catalogue**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D0573** — For **Mersenne exponent catalogue**: Show keyboard focus clearly without relying on colour alone.
+- **D0574** — For **Mersenne exponent catalogue**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D0575** — For **Mersenne exponent catalogue**: Respect reduced-motion preferences for nonessential animation.
+- **D0576** — For **Mersenne exponent catalogue**: Maintain readable contrast across the supported themes.
+- **D0577** — For **Mersenne exponent catalogue**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D0578** — For **Mersenne exponent catalogue**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D0579** — For **Mersenne exponent catalogue**: Keep controls large enough for reliable touch interaction.
+- **D0580** — For **Mersenne exponent catalogue**: Do not let overlays permanently obscure essential navigation or status.
+- **D0581** — For **Mersenne exponent catalogue**: Preserve user context when opening and closing detail panels.
+- **D0582** — For **Mersenne exponent catalogue**: Keep selection state separate from hover state.
+- **D0583** — For **Mersenne exponent catalogue**: Keep focus state separate from mathematical classification.
+- **D0584** — For **Mersenne exponent catalogue**: Make hit regions forgiving without changing the true underlying geometry.
+- **D0585** — For **Mersenne exponent catalogue**: Ensure zoom and camera changes do not change mathematical identity.
+- **D0586** — For **Mersenne exponent catalogue**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D0587** — For **Mersenne exponent catalogue**: Keep visual effects subordinate to the information they explain.
+- **D0588** — For **Mersenne exponent catalogue**: Use animation only when it communicates a meaningful state transition.
+- **D0589** — For **Mersenne exponent catalogue**: Provide a static or reduced-motion representation of animated information.
+- **D0590** — For **Mersenne exponent catalogue**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D0591** — For **Mersenne exponent catalogue**: Keep visual legends and scales consistent across related views.
+- **D0592** — For **Mersenne exponent catalogue**: Make every visual encoding traceable to a documented data field.
+- **D0593** — For **Mersenne exponent catalogue**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D0594** — For **Mersenne exponent catalogue**: Keep saved records independent from transient interface state.
+- **D0595** — For **Mersenne exponent catalogue**: Make export formats documented, versioned, and round-trip testable.
+- **D0596** — For **Mersenne exponent catalogue**: Include enough metadata in exports to reproduce the displayed result.
+- **D0597** — For **Mersenne exponent catalogue**: Do not silently overwrite a user's saved work.
+- **D0598** — For **Mersenne exponent catalogue**: Provide explicit conflict handling when two versions of a record differ.
+- **D0599** — For **Mersenne exponent catalogue**: Keep reference data separate from user-created data.
+- **D0600** — For **Mersenne exponent catalogue**: Record the source and retrieval date for external reference datasets.
+
+## 7. Lucas–Lehmer proof engine
+
+- **D0601** — For **Lucas–Lehmer proof engine**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D0602** — For **Lucas–Lehmer proof engine**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D0603** — For **Lucas–Lehmer proof engine**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D0604** — For **Lucas–Lehmer proof engine**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D0605** — For **Lucas–Lehmer proof engine**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D0606** — For **Lucas–Lehmer proof engine**: Document the invariant that must remain true before and after every operation.
+- **D0607** — For **Lucas–Lehmer proof engine**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D0608** — For **Lucas–Lehmer proof engine**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D0609** — For **Lucas–Lehmer proof engine**: Never infer a mathematical result from a visual pattern or colour.
+- **D0610** — For **Lucas–Lehmer proof engine**: Separate computation from presentation so the result can be tested without a user interface.
+- **D0611** — For **Lucas–Lehmer proof engine**: Give every public operation a stable, documented input and output contract.
+- **D0612** — For **Lucas–Lehmer proof engine**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D0613** — For **Lucas–Lehmer proof engine**: Validate configuration at the point it enters the subsystem.
+- **D0614** — For **Lucas–Lehmer proof engine**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D0615** — For **Lucas–Lehmer proof engine**: Make ordering rules explicit and independent of object iteration order.
+- **D0616** — For **Lucas–Lehmer proof engine**: Define how the subsystem behaves when its input is empty.
+- **D0617** — For **Lucas–Lehmer proof engine**: Define how the subsystem behaves when only one valid item exists.
+- **D0618** — For **Lucas–Lehmer proof engine**: Preserve source precision and provenance when values move between layers.
+- **D0619** — For **Lucas–Lehmer proof engine**: Never silently truncate a value, collection, or computation.
+- **D0620** — For **Lucas–Lehmer proof engine**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D0621** — For **Lucas–Lehmer proof engine**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D0622** — For **Lucas–Lehmer proof engine**: Expose a concise explanation of why an operation succeeded or failed.
+- **D0623** — For **Lucas–Lehmer proof engine**: Return structured errors that can be handled without parsing human-readable messages.
+- **D0624** — For **Lucas–Lehmer proof engine**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D0625** — For **Lucas–Lehmer proof engine**: Keep recovery paths available after a recoverable error.
+- **D0626** — For **Lucas–Lehmer proof engine**: Make expensive operations cancellable when cancellation is meaningful.
+- **D0627** — For **Lucas–Lehmer proof engine**: Do not publish partial output as a completed result.
+- **D0628** — For **Lucas–Lehmer proof engine**: Mark provisional results and show what remains to be verified.
+- **D0629** — For **Lucas–Lehmer proof engine**: Attach a version to persistent records whose interpretation may change.
+- **D0630** — For **Lucas–Lehmer proof engine**: Validate imported or externally supplied records against a schema before use.
+- **D0631** — For **Lucas–Lehmer proof engine**: Keep derived values reproducible from their canonical inputs.
+- **D0632** — For **Lucas–Lehmer proof engine**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D0633** — For **Lucas–Lehmer proof engine**: Cache only when the cache key includes every input that affects the result.
+- **D0634** — For **Lucas–Lehmer proof engine**: Invalidate cached results whenever a dependency changes.
+- **D0635** — For **Lucas–Lehmer proof engine**: Bound cache size and define an eviction policy.
+- **D0636** — For **Lucas–Lehmer proof engine**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D0637** — For **Lucas–Lehmer proof engine**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D0638** — For **Lucas–Lehmer proof engine**: Keep long-running work off the main interaction thread.
+- **D0639** — For **Lucas–Lehmer proof engine**: Report progress in units that correspond to actual completed work.
+- **D0640** — For **Lucas–Lehmer proof engine**: Make progress monotonic unless a restart is explicitly announced.
+- **D0641** — For **Lucas–Lehmer proof engine**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D0642** — For **Lucas–Lehmer proof engine**: Validate checkpoint integrity before resuming a task.
+- **D0643** — For **Lucas–Lehmer proof engine**: Ensure cancellation leaves persistent state consistent.
+- **D0644** — For **Lucas–Lehmer proof engine**: Use deterministic seeds for any algorithm that includes randomness.
+- **D0645** — For **Lucas–Lehmer proof engine**: Record algorithm name and version when results depend on implementation details.
+- **D0646** — For **Lucas–Lehmer proof engine**: Cross-check critical calculations with an independent implementation or identity.
+- **D0647** — For **Lucas–Lehmer proof engine**: Include known-answer test vectors for canonical cases.
+- **D0648** — For **Lucas–Lehmer proof engine**: Add regression tests for every discovered defect.
+- **D0649** — For **Lucas–Lehmer proof engine**: Use property-based tests for invariants that span broad input ranges.
+- **D0650** — For **Lucas–Lehmer proof engine**: Test exact boundary cases rather than relying only on random examples.
+- **D0651** — For **Lucas–Lehmer proof engine**: Test invalid inputs as deliberately as valid inputs.
+- **D0652** — For **Lucas–Lehmer proof engine**: Test non-default configuration and origin settings.
+- **D0653** — For **Lucas–Lehmer proof engine**: Test very large inputs without converting them to unsafe numeric types.
+- **D0654** — For **Lucas–Lehmer proof engine**: Test the smallest supported runtime and the current supported runtime.
+- **D0655** — For **Lucas–Lehmer proof engine**: Keep test fixtures independent from production implementation details.
+- **D0656** — For **Lucas–Lehmer proof engine**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D0657** — For **Lucas–Lehmer proof engine**: Make the test command reproducible in local development and continuous integration.
+- **D0658** — For **Lucas–Lehmer proof engine**: Keep the subsystem usable when optional network services are unavailable.
+- **D0659** — For **Lucas–Lehmer proof engine**: Do not require an account or external service for core offline mathematics.
+- **D0660** — For **Lucas–Lehmer proof engine**: Treat network responses as untrusted data and validate them before use.
+- **D0661** — For **Lucas–Lehmer proof engine**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D0662** — For **Lucas–Lehmer proof engine**: Never retry a non-idempotent action without an idempotency strategy.
+- **D0663** — For **Lucas–Lehmer proof engine**: Do not send private user research or saved work to external services by default.
+- **D0664** — For **Lucas–Lehmer proof engine**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D0665** — For **Lucas–Lehmer proof engine**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D0666** — For **Lucas–Lehmer proof engine**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D0667** — For **Lucas–Lehmer proof engine**: Use least-privilege permissions for any connected service.
+- **D0668** — For **Lucas–Lehmer proof engine**: Escape untrusted text before inserting it into a document or user interface.
+- **D0669** — For **Lucas–Lehmer proof engine**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D0670** — For **Lucas–Lehmer proof engine**: Keep data retention and cleanup rules explicit.
+- **D0671** — For **Lucas–Lehmer proof engine**: Use accessible names for interactive controls.
+- **D0672** — For **Lucas–Lehmer proof engine**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D0673** — For **Lucas–Lehmer proof engine**: Show keyboard focus clearly without relying on colour alone.
+- **D0674** — For **Lucas–Lehmer proof engine**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D0675** — For **Lucas–Lehmer proof engine**: Respect reduced-motion preferences for nonessential animation.
+- **D0676** — For **Lucas–Lehmer proof engine**: Maintain readable contrast across the supported themes.
+- **D0677** — For **Lucas–Lehmer proof engine**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D0678** — For **Lucas–Lehmer proof engine**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D0679** — For **Lucas–Lehmer proof engine**: Keep controls large enough for reliable touch interaction.
+- **D0680** — For **Lucas–Lehmer proof engine**: Do not let overlays permanently obscure essential navigation or status.
+- **D0681** — For **Lucas–Lehmer proof engine**: Preserve user context when opening and closing detail panels.
+- **D0682** — For **Lucas–Lehmer proof engine**: Keep selection state separate from hover state.
+- **D0683** — For **Lucas–Lehmer proof engine**: Keep focus state separate from mathematical classification.
+- **D0684** — For **Lucas–Lehmer proof engine**: Make hit regions forgiving without changing the true underlying geometry.
+- **D0685** — For **Lucas–Lehmer proof engine**: Ensure zoom and camera changes do not change mathematical identity.
+- **D0686** — For **Lucas–Lehmer proof engine**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D0687** — For **Lucas–Lehmer proof engine**: Keep visual effects subordinate to the information they explain.
+- **D0688** — For **Lucas–Lehmer proof engine**: Use animation only when it communicates a meaningful state transition.
+- **D0689** — For **Lucas–Lehmer proof engine**: Provide a static or reduced-motion representation of animated information.
+- **D0690** — For **Lucas–Lehmer proof engine**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D0691** — For **Lucas–Lehmer proof engine**: Keep visual legends and scales consistent across related views.
+- **D0692** — For **Lucas–Lehmer proof engine**: Make every visual encoding traceable to a documented data field.
+- **D0693** — For **Lucas–Lehmer proof engine**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D0694** — For **Lucas–Lehmer proof engine**: Keep saved records independent from transient interface state.
+- **D0695** — For **Lucas–Lehmer proof engine**: Make export formats documented, versioned, and round-trip testable.
+- **D0696** — For **Lucas–Lehmer proof engine**: Include enough metadata in exports to reproduce the displayed result.
+- **D0697** — For **Lucas–Lehmer proof engine**: Do not silently overwrite a user's saved work.
+- **D0698** — For **Lucas–Lehmer proof engine**: Provide explicit conflict handling when two versions of a record differ.
+- **D0699** — For **Lucas–Lehmer proof engine**: Keep reference data separate from user-created data.
+- **D0700** — For **Lucas–Lehmer proof engine**: Record the source and retrieval date for external reference datasets.
+
+## 8. General primality classification
+
+- **D0701** — For **General primality classification**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D0702** — For **General primality classification**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D0703** — For **General primality classification**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D0704** — For **General primality classification**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D0705** — For **General primality classification**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D0706** — For **General primality classification**: Document the invariant that must remain true before and after every operation.
+- **D0707** — For **General primality classification**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D0708** — For **General primality classification**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D0709** — For **General primality classification**: Never infer a mathematical result from a visual pattern or colour.
+- **D0710** — For **General primality classification**: Separate computation from presentation so the result can be tested without a user interface.
+- **D0711** — For **General primality classification**: Give every public operation a stable, documented input and output contract.
+- **D0712** — For **General primality classification**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D0713** — For **General primality classification**: Validate configuration at the point it enters the subsystem.
+- **D0714** — For **General primality classification**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D0715** — For **General primality classification**: Make ordering rules explicit and independent of object iteration order.
+- **D0716** — For **General primality classification**: Define how the subsystem behaves when its input is empty.
+- **D0717** — For **General primality classification**: Define how the subsystem behaves when only one valid item exists.
+- **D0718** — For **General primality classification**: Preserve source precision and provenance when values move between layers.
+- **D0719** — For **General primality classification**: Never silently truncate a value, collection, or computation.
+- **D0720** — For **General primality classification**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D0721** — For **General primality classification**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D0722** — For **General primality classification**: Expose a concise explanation of why an operation succeeded or failed.
+- **D0723** — For **General primality classification**: Return structured errors that can be handled without parsing human-readable messages.
+- **D0724** — For **General primality classification**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D0725** — For **General primality classification**: Keep recovery paths available after a recoverable error.
+- **D0726** — For **General primality classification**: Make expensive operations cancellable when cancellation is meaningful.
+- **D0727** — For **General primality classification**: Do not publish partial output as a completed result.
+- **D0728** — For **General primality classification**: Mark provisional results and show what remains to be verified.
+- **D0729** — For **General primality classification**: Attach a version to persistent records whose interpretation may change.
+- **D0730** — For **General primality classification**: Validate imported or externally supplied records against a schema before use.
+- **D0731** — For **General primality classification**: Keep derived values reproducible from their canonical inputs.
+- **D0732** — For **General primality classification**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D0733** — For **General primality classification**: Cache only when the cache key includes every input that affects the result.
+- **D0734** — For **General primality classification**: Invalidate cached results whenever a dependency changes.
+- **D0735** — For **General primality classification**: Bound cache size and define an eviction policy.
+- **D0736** — For **General primality classification**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D0737** — For **General primality classification**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D0738** — For **General primality classification**: Keep long-running work off the main interaction thread.
+- **D0739** — For **General primality classification**: Report progress in units that correspond to actual completed work.
+- **D0740** — For **General primality classification**: Make progress monotonic unless a restart is explicitly announced.
+- **D0741** — For **General primality classification**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D0742** — For **General primality classification**: Validate checkpoint integrity before resuming a task.
+- **D0743** — For **General primality classification**: Ensure cancellation leaves persistent state consistent.
+- **D0744** — For **General primality classification**: Use deterministic seeds for any algorithm that includes randomness.
+- **D0745** — For **General primality classification**: Record algorithm name and version when results depend on implementation details.
+- **D0746** — For **General primality classification**: Cross-check critical calculations with an independent implementation or identity.
+- **D0747** — For **General primality classification**: Include known-answer test vectors for canonical cases.
+- **D0748** — For **General primality classification**: Add regression tests for every discovered defect.
+- **D0749** — For **General primality classification**: Use property-based tests for invariants that span broad input ranges.
+- **D0750** — For **General primality classification**: Test exact boundary cases rather than relying only on random examples.
+- **D0751** — For **General primality classification**: Test invalid inputs as deliberately as valid inputs.
+- **D0752** — For **General primality classification**: Test non-default configuration and origin settings.
+- **D0753** — For **General primality classification**: Test very large inputs without converting them to unsafe numeric types.
+- **D0754** — For **General primality classification**: Test the smallest supported runtime and the current supported runtime.
+- **D0755** — For **General primality classification**: Keep test fixtures independent from production implementation details.
+- **D0756** — For **General primality classification**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D0757** — For **General primality classification**: Make the test command reproducible in local development and continuous integration.
+- **D0758** — For **General primality classification**: Keep the subsystem usable when optional network services are unavailable.
+- **D0759** — For **General primality classification**: Do not require an account or external service for core offline mathematics.
+- **D0760** — For **General primality classification**: Treat network responses as untrusted data and validate them before use.
+- **D0761** — For **General primality classification**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D0762** — For **General primality classification**: Never retry a non-idempotent action without an idempotency strategy.
+- **D0763** — For **General primality classification**: Do not send private user research or saved work to external services by default.
+- **D0764** — For **General primality classification**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D0765** — For **General primality classification**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D0766** — For **General primality classification**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D0767** — For **General primality classification**: Use least-privilege permissions for any connected service.
+- **D0768** — For **General primality classification**: Escape untrusted text before inserting it into a document or user interface.
+- **D0769** — For **General primality classification**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D0770** — For **General primality classification**: Keep data retention and cleanup rules explicit.
+- **D0771** — For **General primality classification**: Use accessible names for interactive controls.
+- **D0772** — For **General primality classification**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D0773** — For **General primality classification**: Show keyboard focus clearly without relying on colour alone.
+- **D0774** — For **General primality classification**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D0775** — For **General primality classification**: Respect reduced-motion preferences for nonessential animation.
+- **D0776** — For **General primality classification**: Maintain readable contrast across the supported themes.
+- **D0777** — For **General primality classification**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D0778** — For **General primality classification**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D0779** — For **General primality classification**: Keep controls large enough for reliable touch interaction.
+- **D0780** — For **General primality classification**: Do not let overlays permanently obscure essential navigation or status.
+- **D0781** — For **General primality classification**: Preserve user context when opening and closing detail panels.
+- **D0782** — For **General primality classification**: Keep selection state separate from hover state.
+- **D0783** — For **General primality classification**: Keep focus state separate from mathematical classification.
+- **D0784** — For **General primality classification**: Make hit regions forgiving without changing the true underlying geometry.
+- **D0785** — For **General primality classification**: Ensure zoom and camera changes do not change mathematical identity.
+- **D0786** — For **General primality classification**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D0787** — For **General primality classification**: Keep visual effects subordinate to the information they explain.
+- **D0788** — For **General primality classification**: Use animation only when it communicates a meaningful state transition.
+- **D0789** — For **General primality classification**: Provide a static or reduced-motion representation of animated information.
+- **D0790** — For **General primality classification**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D0791** — For **General primality classification**: Keep visual legends and scales consistent across related views.
+- **D0792** — For **General primality classification**: Make every visual encoding traceable to a documented data field.
+- **D0793** — For **General primality classification**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D0794** — For **General primality classification**: Keep saved records independent from transient interface state.
+- **D0795** — For **General primality classification**: Make export formats documented, versioned, and round-trip testable.
+- **D0796** — For **General primality classification**: Include enough metadata in exports to reproduce the displayed result.
+- **D0797** — For **General primality classification**: Do not silently overwrite a user's saved work.
+- **D0798** — For **General primality classification**: Provide explicit conflict handling when two versions of a record differ.
+- **D0799** — For **General primality classification**: Keep reference data separate from user-created data.
+- **D0800** — For **General primality classification**: Record the source and retrieval date for external reference datasets.
+
+## 9. Composite factorisation and cofactors
+
+- **D0801** — For **Composite factorisation and cofactors**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D0802** — For **Composite factorisation and cofactors**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D0803** — For **Composite factorisation and cofactors**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D0804** — For **Composite factorisation and cofactors**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D0805** — For **Composite factorisation and cofactors**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D0806** — For **Composite factorisation and cofactors**: Document the invariant that must remain true before and after every operation.
+- **D0807** — For **Composite factorisation and cofactors**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D0808** — For **Composite factorisation and cofactors**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D0809** — For **Composite factorisation and cofactors**: Never infer a mathematical result from a visual pattern or colour.
+- **D0810** — For **Composite factorisation and cofactors**: Separate computation from presentation so the result can be tested without a user interface.
+- **D0811** — For **Composite factorisation and cofactors**: Give every public operation a stable, documented input and output contract.
+- **D0812** — For **Composite factorisation and cofactors**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D0813** — For **Composite factorisation and cofactors**: Validate configuration at the point it enters the subsystem.
+- **D0814** — For **Composite factorisation and cofactors**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D0815** — For **Composite factorisation and cofactors**: Make ordering rules explicit and independent of object iteration order.
+- **D0816** — For **Composite factorisation and cofactors**: Define how the subsystem behaves when its input is empty.
+- **D0817** — For **Composite factorisation and cofactors**: Define how the subsystem behaves when only one valid item exists.
+- **D0818** — For **Composite factorisation and cofactors**: Preserve source precision and provenance when values move between layers.
+- **D0819** — For **Composite factorisation and cofactors**: Never silently truncate a value, collection, or computation.
+- **D0820** — For **Composite factorisation and cofactors**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D0821** — For **Composite factorisation and cofactors**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D0822** — For **Composite factorisation and cofactors**: Expose a concise explanation of why an operation succeeded or failed.
+- **D0823** — For **Composite factorisation and cofactors**: Return structured errors that can be handled without parsing human-readable messages.
+- **D0824** — For **Composite factorisation and cofactors**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D0825** — For **Composite factorisation and cofactors**: Keep recovery paths available after a recoverable error.
+- **D0826** — For **Composite factorisation and cofactors**: Make expensive operations cancellable when cancellation is meaningful.
+- **D0827** — For **Composite factorisation and cofactors**: Do not publish partial output as a completed result.
+- **D0828** — For **Composite factorisation and cofactors**: Mark provisional results and show what remains to be verified.
+- **D0829** — For **Composite factorisation and cofactors**: Attach a version to persistent records whose interpretation may change.
+- **D0830** — For **Composite factorisation and cofactors**: Validate imported or externally supplied records against a schema before use.
+- **D0831** — For **Composite factorisation and cofactors**: Keep derived values reproducible from their canonical inputs.
+- **D0832** — For **Composite factorisation and cofactors**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D0833** — For **Composite factorisation and cofactors**: Cache only when the cache key includes every input that affects the result.
+- **D0834** — For **Composite factorisation and cofactors**: Invalidate cached results whenever a dependency changes.
+- **D0835** — For **Composite factorisation and cofactors**: Bound cache size and define an eviction policy.
+- **D0836** — For **Composite factorisation and cofactors**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D0837** — For **Composite factorisation and cofactors**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D0838** — For **Composite factorisation and cofactors**: Keep long-running work off the main interaction thread.
+- **D0839** — For **Composite factorisation and cofactors**: Report progress in units that correspond to actual completed work.
+- **D0840** — For **Composite factorisation and cofactors**: Make progress monotonic unless a restart is explicitly announced.
+- **D0841** — For **Composite factorisation and cofactors**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D0842** — For **Composite factorisation and cofactors**: Validate checkpoint integrity before resuming a task.
+- **D0843** — For **Composite factorisation and cofactors**: Ensure cancellation leaves persistent state consistent.
+- **D0844** — For **Composite factorisation and cofactors**: Use deterministic seeds for any algorithm that includes randomness.
+- **D0845** — For **Composite factorisation and cofactors**: Record algorithm name and version when results depend on implementation details.
+- **D0846** — For **Composite factorisation and cofactors**: Cross-check critical calculations with an independent implementation or identity.
+- **D0847** — For **Composite factorisation and cofactors**: Include known-answer test vectors for canonical cases.
+- **D0848** — For **Composite factorisation and cofactors**: Add regression tests for every discovered defect.
+- **D0849** — For **Composite factorisation and cofactors**: Use property-based tests for invariants that span broad input ranges.
+- **D0850** — For **Composite factorisation and cofactors**: Test exact boundary cases rather than relying only on random examples.
+- **D0851** — For **Composite factorisation and cofactors**: Test invalid inputs as deliberately as valid inputs.
+- **D0852** — For **Composite factorisation and cofactors**: Test non-default configuration and origin settings.
+- **D0853** — For **Composite factorisation and cofactors**: Test very large inputs without converting them to unsafe numeric types.
+- **D0854** — For **Composite factorisation and cofactors**: Test the smallest supported runtime and the current supported runtime.
+- **D0855** — For **Composite factorisation and cofactors**: Keep test fixtures independent from production implementation details.
+- **D0856** — For **Composite factorisation and cofactors**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D0857** — For **Composite factorisation and cofactors**: Make the test command reproducible in local development and continuous integration.
+- **D0858** — For **Composite factorisation and cofactors**: Keep the subsystem usable when optional network services are unavailable.
+- **D0859** — For **Composite factorisation and cofactors**: Do not require an account or external service for core offline mathematics.
+- **D0860** — For **Composite factorisation and cofactors**: Treat network responses as untrusted data and validate them before use.
+- **D0861** — For **Composite factorisation and cofactors**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D0862** — For **Composite factorisation and cofactors**: Never retry a non-idempotent action without an idempotency strategy.
+- **D0863** — For **Composite factorisation and cofactors**: Do not send private user research or saved work to external services by default.
+- **D0864** — For **Composite factorisation and cofactors**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D0865** — For **Composite factorisation and cofactors**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D0866** — For **Composite factorisation and cofactors**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D0867** — For **Composite factorisation and cofactors**: Use least-privilege permissions for any connected service.
+- **D0868** — For **Composite factorisation and cofactors**: Escape untrusted text before inserting it into a document or user interface.
+- **D0869** — For **Composite factorisation and cofactors**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D0870** — For **Composite factorisation and cofactors**: Keep data retention and cleanup rules explicit.
+- **D0871** — For **Composite factorisation and cofactors**: Use accessible names for interactive controls.
+- **D0872** — For **Composite factorisation and cofactors**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D0873** — For **Composite factorisation and cofactors**: Show keyboard focus clearly without relying on colour alone.
+- **D0874** — For **Composite factorisation and cofactors**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D0875** — For **Composite factorisation and cofactors**: Respect reduced-motion preferences for nonessential animation.
+- **D0876** — For **Composite factorisation and cofactors**: Maintain readable contrast across the supported themes.
+- **D0877** — For **Composite factorisation and cofactors**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D0878** — For **Composite factorisation and cofactors**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D0879** — For **Composite factorisation and cofactors**: Keep controls large enough for reliable touch interaction.
+- **D0880** — For **Composite factorisation and cofactors**: Do not let overlays permanently obscure essential navigation or status.
+- **D0881** — For **Composite factorisation and cofactors**: Preserve user context when opening and closing detail panels.
+- **D0882** — For **Composite factorisation and cofactors**: Keep selection state separate from hover state.
+- **D0883** — For **Composite factorisation and cofactors**: Keep focus state separate from mathematical classification.
+- **D0884** — For **Composite factorisation and cofactors**: Make hit regions forgiving without changing the true underlying geometry.
+- **D0885** — For **Composite factorisation and cofactors**: Ensure zoom and camera changes do not change mathematical identity.
+- **D0886** — For **Composite factorisation and cofactors**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D0887** — For **Composite factorisation and cofactors**: Keep visual effects subordinate to the information they explain.
+- **D0888** — For **Composite factorisation and cofactors**: Use animation only when it communicates a meaningful state transition.
+- **D0889** — For **Composite factorisation and cofactors**: Provide a static or reduced-motion representation of animated information.
+- **D0890** — For **Composite factorisation and cofactors**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D0891** — For **Composite factorisation and cofactors**: Keep visual legends and scales consistent across related views.
+- **D0892** — For **Composite factorisation and cofactors**: Make every visual encoding traceable to a documented data field.
+- **D0893** — For **Composite factorisation and cofactors**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D0894** — For **Composite factorisation and cofactors**: Keep saved records independent from transient interface state.
+- **D0895** — For **Composite factorisation and cofactors**: Make export formats documented, versioned, and round-trip testable.
+- **D0896** — For **Composite factorisation and cofactors**: Include enough metadata in exports to reproduce the displayed result.
+- **D0897** — For **Composite factorisation and cofactors**: Do not silently overwrite a user's saved work.
+- **D0898** — For **Composite factorisation and cofactors**: Provide explicit conflict handling when two versions of a record differ.
+- **D0899** — For **Composite factorisation and cofactors**: Keep reference data separate from user-created data.
+- **D0900** — For **Composite factorisation and cofactors**: Record the source and retrieval date for external reference datasets.
+
+## 10. Prime sieve and candidate filters
+
+- **D0901** — For **Prime sieve and candidate filters**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D0902** — For **Prime sieve and candidate filters**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D0903** — For **Prime sieve and candidate filters**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D0904** — For **Prime sieve and candidate filters**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D0905** — For **Prime sieve and candidate filters**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D0906** — For **Prime sieve and candidate filters**: Document the invariant that must remain true before and after every operation.
+- **D0907** — For **Prime sieve and candidate filters**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D0908** — For **Prime sieve and candidate filters**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D0909** — For **Prime sieve and candidate filters**: Never infer a mathematical result from a visual pattern or colour.
+- **D0910** — For **Prime sieve and candidate filters**: Separate computation from presentation so the result can be tested without a user interface.
+- **D0911** — For **Prime sieve and candidate filters**: Give every public operation a stable, documented input and output contract.
+- **D0912** — For **Prime sieve and candidate filters**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D0913** — For **Prime sieve and candidate filters**: Validate configuration at the point it enters the subsystem.
+- **D0914** — For **Prime sieve and candidate filters**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D0915** — For **Prime sieve and candidate filters**: Make ordering rules explicit and independent of object iteration order.
+- **D0916** — For **Prime sieve and candidate filters**: Define how the subsystem behaves when its input is empty.
+- **D0917** — For **Prime sieve and candidate filters**: Define how the subsystem behaves when only one valid item exists.
+- **D0918** — For **Prime sieve and candidate filters**: Preserve source precision and provenance when values move between layers.
+- **D0919** — For **Prime sieve and candidate filters**: Never silently truncate a value, collection, or computation.
+- **D0920** — For **Prime sieve and candidate filters**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D0921** — For **Prime sieve and candidate filters**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D0922** — For **Prime sieve and candidate filters**: Expose a concise explanation of why an operation succeeded or failed.
+- **D0923** — For **Prime sieve and candidate filters**: Return structured errors that can be handled without parsing human-readable messages.
+- **D0924** — For **Prime sieve and candidate filters**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D0925** — For **Prime sieve and candidate filters**: Keep recovery paths available after a recoverable error.
+- **D0926** — For **Prime sieve and candidate filters**: Make expensive operations cancellable when cancellation is meaningful.
+- **D0927** — For **Prime sieve and candidate filters**: Do not publish partial output as a completed result.
+- **D0928** — For **Prime sieve and candidate filters**: Mark provisional results and show what remains to be verified.
+- **D0929** — For **Prime sieve and candidate filters**: Attach a version to persistent records whose interpretation may change.
+- **D0930** — For **Prime sieve and candidate filters**: Validate imported or externally supplied records against a schema before use.
+- **D0931** — For **Prime sieve and candidate filters**: Keep derived values reproducible from their canonical inputs.
+- **D0932** — For **Prime sieve and candidate filters**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D0933** — For **Prime sieve and candidate filters**: Cache only when the cache key includes every input that affects the result.
+- **D0934** — For **Prime sieve and candidate filters**: Invalidate cached results whenever a dependency changes.
+- **D0935** — For **Prime sieve and candidate filters**: Bound cache size and define an eviction policy.
+- **D0936** — For **Prime sieve and candidate filters**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D0937** — For **Prime sieve and candidate filters**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D0938** — For **Prime sieve and candidate filters**: Keep long-running work off the main interaction thread.
+- **D0939** — For **Prime sieve and candidate filters**: Report progress in units that correspond to actual completed work.
+- **D0940** — For **Prime sieve and candidate filters**: Make progress monotonic unless a restart is explicitly announced.
+- **D0941** — For **Prime sieve and candidate filters**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D0942** — For **Prime sieve and candidate filters**: Validate checkpoint integrity before resuming a task.
+- **D0943** — For **Prime sieve and candidate filters**: Ensure cancellation leaves persistent state consistent.
+- **D0944** — For **Prime sieve and candidate filters**: Use deterministic seeds for any algorithm that includes randomness.
+- **D0945** — For **Prime sieve and candidate filters**: Record algorithm name and version when results depend on implementation details.
+- **D0946** — For **Prime sieve and candidate filters**: Cross-check critical calculations with an independent implementation or identity.
+- **D0947** — For **Prime sieve and candidate filters**: Include known-answer test vectors for canonical cases.
+- **D0948** — For **Prime sieve and candidate filters**: Add regression tests for every discovered defect.
+- **D0949** — For **Prime sieve and candidate filters**: Use property-based tests for invariants that span broad input ranges.
+- **D0950** — For **Prime sieve and candidate filters**: Test exact boundary cases rather than relying only on random examples.
+- **D0951** — For **Prime sieve and candidate filters**: Test invalid inputs as deliberately as valid inputs.
+- **D0952** — For **Prime sieve and candidate filters**: Test non-default configuration and origin settings.
+- **D0953** — For **Prime sieve and candidate filters**: Test very large inputs without converting them to unsafe numeric types.
+- **D0954** — For **Prime sieve and candidate filters**: Test the smallest supported runtime and the current supported runtime.
+- **D0955** — For **Prime sieve and candidate filters**: Keep test fixtures independent from production implementation details.
+- **D0956** — For **Prime sieve and candidate filters**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D0957** — For **Prime sieve and candidate filters**: Make the test command reproducible in local development and continuous integration.
+- **D0958** — For **Prime sieve and candidate filters**: Keep the subsystem usable when optional network services are unavailable.
+- **D0959** — For **Prime sieve and candidate filters**: Do not require an account or external service for core offline mathematics.
+- **D0960** — For **Prime sieve and candidate filters**: Treat network responses as untrusted data and validate them before use.
+- **D0961** — For **Prime sieve and candidate filters**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D0962** — For **Prime sieve and candidate filters**: Never retry a non-idempotent action without an idempotency strategy.
+- **D0963** — For **Prime sieve and candidate filters**: Do not send private user research or saved work to external services by default.
+- **D0964** — For **Prime sieve and candidate filters**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D0965** — For **Prime sieve and candidate filters**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D0966** — For **Prime sieve and candidate filters**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D0967** — For **Prime sieve and candidate filters**: Use least-privilege permissions for any connected service.
+- **D0968** — For **Prime sieve and candidate filters**: Escape untrusted text before inserting it into a document or user interface.
+- **D0969** — For **Prime sieve and candidate filters**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D0970** — For **Prime sieve and candidate filters**: Keep data retention and cleanup rules explicit.
+- **D0971** — For **Prime sieve and candidate filters**: Use accessible names for interactive controls.
+- **D0972** — For **Prime sieve and candidate filters**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D0973** — For **Prime sieve and candidate filters**: Show keyboard focus clearly without relying on colour alone.
+- **D0974** — For **Prime sieve and candidate filters**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D0975** — For **Prime sieve and candidate filters**: Respect reduced-motion preferences for nonessential animation.
+- **D0976** — For **Prime sieve and candidate filters**: Maintain readable contrast across the supported themes.
+- **D0977** — For **Prime sieve and candidate filters**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D0978** — For **Prime sieve and candidate filters**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D0979** — For **Prime sieve and candidate filters**: Keep controls large enough for reliable touch interaction.
+- **D0980** — For **Prime sieve and candidate filters**: Do not let overlays permanently obscure essential navigation or status.
+- **D0981** — For **Prime sieve and candidate filters**: Preserve user context when opening and closing detail panels.
+- **D0982** — For **Prime sieve and candidate filters**: Keep selection state separate from hover state.
+- **D0983** — For **Prime sieve and candidate filters**: Keep focus state separate from mathematical classification.
+- **D0984** — For **Prime sieve and candidate filters**: Make hit regions forgiving without changing the true underlying geometry.
+- **D0985** — For **Prime sieve and candidate filters**: Ensure zoom and camera changes do not change mathematical identity.
+- **D0986** — For **Prime sieve and candidate filters**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D0987** — For **Prime sieve and candidate filters**: Keep visual effects subordinate to the information they explain.
+- **D0988** — For **Prime sieve and candidate filters**: Use animation only when it communicates a meaningful state transition.
+- **D0989** — For **Prime sieve and candidate filters**: Provide a static or reduced-motion representation of animated information.
+- **D0990** — For **Prime sieve and candidate filters**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D0991** — For **Prime sieve and candidate filters**: Keep visual legends and scales consistent across related views.
+- **D0992** — For **Prime sieve and candidate filters**: Make every visual encoding traceable to a documented data field.
+- **D0993** — For **Prime sieve and candidate filters**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D0994** — For **Prime sieve and candidate filters**: Keep saved records independent from transient interface state.
+- **D0995** — For **Prime sieve and candidate filters**: Make export formats documented, versioned, and round-trip testable.
+- **D0996** — For **Prime sieve and candidate filters**: Include enough metadata in exports to reproduce the displayed result.
+- **D0997** — For **Prime sieve and candidate filters**: Do not silently overwrite a user's saved work.
+- **D0998** — For **Prime sieve and candidate filters**: Provide explicit conflict handling when two versions of a record differ.
+- **D0999** — For **Prime sieve and candidate filters**: Keep reference data separate from user-created data.
+- **D1000** — For **Prime sieve and candidate filters**: Record the source and retrieval date for external reference datasets.
+
