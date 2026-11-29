@@ -2246,6 +2246,33 @@ window.ppPrattCore=(()=>{
  return Object.freeze({gcd,powmod,factorFully,buildPrattCertificate,verifyPrattCertificate});
 })();
 </script>
+<script id="prime-evidence-core">
+/* Evidence labels separate mathematical classification from independent reproduction. */
+window.ppEvidenceCore=(()=>{
+ 'use strict';
+ function normalize(entry){
+  if(!entry||typeof entry!=='object')return null;
+  if(entry.family==='integer'){
+   const n=entry.number;
+   if(!Number.isSafeInteger(n)||n<2||!window.ppPrimeClassificationCore.isPrime(n))return null;
+   if(entry.certificate&&(!window.ppPrattCore||!window.ppPrattCore.verifyPrattCertificate(entry.certificate)))return null;
+   return {...entry,evidenceSchemaVersion:1,mathematicalStatus:'prime',evidenceMethod:'deterministic-safe-integer-primality',verificationState:entry.certificate?'pratt-certificate-verified':'deterministic-local-classification'};
+  }
+  if(entry.family==='Mersenne'){
+   const p=entry.exponent;
+   if(!Number.isSafeInteger(p)||p<2||!window.ppPrimeClassificationCore.isPrime(p))return null;
+   const ll=entry.lucasLehmer;
+   if(!ll||typeof ll.finalResidue!=='string'||!Number.isSafeInteger(ll.iterations)||ll.iterations!==p-2){
+    return {...entry,evidenceSchemaVersion:1,mathematicalStatus:'candidate',evidenceMethod:'not-tested',verificationState:'not-tested'};
+   }
+   if(ll.finalResidue==='0')return {...entry,evidenceSchemaVersion:1,mathematicalStatus:'prime',evidenceMethod:'lucas-lehmer',verificationState:'single-local-run-awaiting-independent-reproduction'};
+   return {...entry,evidenceSchemaVersion:1,mathematicalStatus:'composite',evidenceMethod:'lucas-lehmer',verificationState:'local-test-result'};
+  }
+  return null;
+ }
+ return Object.freeze({normalize});
+})();
+</script>
 <script id="new-prime-discovery-register">
 (()=>{
  const KEY='primePyramidDiscoveries',stats=document.getElementById('newPrimeDiscoveryStats'),rows=document.getElementById('newPrimeDiscoveryRows');
@@ -2285,11 +2312,18 @@ window.ppPrattCore=(()=>{
   const blob=new Blob([JSON.stringify({format:'prime-pyramid-pratt-certificate',version:1,createdAt:item.certificateVerifiedAt,number:n,certificate:item.certificate},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='prime-pyramid-pratt-proof-'+n+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
  }
  function add(entry){
-  const data=read(),key=entry.family==='Mersenne'?'M:'+entry.exponent:'N:'+entry.number;
-  const existing=data.find(x=>x.key===key);
-  if(existing){if(entry.family==='integer')certifySavedInteger(entry.number);return}
-  data.push({...entry,key,recordedAt:new Date().toISOString()});write(data);render();
-  if(entry.family==='integer')certifySavedInteger(entry.number);
+  const normalized=window.ppEvidenceCore.normalize(entry);
+  if(!normalized)return;
+  const data=read(),key=normalized.family==='Mersenne'?'M:'+normalized.exponent:'N:'+normalized.number;
+  const existingIndex=data.findIndex(x=>x.key===key);
+  if(existingIndex>=0){
+   data[existingIndex]={...data[existingIndex],...normalized,key,updatedAt:new Date().toISOString()};
+   write(data);render();
+   if(normalized.family==='integer')certifySavedInteger(normalized.number);
+   return;
+  }
+  data.push({...normalized,key,recordedAt:new Date().toISOString()});write(data);render();
+  if(normalized.family==='integer')certifySavedInteger(normalized.number);
  }
  function render(){
   const data=read(),term=(document.getElementById('newPrimeDiscoveryFilter').value||'').toLowerCase().replace(/,/g,'').trim();
