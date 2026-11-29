@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { chromium } from 'playwright';
+
+const html = await readFile(new URL('../index.html', import.meta.url));
+const server = createServer((request, response) => {
+  if (request.url === '/' || request.url === '/index.html') {
+    response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    response.end(html);
+  } else {
+    response.writeHead(404);
+    response.end('Not found');
+  }
+});
+await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+const address = server.address();
+const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
+try {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto(`http://127.0.0.1:${address.port}/`, { waitUntil: 'load' });
+  await page.waitForFunction(() => typeof window.ppMersenneNativeSelfTest === 'function');
+  const native = await page.evaluate(() => window.ppMersenneNativeSelfTest());
+  assert.equal(native.passed, native.total, 'native Mersenne address self-test');
+  assert.equal(native.total, 12);
+
+  const location = await page.evaluate(() => window.ppLocateIntegerWindow(31));
+  assert.equal(location.ok, true, 'ordinary integer locator');
+  await page.locator('#pyramid').focus();
+  await page.keyboard.press('PageDown');
+  await page.waitForFunction(() => document.getElementById('selectedCornerValue').textContent.includes('32'));
+  await page.keyboard.press('Alt+ArrowLeft');
+  await page.waitForFunction(() => document.getElementById('selectedCornerValue').textContent.includes('31'));
+  const history = await page.evaluate(() => JSON.parse(localStorage.getItem('primePyramidSelectionHistory') || '[]'));
+  assert.ok(history.includes(31), 'selection history persisted locally');
+
+  await page.locator('#recordPrimeRun').evaluate(element => {
+    const details = element.closest('details');
+    if (details) details.open = true;
+  });
+  await page.locator('#recordPrimeExponent').fill('31');
+  await page.locator('#recordPrimeRun').click();
+  await page.waitForFunction(
+    () => document.getElementById('recordPrimeStatus').textContent.includes('Lucas–Lehmer test passed'),
+    { timeout: 15000 }
+  );
+  const workerStatus = await page.locator('#recordPrimeStatus').textContent();
+  assert.match(workerStatus, /residue: 0/);
+
+  // Stop is dispatched in the same task as starting, before the worker can finish.
+  const stopStatus = await page.evaluate(() => {
+    document.getElementById('recordPrimeExponent').value = '5000';
+    document.getElementById('recordPrimeRun').click();
+    document.getElementById('recordPrimeStop').click();
+    return document.getElementById('recordPrimeStatus').textContent;
+  });
+  assert.match(stopStatus, /worker stopped/i);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobileCanvas = await page.locator('#pyramid').evaluate(element => {
+    const rect = element.getBoundingClientRect();
+    return { width: rect.width, height: rect.height, visible: rect.width > 0 && rect.height > 0 };
+  });
+  assert.equal(mobileCanvas.visible, true, 'canvas remains visible at mobile viewport');
+  assert.ok(mobileCanvas.width > 200, 'mobile canvas retains useful width');
+
+  assert.deepEqual(pageErrors, [], 'browser runtime has no uncaught page errors');
+  process.stdout.write('Browser smoke passed: startup, Mersenne address, integer selection, keyboard history, Lucas-Lehmer worker, cancellation and mobile canvas.\n');
+} finally {
+  await browser.close();
+  await new Promise(resolve => server.close(resolve));
+}
