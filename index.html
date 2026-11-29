@@ -2686,7 +2686,11 @@ window.ppEvidenceCore=(()=>{
 })();
 </script><script type="text/prime-pyramid-worker" id="lucasLehmerWorkerSource">
 'use strict';
-function reduceMersenneByFolding(value,p,modulus){\n if(value<0n){value%=modulus;if(value<0n)value+=modulus;return value}\n while(value>modulus)value=(value&modulus)+(value>>BigInt(p));\n return value===modulus?0n:value;\n}\nself.onmessage=async function(event){
+function reduceMersenneByFolding(value,p,modulus){
+ if(value<0n){value%=modulus;if(value<0n)value+=modulus;return value}
+ while(value>modulus)value=(value&modulus)+(value>>BigInt(p));
+ return value===modulus?0n:value;
+}\nself.onmessage=async function(event){
  const data=event.data||{};
  if(data.type!=='run')return;
  const p=data.exponent;
