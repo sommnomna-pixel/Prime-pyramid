@@ -2931,17 +2931,17 @@ self.onmessage=async function(event){
  function getAnchor(p){
   const a=window.ppMersenneAddressCore.address(p,api.origin);
   if(!a)return null;
-  const base=BigInt(api.origin);
+  const base=BigInt(api.origin),exactNode=a.value<=BigInt(api.maxN)&&a.value-base>=0n;
   let world;
   // Small Mersenne values use their exact existing node coordinates.
-  if(a.value<=BigInt(api.maxN)&&a.value-base>=0n){
+  if(exactNode){
    const i=Number(a.value-base);world=api.getPoint(i);
   }else{
    // The same exact ring/slot address is shown through a scale lens:
    // the selected ring is mapped to the pyramid's outer shell, not renumbered.
    world=facePoint(a.face,1,a.u);
   }
-  return {...a,world};
+  return {...a,world,exact:exactNode};
  }
  window.ppMersenneNativeAddress=function(p){const a=getAnchor(Number(p));if(!a)return null;return{exponent:a.p,decimalDigits:Math.floor(a.p*Math.LOG10E*Math.LN2)+1,ringBinaryBits:window.ppMersenneAddressCore.bitLength(a.ring,Math.floor(Number(p)/2)),slotBinaryBits:window.ppMersenneAddressCore.bitLength(a.slot,Math.floor(Number(p)/2)+3),face:a.face+1,valueBitLength:Number(p),withinFacePercent:Number((a.u*100).toFixed(10))};};
  window.ppMersenneNativeSelfTest=function(){
