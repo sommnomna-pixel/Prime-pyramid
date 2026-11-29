@@ -222,3 +222,28 @@ test('quadratic track and residue primitives preserve exact integer arithmetic',
   assert.throws(() => core.sieve(50000001), /sieve limit/);
   assert.throws(() => core.quadraticTrackValue(0, 27, 1), /quadratic track/);
 });
+
+
+test('production Pratt certificates verify recursively and reject tampering', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const match = html.match(/<script id="pratt-certificate-core">([\s\S]*?)<\/script>/);
+  assert.ok(match, 'expected production Pratt certificate core');
+  const window = {};
+  vm.runInNewContext(match[1], { window, Number, BigInt, Object, String, Map, Array });
+  const core = window.ppPrattCore;
+  assert.equal(JSON.stringify(core.factorFully(360n)), JSON.stringify([
+    { prime: '2', power: 3 },
+    { prime: '3', power: 2 },
+    { prime: '5', power: 1 }
+  ]));
+  for (const prime of [2n, 3n, 5n, 7n, 13n, 97n, 1009n, 65537n]) {
+    const certificate = core.buildPrattCertificate(prime);
+    assert.equal(certificate.n, prime.toString());
+    assert.equal(core.verifyPrattCertificate(certificate), true, `valid Pratt certificate for ${prime}`);
+    const altered = JSON.parse(JSON.stringify(certificate));
+    if (altered.factors.length) altered.factors[0].power += 1;
+    assert.equal(core.verifyPrattCertificate(altered), false, `tampered Pratt certificate for ${prime}`);
+  }
+  assert.throws(() => core.buildPrattCertificate(15n), /witness/);
+  assert.equal(core.verifyPrattCertificate({ n: '97', factors: [], witnesses: [] }), false);
+});
