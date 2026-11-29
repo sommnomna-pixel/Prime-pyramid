@@ -1548,4 +1548,28 @@ button{min-height:42px}
 }
 </style>
 
+
+<style id="touch-camera-fix">
+/* Reserve gestures on the canvas for the 3D camera, not document scrolling. */
+#view{touch-action:none!important;overscroll-behavior:contain;overflow:hidden}
+#pyramid{touch-action:none!important;-ms-touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#view canvas{touch-action:none!important;overscroll-behavior:contain}
+@media(max-width:760px){#view{touch-action:none!important}#pyramid{touch-action:none!important}}
+</style>
+<script id="touch-camera-gesture-fix">
+(()=>{
+ const canvas=document.getElementById('pyramid');
+ if(!canvas)return;
+ // Explicitly suppress browser gesture defaults while a pointer is captured by the canvas.
+ for(const type of ['pointerdown','pointermove','pointerup','pointercancel']){
+  canvas.addEventListener(type,e=>{
+   if(e.cancelable)e.preventDefault();
+  },{passive:false});
+ }
+ canvas.addEventListener('lostpointercapture',()=>{
+  // The core camera handler owns the gesture state; releasing capture ends the gesture cleanly.
+ },{passive:true});
+})();
+</script>
+
 </body></html>
