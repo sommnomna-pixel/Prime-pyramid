@@ -534,7 +534,7 @@ window.ppMersenneAddressCore=(()=>{
 <script>(()=>{
 const canvas=document.getElementById('pyramid'),ctx=canvas.getContext('2d'),tiersEl=document.getElementById('tiers'),trackEl=document.getElementById('track');
 const W=canvas.width,H=canvas.height,apex={x:0,y:-1.25,z:0},base=[{x:-1,y:1,z:-1},{x:1,y:1,z:-1},{x:1,y:1,z:1},{x:-1,y:1,z:1}];
-let T=10,maxN=600,origin=1,selected=1,selectedCol=0,selectedRelationships=null,nodes={length:0},screenNodes=[],yaw=-.55,pitch=.12,zoom=1,focusPoint={x:0,y:-1.25,z:0},verticalOffset=0,drag=null,primes=[],primeFlags,deepFlags=null,deepLimit=0;
+let T=10,maxN=600,origin=1,selected=1,selectedCol=0,selectedRelationships=null,nodes={length:0},screenNodes=[],drawHooks=[],yaw=-.55,pitch=.12,zoom=1,focusPoint={x:0,y:-1.25,z:0},verticalOffset=0,drag=null,primes=[],primeFlags,deepFlags=null,deepLimit=0;
 let posX=new Float32Array(0),posY=new Float32Array(0),posZ=new Float32Array(0),colData=new Int16Array(0),primeState=new Uint8Array(0),screenX=new Float32Array(0),screenY=new Float32Array(0),screenIndex=new Int32Array(0),screenCount=0;
 let selectionHistoryState=window.ppHistoryCore.empty();
 try{selectionHistoryState=window.ppHistoryCore.from(JSON.parse(localStorage.getItem('primePyramidSelectionHistory')||'[]'))}catch(e){}
@@ -1174,7 +1174,7 @@ function draw(){
  if(T>30){ctx.fillStyle='#b9d7f2';ctx.font='11px system-ui';ctx.textAlign='center';ctx.fillText(`Optimised display · ${screenCount.toLocaleString()} rendered points · ${nodes.length.toLocaleString()} addressable integers`,W/2,H-18)}
  let ap=project(apex);ctx.save();ctx.beginPath();ctx.arc(ap.x,ap.y,10,0,Math.PI*2);ctx.fillStyle='#dff7ff';ctx.shadowColor='#73d7ff';ctx.shadowBlur=24;ctx.fill();ctx.restore();
  ctx.fillStyle='#c4e4ff';ctx.font='600 13px system-ui';ctx.textAlign='center';ctx.fillText(`PRIME NUMBER PYRAMID  /  ${T} TIERS`,W/2,27);ctx.fillStyle='#79a9cf';ctx.font='11px system-ui';ctx.fillText(`INTEGER RANGE  ${origin.toLocaleString()} — ${maxN.toLocaleString()}`,W/2,45);
-
+ for(const hook of drawHooks){try{hook()}catch(error){console.error('Pyramid draw hook failed:',error)}}
 }
 function nearestNode(x,y){return window.ppGeometryCore.pickNearest(x,y,screenX,screenY,screenIndex,screenCount,origin,25)}
 function columnStart(c){return window.ppArithmeticCore.columnStart(c)}
@@ -2906,6 +2906,13 @@ self.onmessage=async function(event){
   event.preventDefault();event.stopImmediatePropagation();job++;cleanup();run.disabled=false;
   status.textContent='Lucas–Lehmer worker stopped. No conclusion about primality.';
  },true);
+ window.ppPyramidAPI=Object.freeze({
+  draw,project,facePoint,address,isPrime,
+  addDrawHook(fn){if(typeof fn==='function'&&!drawHooks.includes(fn))drawHooks.push(fn)},
+  get origin(){return origin},
+  get maxN(){return maxN},
+  getPoint(index){if(!Number.isSafeInteger(index)||index<0||index>=posX.length)return null;return{x:posX[index],y:posY[index],z:posZ[index]}}
+ });
  window.addEventListener('beforeunload',cleanup);
 })();
 </script>
@@ -2914,21 +2921,21 @@ self.onmessage=async function(event){
    placement on the existing four-face pyramid, and a unified selection card. */
 (function(){
  'use strict';
- const canvas=document.getElementById('pyramid'),view=document.getElementById('view');
- if(!canvas||!view||typeof draw!=='function'||typeof facePoint!=='function')return;
+ const canvas=document.getElementById('pyramid'),view=document.getElementById('view'),api=window.ppPyramidAPI;
+ if(!canvas||!view||!api)return;
+ const draw=()=>api.draw(),facePoint=api.facePoint;
  const ctx2=canvas.getContext('2d');
  const known=window.ppMersenneCatalogue.set;
- const oldDraw=draw;
  let anchor=null,card=null;
  function scientific(v,guessBits){return window.ppMersenneAddressCore.scientific(v,guessBits)}
  function getAnchor(p){
-  const a=window.ppMersenneAddressCore.address(p,origin);
+  const a=window.ppMersenneAddressCore.address(p,api.origin);
   if(!a)return null;
-  const base=BigInt(origin);
+  const base=BigInt(api.origin);
   let world;
   // Small Mersenne values use their exact existing node coordinates.
-  if(a.value<=BigInt(typeof maxN==='number'?maxN:0)&&a.value-base>=0n){
-   const i=Number(a.value-base);world={x:posX[i],y:posY[i],z:posZ[i]};
+  if(a.value<=BigInt(api.maxN)&&a.value-base>=0n){
+   const i=Number(a.value-base);world=api.getPoint(i);
   }else{
    // The same exact ring/slot address is shown through a scale lens:
    // the selected ring is mapped to the pyramid's outer shell, not renumbered.
@@ -2939,7 +2946,7 @@ self.onmessage=async function(event){
  window.ppMersenneNativeAddress=function(p){const a=getAnchor(Number(p));if(!a)return null;return{exponent:a.p,decimalDigits:Math.floor(a.p*Math.LOG10E*Math.LN2)+1,ringBinaryBits:window.ppMersenneAddressCore.bitLength(a.ring,Math.floor(Number(p)/2)),slotBinaryBits:window.ppMersenneAddressCore.bitLength(a.slot,Math.floor(Number(p)/2)+3),face:a.face+1,valueBitLength:Number(p),withinFacePercent:Number((a.u*100).toFixed(10))};};
  window.ppMersenneNativeSelfTest=function(){
   const exponents=[2,3,5,7,13,17,19,31,61,89,107,127],checks=[];
-  for(const p of exponents){const a=getAnchor(p),n=Number(a.value),ordinary=address(n);checks.push({p,number:n,pass:!!ordinary&&ordinary.r===Number(a.ring)&&ordinary.slot===Number(a.slot)})}
+  for(const p of exponents){const a=getAnchor(p),n=Number(a.value),ordinary=api.address(n);checks.push({p,number:n,pass:!!ordinary&&ordinary.r===Number(a.ring)&&ordinary.slot===Number(a.slot)})}
   return{passed:checks.filter(x=>x.pass).length,total:checks.length,checks};
  };
  function ensureCard(){
@@ -2970,16 +2977,16 @@ self.onmessage=async function(event){
   const state=window.ppMersenneVisual;
   if(!state||!Number.isSafeInteger(Number(state.p)))return;
   const p=Number(state.p);
-  if(!known.has(p)&&!(typeof isPrime==='function'&&isPrime(p)))return;
+  if(!known.has(p)&&!(api.isPrime(p)))return;
   anchor=getAnchor(p);if(!anchor)return;
-  const q=project(anchor.world);anchor.screen=q;
+  const q=api.project(anchor.world);anchor.screen=q;
   ctx2.save();ctx2.globalCompositeOperation='lighter';
   ctx2.beginPath();ctx2.arc(q.x,q.y,15,0,Math.PI*2);ctx2.strokeStyle='#55e7ff';ctx2.lineWidth=2;ctx2.shadowColor='#55e7ff';ctx2.shadowBlur=22;ctx2.stroke();
   ctx2.beginPath();ctx2.moveTo(q.x,q.y-10);ctx2.lineTo(q.x+8,q.y);ctx2.lineTo(q.x,q.y+10);ctx2.lineTo(q.x-8,q.y);ctx2.closePath();ctx2.fillStyle='#ffe08a';ctx2.shadowColor='#ffc857';ctx2.shadowBlur=24;ctx2.fill();
   ctx2.fillStyle='#fff4c6';ctx2.font='bold 12px system-ui';ctx2.textAlign='left';ctx2.shadowBlur=10;ctx2.fillText('M₍'+p.toLocaleString()+'₎',q.x+13,q.y-12);
   ctx2.restore();
  }
- draw=function(){oldDraw();paint()};
+ api.addDrawHook(paint);
  const toggle=document.getElementById('mersenneModeToggle');
  if(toggle){toggle.style.display='none';}
  const show=document.getElementById('symbolicMersenneVisual');
