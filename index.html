@@ -1462,7 +1462,7 @@ button{min-height:42px}
   controls.parentNode.insertBefore(d,controls);d.append(summary,controls);
  }
  // Turn the long analysis column into compact, individually expandable sections.
- const side=document.querySelector('main>.panel .side');
+ const side=document.querySelector('main>.side,main>.panel.side,.side');
  if(side){
   for(const h of [...side.querySelectorAll('h3')]){
    if(h.dataset.ppFolded==='1'||h.closest('details'))continue;
