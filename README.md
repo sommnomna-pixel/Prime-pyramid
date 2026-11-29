@@ -68,3 +68,7 @@ The discovery evidence schema accepts a Mersenne prime result only when the two 
 ## Mersenne exponent reference catalogue
 
 All Mersenne-related views now use one shared, sorted 52-exponent snapshot instead of maintaining separate duplicate lists. The catalogue records its source and explicitly warns that an absent exponent is not evidence of novelty; the live GIMPS register must be checked before making any discovery claim. Automated checks confirm that every embedded exponent is prime and the list is strictly ascending and duplicate-free.
+
+## Quadratic residue and constellation profiles
+
+The track-statistics panels and the residue-lab now share one exact residue-profile engine. It enumerates forbidden tier residues for each supplied modulus, computes the allowed residues and the corresponding truncated local factor, and supports both a single quadratic track and finite offset constellations. This remains a finite congruence analysis and heuristic; it is not a primality proof or an asymptotic theorem.
