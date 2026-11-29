@@ -56,3 +56,7 @@ The geometry core also owns the camera projection transform and nearest-node hit
 ## Canonical address and quadratic-sequence arithmetic
 
 The shared arithmetic core now provides the ordinary pyramid integer-to-ring/slot address, ring start, slot-to-integer conversion, and both positive-tier and residue-polynomial forms of the quadratic track formula. Deep-column scans, neighbouring-column comparisons, local congruence analysis, column summaries, and the residue-lab tool have been redirected to these shared functions. The regression suite round-trips every slot through ring 100 and checks address/value round trips across multiple origins.
+
+## Production Mersenne address core
+
+The native Mersenne integer address logic is now isolated as a testable production core. It computes the exact BigInt value, index, ring, slot, face and within-face coordinate, using an exponent-derived square-root seed and BigInt bit-length comparisons. The UI's scale lens consumes this exact address; it does not substitute the exponent for the Mersenne integer. The diagnostics report the known bit length p directly and no longer create a full binary string simply to count its bits.
