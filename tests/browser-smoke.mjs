@@ -51,6 +51,19 @@ try {
 
   const location = await page.evaluate(() => window.ppLocateIntegerWindow(31));
   assert.equal(location.ok, true, 'ordinary integer locator');
+  const pointer = await page.evaluate(() => {
+    window.ppLocateIntegerWindow(32);
+    const point = window.ppPyramidAPI.project(window.ppPyramidAPI.getPoint(31 - window.ppPyramidAPI.origin));
+    const rect = document.getElementById('pyramid').getBoundingClientRect();
+    return {
+      x: rect.left + point.x * rect.width / document.getElementById('pyramid').width,
+      y: rect.top + point.y * rect.height / document.getElementById('pyramid').height,
+      selected: window.ppPyramidAPI.selected
+    };
+  });
+  assert.equal(pointer.selected, 32);
+  await page.mouse.click(pointer.x, pointer.y);
+  await page.waitForFunction(() => document.getElementById('selectedCornerValue').textContent.includes('31'));
   await page.locator('#pyramid').focus();
   await page.keyboard.press('PageDown');
   await page.waitForFunction(() => document.getElementById('selectedCornerValue').textContent.includes('32'));
