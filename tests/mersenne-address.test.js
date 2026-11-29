@@ -502,3 +502,36 @@ test('quadratic residue profiles exactly model single tracks and offset constell
   assert.equal(core.quadraticResidueProfile(1, 1, [2], [0]).admissible, true);
   assert.throws(() => core.quadraticResidueProfile(0, 1, [2], [0, 0]), /unique/);
 });
+
+
+test('relationship graph links a selection to its track, prime neighbours, factors and Mersenne form', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const ids = ['mersenne-catalogue-core', 'prime-classification-core', 'prime-arithmetic-core', 'prime-factor-core', 'prime-relationship-core'];
+  const window = {};
+  const context = { window, Number, BigInt, Math, Object, String, Set, Map, Array };
+  for (const id of ids) {
+    const match = html.match(new RegExp('<script id="' + id + '">([\\s\\S]*?)<\\/script>'));
+    assert.ok(match, `expected ${id}`);
+    vm.runInNewContext(match[1], context);
+  }
+  const core = window.ppRelationshipCore;
+  const result = core.analyze(31, 1, 2);
+  assert.equal(result.selected.prime, true);
+  assert.equal(result.column, -9);
+  assert.deepEqual(result.track.map(x => x.value), [7, 31, 67, 115]);
+  assert.deepEqual(result.primeNeighbors, { previous: 29, next: 37, gap: 8 });
+  assert.equal(JSON.stringify(result.factorization.factors), JSON.stringify([{ prime: '31', power: 1 }]));
+  assert.deepEqual(result.mersenne, { exponent: 5, expression: '2^5-1', isKnown: true });
+  assert.ok(result.edges.some(x => x.kind === 'same-quadratic-track'));
+  assert.ok(result.edges.some(x => x.kind === 'prime-factor'));
+  assert.ok(result.edges.some(x => x.kind === 'previous-prime'));
+  assert.ok(result.edges.some(x => x.kind === 'next-prime'));
+  const composite = core.analyze(12, 1, 1);
+  assert.equal(composite.selected.prime, false);
+  assert.equal(JSON.stringify(composite.factorization.factors), JSON.stringify([
+    { prime: '2', power: 2 }, { prime: '3', power: 1 }
+  ]));
+  assert.equal(composite.mersenne, null);
+  assert.equal(core.analyze(31, 1, 2, 1).primeNeighbors.next, null);
+  assert.equal(core.analyze(99, 100), null);
+});
