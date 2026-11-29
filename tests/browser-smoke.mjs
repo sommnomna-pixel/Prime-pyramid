@@ -95,6 +95,33 @@ try {
   const history = await page.evaluate(() => JSON.parse(localStorage.getItem('primePyramidSelectionHistory') || '[]'));
   assert.ok(history.includes(pointer.value), 'selection history persisted locally');
 
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#exportSelectionHistory').click();
+  const download = await downloadPromise;
+  assert.equal(download.suggestedFilename(), 'prime-pyramid-history.json');
+  const exportedHistory = JSON.parse(await readFile(await download.path(), 'utf8'));
+  assert.equal(exportedHistory.schema, 'prime-pyramid.selection-history');
+  assert.ok(exportedHistory.items.includes(pointer.value));
+
+  const importedFixture = { schema: 'prime-pyramid.selection-history', version: 1, items: [7, 31, 127] };
+  await page.locator('#importSelectionHistory').setInputFiles({
+    name: 'exploration-history.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(importedFixture))
+  });
+  await page.waitForFunction(() => document.getElementById('selectionHistoryStatus').textContent.includes('Imported 3 history entries'));
+  const importedHistory = await page.evaluate(() => JSON.parse(window.ppPyramidAPI.exportSelectionHistory()).items);
+  assert.equal(JSON.stringify(importedHistory), JSON.stringify([7, 31, 127]));
+
+  await page.locator('#importSelectionHistory').setInputFiles({
+    name: 'invalid-history.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ schema: 'prime-pyramid.selection-history', version: 99, items: [1] }))
+  });
+  await page.waitForFunction(() => document.getElementById('selectionHistoryStatus').textContent.includes('Import failed'));
+  const afterInvalidImport = await page.evaluate(() => JSON.parse(window.ppPyramidAPI.exportSelectionHistory()).items);
+  assert.equal(JSON.stringify(afterInvalidImport), JSON.stringify([7, 31, 127]), 'invalid import must not overwrite history');
+
   await page.locator('#recordPrimeRun').evaluate(element => {
     const details = element.closest('details');
     if (details) details.open = true;
