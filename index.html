@@ -1130,6 +1130,7 @@ function draw(){
   };
   for(const peer of selectedRelationships.track)drawRelated(peer.value,'#63e8ff','TRACK');
   for(const factor of selectedRelationships.factorization.factors)drawRelated(Number(factor.prime),'#e5a0ff','FACTOR');
+  if(selectedRelationships.mersenne)drawRelated(selectedRelationships.mersenne.exponent,'#ffd166','MERSENNE EXPONENT');
   const neighbours=selectedRelationships.primeNeighbors;
   if(neighbours.previous!==null)drawRelated(neighbours.previous,'#9ce9ad','PREV PRIME');
   if(neighbours.next!==null)drawRelated(neighbours.next,'#9ce9ad','NEXT PRIME');
