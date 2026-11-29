@@ -2690,7 +2690,8 @@ function reduceMersenneByFolding(value,p,modulus){
  if(value<0n){value%=modulus;if(value<0n)value+=modulus;return value}
  while(value>modulus)value=(value&modulus)+(value>>BigInt(p));
  return value===modulus?0n:value;
-}\nself.onmessage=async function(event){
+}
+self.onmessage=async function(event){
  const data=event.data||{};
  if(data.type!=='run')return;
  const p=data.exponent;
