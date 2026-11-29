@@ -2482,7 +2482,7 @@ button{min-height:42px}
  const toggle=document.getElementById('mersenneModeToggle');
  if(toggle){toggle.style.display='none';}
  const show=document.getElementById('symbolicMersenneVisual');
- if(show){show.textContent='Pin selected Mersenne number on main pyramid';show.addEventListener('click',()=>{setTimeout(()=>{if(window.ppMersenneVisual){paint();showCard()}},0)})}
+ if(show){show.textContent='Pin selected Mersenne number on main pyramid';show.addEventListener('click',()=>{setTimeout(()=>{if(window.ppMersenneVisual){paint();showCard();show.textContent='Pinned on main pyramid'}},0)})}
  const hide=document.getElementById('symbolicMersenneHide');
  if(hide)hide.addEventListener('click',()=>{if(card)card.style.display='none'});
  canvas.addEventListener('click',e=>{
