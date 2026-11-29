@@ -1915,7 +1915,7 @@ button{min-height:42px}
   <button id="newPrimeDiscoveryCheckDb" type="button">Check against prime database</button><button id="newPrimeDiscoveryJson" type="button">Export JSON</button><button id="newPrimeDiscoveryCsv" type="button">Export CSV</button>
  </div>
  <div id="newPrimeDiscoveryRows" style="max-height:300px;overflow:auto;font-size:12px;color:#d8e7f7">No prime discoveries recorded yet. Run the pyramid explorer or a supported primality test to add verified results.</div>
- <p style="font-size:10px;color:#9eb4cc;margin:10px 0 0">This register is saved on this device in this browser. Online comparison uses a PrimePages-derived snapshot of the 5,000 largest known primes plus selected record primes; it is not a complete database of all primes. A potential new mathematical discovery must be independently verified and checked against the relevant live registry before being announced.</p>
+ <p style="font-size:10px;color:#9eb4cc;margin:10px 0 0">Build proof certificate creates a downloadable Pratt certificate for ordinary integer primes up to 10 billion; the app checks the certificate before export. Mersenne candidates still require specialist Lucas–Lehmer verification and independent reproduction. This register is saved on this device in this browser. Online comparison uses a PrimePages-derived snapshot of the 5,000 largest known primes plus selected record primes; it is not a complete database of all primes. A potential new mathematical discovery must be independently verified and checked against the relevant live registry before being announced.</p>
 </div></details></section>
 <script id="new-prime-discovery-register">
 (()=>{
@@ -1928,6 +1928,29 @@ button{min-height:42px}
  const norm=v=>String(v??'').toLowerCase().replace(/[\\s,]/g,'').replace(/[−–—]/g,'-').replace(/×/g,'*');
  const parseCsv=src=>{const out=[];let row=[],cell='',quoted=false;for(let i=0;i<src.length;i++){const c=src[i];if(quoted){if(c==='"'&&src[i+1]==='"'){cell+='"';i++}else if(c==='"')quoted=false;else cell+=c}else if(c==='"')quoted=true;else if(c===','){row.push(cell);cell=''}else if(c==='\\n'){row.push(cell);out.push(row);row=[];cell=''}else if(c!=='\\r')cell+=c}if(cell.length||row.length){row.push(cell);out.push(row)}return out};
  const expressionFor=x=>x.family==='Mersenne'?'2^'+x.exponent+'-1':String(x.expression||x.number||'');
+ const gcd=(a,b)=>{while(b){const t=a%b;a=b;b=t}return a};
+ const powmod=(a,e,m)=>{let r=1n;a%=m;while(e>0n){if(e&1n)r=r*a%m;a=a*a%m;e>>=1n}return r};
+ const factorFully=n=>{const out=[];let x=n;for(let p=2n;p*p<=x;p+=(p===2n?1n:2n)){if(x%p===0n){let k=0;while(x%p===0n){x/=p;k++}out.push({prime:p.toString(),power:k})}}if(x>1n)out.push({prime:x.toString(),power:1});return out};
+ function buildPrattCertificate(n,depth=0){
+  if(n===2n)return {n:'2',factors:[],witnesses:[]};
+  if(n<2n||depth>40)throw new Error('Unsupported certificate recursion.');
+  const factors=factorFully(n-1n),witnesses=[];
+  for(const f of factors){
+   const q=BigInt(f.prime),sub=buildPrattCertificate(q,depth+1);let witness=0n;
+   for(let a=2n;a<n&&a<10000n;a++){if(powmod(a,n-1n,n)===1n&&gcd((powmod(a,(n-1n)/q,n)-1n+n)%n,n)===1n){witness=a;break}}
+   if(!witness)throw new Error('Could not find a Pratt witness for factor '+q+'.');
+   witnesses.push({q:q.toString(),a:witness.toString(),certificate:sub});
+  }
+  return {n:n.toString(),factors,witnesses};
+ }
+ function verifyPrattCertificate(c,depth=0){
+  if(!c||depth>40)return false;const n=BigInt(c.n);if(n===2n)return c.factors.length===0&&c.witnesses.length===0;if(n<3n)return false;
+  let product=1n;for(const f of c.factors){const q=BigInt(f.prime);if(!Number.isInteger(f.power)||f.power<1||!verifyPrattCertificate(c.witnesses.find(w=>w.q===f.prime)?.certificate,depth+1))return false;product*=q**BigInt(f.power)}
+  if(product!==n-1n||c.witnesses.length!==c.factors.length)return false;
+  for(const w of c.witnesses){const q=BigInt(w.q),a=BigInt(w.a);if(powmod(a,n-1n,n)!==1n||gcd((powmod(a,(n-1n)/q,n)-1n+n)%n,n)!==1n)return false}
+  return true;
+ }
+
 
  function add(entry){
   const data=read(),key=entry.family==='Mersenne'?'M:'+entry.exponent:'N:'+entry.number;
@@ -1942,11 +1965,26 @@ button{min-height:42px}
    const label=(x.databaseStatus?x.databaseStatus+' · ':'')+(x.status||'Prime confirmed locally · global novelty not assessed');
    const value=x.family==='Mersenne'?'M<sub>'+safe(Number(x.exponent).toLocaleString())+'</sub> = 2<sup>'+safe(Number(x.exponent).toLocaleString())+'</sup> − 1':safe(Number(x.number).toLocaleString());
    const date=x.discoveredAt||x.recordedAt||'';
-   const locate=x.family==='integer'&&Number.isSafeInteger(x.number)?'<button type="button" data-locate="'+safe(x.number)+'" style="margin-top:5px;padding:5px 8px">Locate on pyramid</button>':'';
+   const locate=x.family==='integer'&&Number.isSafeInteger(x.number)?'<button type="button" data-locate="'+safe(x.number)+'" style="margin:5px 5px 0 0;padding:5px 8px">Locate on pyramid</button><button type="button" data-proof="'+safe(x.number)+'" style="margin-top:5px;padding:5px 8px">Build proof certificate</button>':'';
    return '<article style="padding:9px 0;border-bottom:1px solid #2b4562"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="color:#ffe09a;font-size:14px">'+value+'</b><span style="color:#9eb4cc;font-size:10px">'+safe(date?new Date(date).toLocaleString():'Date not recorded')+'</span></div><div style="color:#b9d0e8;margin-top:3px">'+safe(label)+'</div><div style="color:#91a9c3;font-size:10px;margin-top:3px">'+safe(x.method||'')+' · '+safe(x.verification||'')+'</div>'+locate+'</article>';
   }).join(''):'No saved discoveries match this search.';
  }
- rows.addEventListener('click',e=>{const b=e.target.closest('[data-locate]');if(!b)return;const n=Number(b.dataset.locate);if(typeof window.ppLocateIntegerWindow==='function')window.ppLocateIntegerWindow(n)});
+ rows.addEventListener('click',e=>{
+  const locate=e.target.closest('[data-locate]');if(locate){const n=Number(locate.dataset.locate);if(typeof window.ppLocateIntegerWindow==='function')window.ppLocateIntegerWindow(n);return}
+  const proof=e.target.closest('[data-proof]');if(!proof)return;
+  const n=Number(proof.dataset.proof);if(!Number.isSafeInteger(n)||n<2||n>10000000000){stats.textContent='Certificate builder currently supports integer primes up to 10,000,000,000. Larger candidates need specialist certificate software.';return}
+  proof.disabled=true;proof.textContent='Building…';
+  try{
+   const cert=buildPrattCertificate(BigInt(n));
+   if(!cert||!verifyPrattCertificate(cert))throw new Error('Certificate could not be independently verified.');
+   const data=read(),idx=data.findIndex(x=>x.family==='integer'&&x.number===n);
+   if(idx>=0){data[idx]={...data[idx],certificate:cert,certificateType:'Pratt primality certificate',certificateVerifiedAt:new Date().toISOString(),status:'Prime · independently checkable Pratt certificate generated'};write(data)}
+   const blob=new Blob([JSON.stringify({format:'prime-pyramid-pratt-certificate',version:1,createdAt:new Date().toISOString(),certificate:cert},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='prime-pyramid-pratt-proof-'+n+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+   stats.textContent='Proof certificate generated and internally verified for '+n.toLocaleString()+'. JSON proof downloaded; keep it with your research backup.';
+   render();
+  }catch(err){stats.textContent='Certificate generation failed: '+(err&&err.message?err.message:String(err))}
+  finally{const again=rows.querySelector('[data-proof="'+n+'"]');if(again){again.disabled=false;again.textContent='Build proof certificate'}}
+ });
 
  document.getElementById('newPrimeDiscoveryCheckDb').addEventListener('click',async()=>{
   const btn=document.getElementById('newPrimeDiscoveryCheckDb'),data=read();
