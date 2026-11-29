@@ -803,6 +803,7 @@ function draw(){
  if(T>30){ctx.fillStyle='#b9d7f2';ctx.font='11px system-ui';ctx.textAlign='center';ctx.fillText(`Optimised display · ${screenCount.toLocaleString()} rendered points · ${nodes.length.toLocaleString()} addressable integers`,W/2,H-18)}
  let ap=project(apex);ctx.save();ctx.beginPath();ctx.arc(ap.x,ap.y,10,0,Math.PI*2);ctx.fillStyle='#dff7ff';ctx.shadowColor='#73d7ff';ctx.shadowBlur=24;ctx.fill();ctx.restore();
  ctx.fillStyle='#c4e4ff';ctx.font='600 13px system-ui';ctx.textAlign='center';ctx.fillText(`PRIME NUMBER PYRAMID  /  ${T} TIERS`,W/2,27);ctx.fillStyle='#79a9cf';ctx.font='11px system-ui';ctx.fillText(`INTEGER RANGE  ${origin.toLocaleString()} — ${maxN.toLocaleString()}`,W/2,45);
+ if(window.ppMersenneVisual&&Number.isSafeInteger(window.ppMersenneVisual.p)&&window.ppMersenneVisual.p>=2){const p=window.ppMersenneVisual.p,perFace=Math.ceil(p/4);ctx.save();ctx.lineWidth=2;ctx.strokeStyle='#5ce8ff';ctx.shadowColor='#39dfff';ctx.shadowBlur=10;for(let face=0;face<4;face++){let pts=[];for(let k=0;k<perFace;k++){const bit=face*perFace+k;if(bit>=p)break;const t=.12+.78*(k+.5)/perFace,q=project(facePoint(face,t,.5));pts.push(q)}if(pts.length>1){ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(let k=1;k<pts.length;k++)ctx.lineTo(pts[k].x,pts[k].y);ctx.stroke()}for(const q of pts){ctx.beginPath();ctx.arc(q.x,q.y,3.1,0,Math.PI*2);ctx.fillStyle='#a9f7ff';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=.8;ctx.stroke()}}const ap=project(apex),labelY=Math.max(66,ap.y-30),lx=Math.max(91,Math.min(W-91,ap.x));ctx.shadowBlur=0;ctx.fillStyle='rgba(3,16,30,.88)';ctx.strokeStyle='#5ce8ff';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(Math.max(8,Math.min(W-174,ap.x-83)),labelY-16,166,35,8);ctx.fill();ctx.stroke();ctx.fillStyle='#d8fbff';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText('M'+p+' = 2^'+p+' − 1',lx,labelY-2);ctx.font='10px system-ui';ctx.fillStyle='#83dce9';ctx.fillText(p+' binary 1s · symbolic overlay',lx,labelY+11);ctx.restore();}
 }
 function nearestNode(x,y){
  let best=-1,bd=1e9;
@@ -1915,6 +1916,8 @@ button{min-height:42px}
  <input id="symbolicMersenneExponent" type="number" min="2" max="1000000000" step="1" value="127" style="display:block;box-sizing:border-box;width:100%;margin-top:4px;padding:9px;border-radius:8px;background:#07111e;border:1px solid #46617e;color:white;font-size:16px"></label>
  <button type="button" id="symbolicMersenneGo" style="margin-top:7px">Generate symbolic address Mₚ = 2ᵖ − 1</button>
  <div id="symbolicMersenneResult" aria-live="polite" style="margin-top:8px;padding:9px;border-radius:8px;background:#10263b;font-size:11px;line-height:1.55">Enter an exponent to create its symbolic address.</div>
+ <button type="button" id="symbolicMersenneVisual" style="margin-top:7px;background:#123d50;border-color:#48cce5;color:#d9fbff">Show Mersenne structure on pyramid</button>
+ <p style="font-size:10px;color:#9ebbd0;margin:5px 0">Glowing face paths represent the p binary 1s in Mₚ. This is a symbolic overlay, not an ordinary numbered slot.</p>
  <div style="height:1px;background:#29465b;margin:12px 0"></div>
  <label style="display:block;font-size:11px;color:#bcd2e9">Or enter an exact decimal integer
  <textarea id="symbolicDecimalInput" rows="2" placeholder="Paste a large integer here" style="display:block;box-sizing:border-box;width:100%;margin-top:4px;padding:9px;border-radius:8px;background:#07111e;border:1px solid #46617e;color:white;font-size:14px;resize:vertical"></textarea></label>
@@ -2209,6 +2212,7 @@ button{min-height:42px}
   }catch(err){mOut.textContent='Symbolic navigation failed: '+String(err&&err.message||err)}
  });
  $('symbolicDecimalGo').addEventListener('click',decimal);
+ $('symbolicMersenneVisual').addEventListener('click',()=>{const p=Number(pInput.value.trim());if(!Number.isSafeInteger(p)||p<2||p>1000000000){mOut.textContent='Generate a valid Mersenne exponent first.';return}window.ppMersenneVisual={p};draw();document.getElementById('symbolicMersenneVisual').textContent='Showing M('+p+') on pyramid';});
  $('symbolicCopyAddress').addEventListener('click',()=>{if(!addressText){mOut.textContent='Create a symbolic address first.';return}if(navigator.clipboard?.writeText)navigator.clipboard.writeText(addressText).then(()=>mOut.insertAdjacentHTML('beforeend','<br><b style="color:#8ee5bb">Address copied.</b>')).catch(()=>{mOut.textContent=addressText});else mOut.textContent=addressText});
  ordinary.addEventListener('click',()=>{
   try{
