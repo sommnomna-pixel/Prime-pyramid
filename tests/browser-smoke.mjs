@@ -76,8 +76,8 @@ try {
   assert.equal(pointer.targetTag, 'CANVAS');
   await page.mouse.click(pointer.x, pointer.y);
   await page.waitForTimeout(100);
-  const picked = await page.evaluate(() => window.ppPyramidAPI.selected);
-  assert.equal(picked, pointer.value, `canvas click did not select the intended integer: ${JSON.stringify(pointer)}`);
+  const clickDebug = await page.evaluate(() => ({ selected: window.ppPyramidAPI.selected, last: window.ppPyramidAPI.lastCanvasClick }));
+  assert.equal(clickDebug.selected, pointer.value, `canvas click did not select the intended integer: ${JSON.stringify({ pointer, clickDebug })}`);
   const graph = await page.evaluate(() => window.ppPyramidAPI.selectionRelationships);
   assert.equal(graph.selected.value, pointer.value);
   assert.ok(graph.edges.some(edge => edge.kind === 'same-quadratic-track'));
