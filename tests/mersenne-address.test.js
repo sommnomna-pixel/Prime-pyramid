@@ -105,7 +105,7 @@ test('large exponents retain exact BigInt addresses without Number conversion', 
 
 test('custom origins preserve the same integer-address convention', () => {
   for (const origin of [1n, 2n, 17n, 1000000n]) {
-    const p = 7;
+    const p = 20;
     const a = mersenneAddress(p, origin);
     const expectedIndex = a.value - origin + 1n;
     assert.equal(a.ring, ceilSqrt((expectedIndex + 5n) / 6n));
