@@ -381,3 +381,43 @@ test('production geometry maps every ring slot to one face and stable coordinate
   assert.equal(core.pickNearest(55, 40, sx, sy, indices, 2, 100, 25), null);
   assert.equal(core.pickNearest(0, 0, sx, sy, indices, 0, 100, 25), null);
 });
+
+
+test('production Mersenne address core matches ordinary addresses and exact BigInt boundaries', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const match = html.match(/<script id="prime-mersenne-address-core">([\s\S]*?)<\/script>/);
+  assert.ok(match, 'expected production Mersenne address core');
+  const window = {};
+  vm.runInNewContext(match[1], { window, Number, BigInt, Math, Object, String });
+  const core = window.ppMersenneAddressCore;
+  for (let p = 2; p <= 52; p++) {
+    const a = core.address(p, 1n);
+    const ordinary = ordinaryAddress(Number(a.value));
+    assert.equal(Number(a.ring), ordinary.r, `production ring at p=${p}`);
+    assert.equal(Number(a.slot), ordinary.slot, `production slot at p=${p}`);
+  }
+  for (const p of [2, 3, 5, 7, 13, 17, 31, 61, 127, 521, 2048, 4096, 16384, 65536]) {
+    const a = core.address(p, 1n);
+    assert.equal(a.value.toString(2).length, p);
+    const index = a.value;
+    const first = 6n * (a.ring - 1n) ** 2n + 1n;
+    const last = 6n * a.ring ** 2n;
+    assert.ok(index >= first && index <= last, `exact ring boundary p=${p}`);
+    assert.ok(a.slot >= 1n && a.slot <= a.count);
+    assert.ok(a.face >= 0 && a.face < 4);
+    assert.ok(a.u >= 0 && a.u <= 1);
+  }
+  for (const origin of [1n, 2n, 17n, 1000000n]) {
+    const a = core.address(20, origin);
+    assert.equal(a.index, a.value - origin + 1n);
+    assert.equal(a.slot, a.index - 6n * (a.ring - 1n) ** 2n);
+  }
+  assert.equal(core.address(2, 4n), null);
+  assert.equal(core.address(1, 1n), null);
+  assert.equal(core.address(150000001, 1n), null);
+  for (const n of [1n, 2n, 3n, 7n, 31n, 1024n, (1n << 65536n) - 1n]) {
+    const bits = n.toString(2).length;
+    assert.equal(core.bitLength(n, Math.max(1, bits - 1)), bits);
+    assert.equal(core.bitLength(n, bits + 1), bits);
+  }
+});
