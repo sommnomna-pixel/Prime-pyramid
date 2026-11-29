@@ -2262,10 +2262,11 @@ window.ppEvidenceCore=(()=>{
    const p=entry.exponent;
    if(!Number.isSafeInteger(p)||p<2||!window.ppPrimeClassificationCore.isPrime(p))return null;
    const ll=entry.lucasLehmer;
-   if(!ll||typeof ll.finalResidue!=='string'||!Number.isSafeInteger(ll.iterations)||ll.iterations!==p-2){
-    return {...entry,evidenceSchemaVersion:1,mathematicalStatus:'candidate',evidenceMethod:'not-tested',verificationState:'not-tested'};
-   }
-   if(ll.finalResidue==='0')return {...entry,evidenceSchemaVersion:1,mathematicalStatus:'prime',evidenceMethod:'lucas-lehmer',verificationState:'single-local-run-awaiting-independent-reproduction'};
+   const candidate={...entry,evidenceSchemaVersion:1,mathematicalStatus:'candidate',evidenceMethod:'not-tested',verificationState:'not-tested'};
+   if(!ll||typeof ll.finalResidue!=='string'||!/^(0|[1-9][0-9]*)$/.test(ll.finalResidue)||!Number.isSafeInteger(ll.iterations)||ll.iterations!==p-2||ll.modulusExpression!=='2^'+p+'-1')return candidate;
+   const residue=BigInt(ll.finalResidue),modulus=(1n<<BigInt(p))-1n;
+   if(residue<0n||residue>=modulus)return candidate;
+   if(residue===0n)return {...entry,evidenceSchemaVersion:1,mathematicalStatus:'prime',evidenceMethod:'lucas-lehmer',verificationState:'single-local-run-awaiting-independent-reproduction'};
    return {...entry,evidenceSchemaVersion:1,mathematicalStatus:'composite',evidenceMethod:'lucas-lehmer',verificationState:'local-test-result'};
   }
   return null;
