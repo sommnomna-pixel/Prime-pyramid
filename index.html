@@ -1953,12 +1953,7 @@ button{min-height:42px}
   run.disabled=p>LIMIT;
  }
  exp.addEventListener('change',inspect);$('recordPrimeCheck').addEventListener('click',inspect);
- $('recordPrimeLocate').addEventListener('click',()=>{
-  const p=getP();if(p===null||!isPrime(p)){inspect();return}
-  if(typeof window.ppLocateIntegerWindow!=='function'){status.textContent='Pyramid navigation is unavailable in this build.';return}
-  const result=window.ppLocateIntegerWindow(p);
-  if(result.ok)status.innerHTML+=' <br><b style="color:#8ee5bb">Pyramid centred on exponent '+fmt(p)+'.</b> The highlighted pyramid number is exponent p, not the enormous Mersenne value 2^p−1.';
- });
+ // Mersenne candidates are navigated symbolically; their exponents are not pyramid locations.
  $('recordPrimeNearRecord').addEventListener('click',()=>{
   let p=RECORD+1;
   while(!isPrime(p))p+=1;
