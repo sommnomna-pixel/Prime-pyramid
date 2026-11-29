@@ -1,0 +1,22 @@
+name: Validate Prime Pyramid
+on:
+  pull_request:
+  push:
+    branches: [main, feature/native-mersenne-pyramid]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mathematical-regressions:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run mathematical and inline-script regression tests
+        run: node --test tests/mersenne-address.test.js
