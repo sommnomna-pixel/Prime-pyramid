@@ -364,6 +364,7 @@ let testedRevision=0;
 function rememberTest(n,isPrime){
  const result=isPrime?'prime':'composite';testedCandidates.set(n,result);testedRevision++;updateAdaptiveTrackStats(n,result);
  try{localStorage.setItem('primePyramidTested',JSON.stringify(Object.fromEntries(testedCandidates)))}catch(e){}
+ if(isPrime){try{window.dispatchEvent(new CustomEvent('pp-prime-discovery',{detail:{family:'integer',number:n,expression:String(n),method:'Prime Pyramid exact primality engine',verification:'deterministic Miller–Rabin within the supported safe-integer range; sieve where available',source:'pyramid-exploration',discoveredAt:new Date().toISOString()}}))}catch(e){}}
 }
 function updateTrailDashboard(){
  document.getElementById('metricSteps').textContent=trailSteps.toLocaleString();
@@ -1895,12 +1896,58 @@ button{min-height:42px}
    }
    if(cancelled||id!==job)return;
    const prime=state===0n;
+   if(prime){try{window.dispatchEvent(new CustomEvent('pp-prime-discovery',{detail:{family:'Mersenne',exponent:p,expression:'2^'+p+'-1',method:'Local Lucas–Lehmer test',verification:'Lucas–Lehmer passed on this device; independent reproduction and live GIMPS register check still required',status:knownMersenneExponents.has(p)?'Already listed in embedded GIMPS snapshot':'Potential new Mersenne prime · awaiting independent verification',source:'record-prime-lab',discoveredAt:new Date().toISOString()}}))}catch(e){}}
    status.textContent=(prime?'Lucas–Lehmer test passed: M_'+fmt(p)+' is prime.':'Lucas–Lehmer test failed: M_'+fmt(p)+' is composite.')+' Independently reproduce any positive result before treating it as a research finding.';
    if(knownStatus)knownStatus.innerHTML=prime?(knownMersenneExponents.has(p)?'<b style="color:#8ee5bb">PROVEN PRIME — ALREADY KNOWN.</b><br>This exponent is in the GIMPS list.':'<b style="color:#ffd166">PROVEN PRIME — POTENTIALLY NEW MERSENNE PRIME.</b><br>Absent from the embedded GIMPS list snapshot. Independent verification and live-register confirmation are required before claiming discovery.'):'<b style="color:#ffadad">COMPOSITE — NOT PRIME.</b><br>The Lucas–Lehmer test ruled out this candidate.';
   }catch(e){status.textContent='Calculation could not complete: '+(e&&e.message?e.message:String(e))+'. No conclusion.'}
   finally{if(id===job){run.disabled=false;stop.disabled=true}}
  });
  inspect();
+})();
+</script>
+
+<section id="newPrimeDiscoveries" class="utilityFold" style="margin:10px;border:1px solid #806b3e;border-radius:14px;background:linear-gradient(145deg,#1b2431,#0a1728);overflow:hidden">
+<details open><summary style="list-style:none;cursor:pointer;padding:14px 15px;font-size:14px;font-weight:800;color:#ffe09a">Newly discovered primes · permanent project register</summary>
+<div style="padding:0 14px 15px">
+ <div id="newPrimeDiscoveryStats" role="status" aria-live="polite" style="font-size:12px;color:#c5d8ed;margin:3px 0 10px">Loading saved discoveries…</div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:9px">
+  <input id="newPrimeDiscoveryFilter" type="search" placeholder="Search number or expression" aria-label="Search prime discoveries" style="flex:1;min-width:150px">
+  <button id="newPrimeDiscoveryJson" type="button">Export JSON</button><button id="newPrimeDiscoveryCsv" type="button">Export CSV</button>
+ </div>
+ <div id="newPrimeDiscoveryRows" style="max-height:300px;overflow:auto;font-size:12px;color:#d8e7f7">No prime discoveries recorded yet. Run the pyramid explorer or a supported primality test to add verified results.</div>
+ <p style="font-size:10px;color:#9eb4cc;margin:10px 0 0">This register is saved on this device in this browser. “New to this project” does not mean globally new. A potential new mathematical discovery must be independently verified and checked against the relevant live registry before being announced.</p>
+</div></details></section>
+<script id="new-prime-discovery-register">
+(()=>{
+ const KEY='primePyramidDiscoveries',stats=document.getElementById('newPrimeDiscoveryStats'),rows=document.getElementById('newPrimeDiscoveryRows');
+ if(!stats||!rows)return;
+ const read=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v.filter(x=>x&&typeof x==='object'):[]}catch(e){return[]}};
+ const write=data=>{try{localStorage.setItem(KEY,JSON.stringify(data.slice(-5000)));return true}catch(e){stats.textContent='Storage is full or unavailable. Export/backup your research before continuing.';return false}};
+ const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function add(entry){
+  const data=read(),key=entry.family==='Mersenne'?'M:'+entry.exponent:'N:'+entry.number;
+  if(data.some(x=>x.key===key))return;
+  data.push({...entry,key,recordedAt:new Date().toISOString()});write(data);render();
+ }
+ function render(){
+  const data=read(),term=(document.getElementById('newPrimeDiscoveryFilter').value||'').toLowerCase().replace(/,/g,'').trim();
+  stats.textContent=data.length+' saved prime result'+(data.length===1?'':'s')+' · '+data.filter(x=>x.family==='Mersenne').length+' Mersenne result(s) · '+data.filter(x=>x.family==='integer').length+' pyramid integer(s)';
+  const filtered=data.filter(x=>[x.expression,x.number,x.exponent,x.status,x.method].some(v=>String(v??'').toLowerCase().replace(/,/g,'').includes(term)));
+  rows.innerHTML=filtered.length?filtered.slice().reverse().map(x=>{
+   const label=x.status||'Prime confirmed locally · global novelty not assessed';
+   const value=x.family==='Mersenne'?'M<sub>'+safe(Number(x.exponent).toLocaleString())+'</sub> = 2<sup>'+safe(Number(x.exponent).toLocaleString())+'</sup> − 1':safe(Number(x.number).toLocaleString());
+   const date=x.discoveredAt||x.recordedAt||'';
+   const locate=x.family==='integer'&&Number.isSafeInteger(x.number)?'<button type="button" data-locate="'+safe(x.number)+'" style="margin-top:5px;padding:5px 8px">Locate on pyramid</button>':'';
+   return '<article style="padding:9px 0;border-bottom:1px solid #2b4562"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="color:#ffe09a;font-size:14px">'+value+'</b><span style="color:#9eb4cc;font-size:10px">'+safe(date?new Date(date).toLocaleString():'Date not recorded')+'</span></div><div style="color:#b9d0e8;margin-top:3px">'+safe(label)+'</div><div style="color:#91a9c3;font-size:10px;margin-top:3px">'+safe(x.method||'')+' · '+safe(x.verification||'')+'</div>'+locate+'</article>';
+  }).join(''):'No saved discoveries match this search.';
+ }
+ rows.addEventListener('click',e=>{const b=e.target.closest('[data-locate]');if(!b)return;const n=Number(b.dataset.locate);if(typeof window.ppLocateIntegerWindow==='function')window.ppLocateIntegerWindow(n)});
+ document.getElementById('newPrimeDiscoveryFilter').addEventListener('input',render);
+ const download=(name,type,body)=>{const u=URL.createObjectURL(new Blob([body],{type})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500)};
+ document.getElementById('newPrimeDiscoveryJson').addEventListener('click',()=>download('prime-pyramid-new-prime-discoveries.json','application/json',JSON.stringify({format:'prime-pyramid-new-prime-discoveries',version:1,exportedAt:new Date().toISOString(),records:read()},null,2)));
+ document.getElementById('newPrimeDiscoveryCsv').addEventListener('click',()=>{const d=read(),q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',head=['family','expression','number','exponent','status','method','verification','discoveredAt','recordedAt'];download('prime-pyramid-new-prime-discoveries.csv','text/csv',[head.join(','),...d.map(x=>head.map(k=>q(x[k])).join(','))].join('\n'))});
+ window.addEventListener('pp-prime-discovery',e=>{const d=e.detail||{};if(d.family==='Mersenne')add({...d,status:d.status||'Lucas–Lehmer passed locally · awaiting independent verification'});else if(d.family==='integer'&&Number.isSafeInteger(d.number))add({...d,status:'Prime confirmed locally · global novelty not assessed'})});
+ render();
 })();
 </script>
 
