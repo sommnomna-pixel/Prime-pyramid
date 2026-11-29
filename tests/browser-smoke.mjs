@@ -21,7 +21,13 @@ try {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
   await page.goto(`http://127.0.0.1:${address.port}/`, { waitUntil: 'load' });
-  await page.waitForFunction(() => typeof window.ppMersenneNativeSelfTest === 'function');
+  const boot = await page.evaluate(() => ({
+    pyramidApi: !!window.ppPyramidAPI,
+    nativeSelfTest: typeof window.ppMersenneNativeSelfTest,
+    nativeAddress: typeof window.ppMersenneNativeAddress
+  }));
+  assert.equal(boot.pyramidApi, true, `pyramid API unavailable: ${JSON.stringify(boot)}; page errors: ${pageErrors.join(' | ')}`);
+  assert.equal(boot.nativeSelfTest, 'function', `native Mersenne layer unavailable: ${JSON.stringify(boot)}; page errors: ${pageErrors.join(' | ')}`);
   const native = await page.evaluate(() => window.ppMersenneNativeSelfTest());
   assert.equal(native.passed, native.total, 'native Mersenne address self-test');
   assert.equal(native.total, 12);
