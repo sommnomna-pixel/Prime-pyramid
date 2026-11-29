@@ -351,12 +351,18 @@ window.ppGeometryCore=(()=>{
   Object.freeze({x:-1,y:1,z:-1}),Object.freeze({x:1,y:1,z:-1}),
   Object.freeze({x:1,y:1,z:1}),Object.freeze({x:-1,y:1,z:1})
  ]);
- function slotAddress(r,slot){
+ function slotAddressPacked(r,slot){
   if(!Number.isSafeInteger(r)||r<1||!Number.isSafeInteger(slot)||slot<1||slot>12*r-6)throw new RangeError('ring/slot outside pyramid bounds');
   const sides=[3*r-1,3*r-2,3*r-1,3*r-2];
   let face=0,offset=slot-1;
   while(face<3&&offset>=sides[face]){offset-=sides[face];face++}
-  return {ring:r,slot,face,offset,sideCount:sides[face],u:(offset+.5)/sides[face]};
+  return face+(offset+.5)/sides[face];
+ }
+ function slotAddress(r,slot){
+  const packed=slotAddressPacked(r,slot),face=Math.floor(packed),u=packed-face;
+  const sides=[3*r-1,3*r-2,3*r-1,3*r-2];
+  let offset=slot-1;for(let f=0;f<face;f++)offset-=sides[f];
+  return {ring:r,slot,face,offset,sideCount:sides[face],u};
  }
  function facePoint(face,t,u){
   if(!Number.isInteger(face)||face<0||face>3||!Number.isFinite(t)||t<0||t>1||!Number.isFinite(u)||u<0||u>1)throw new RangeError('invalid face coordinate');
@@ -365,7 +371,14 @@ window.ppGeometryCore=(()=>{
   return {x:apex.x+(edge.x-apex.x)*t,y:apex.y+(edge.y-apex.y)*t,z:apex.z+(edge.z-apex.z)*t};
  }
  function slotPoint(r,slot,t){const address=slotAddress(r,slot);return {...address,point:facePoint(address.face,t,address.u)}}
- return Object.freeze({apex,base,slotAddress,facePoint,slotPoint});
+ function writeSlotPoint(r,slot,t,xArray,yArray,zArray,index){
+  const packed=slotAddressPacked(r,slot),face=Math.floor(packed),u=packed-face,b1=base[face],b2=base[(face+1)%4];
+  const edgeX=b1.x+(b2.x-b1.x)*u,edgeZ=b1.z+(b2.z-b1.z)*u;
+  xArray[index]=apex.x+(edgeX-apex.x)*t;
+  yArray[index]=apex.y+(1-apex.y)*t;
+  zArray[index]=apex.z+(edgeZ-apex.z)*t;
+ }
+ return Object.freeze({apex,base,slotAddress,slotAddressPacked,facePoint,slotPoint,writeSlotPoint});
 })();
 </script>
 <script>(()=>{
@@ -435,8 +448,7 @@ function build(){
  for(let r=1;r<=T;r++){
   const count=12*r-6,start=6*(r-1)*(r-1)+1,t=count/(12*T-6);
   for(let j=0;j<count;j++,idx++){
-   const node=window.ppGeometryCore.slotPoint(r,j+1,t),point=node.point;
-   posX[idx]=point.x;posY[idx]=point.y;posZ[idx]=point.z;
+   window.ppGeometryCore.writeSlotPoint(r,j+1,t,posX,posY,posZ,idx);
    colData[idx]=j-(6*r-3);
   }
  }
