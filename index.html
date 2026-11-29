@@ -1505,7 +1505,9 @@ window.ppLocateIntegerWindow=function(n){
   pickAtClient(x,y){const rect=canvas.getBoundingClientRect();const point={x:(x-rect.left)*W/rect.width,y:(y-rect.top)*H/rect.height};return{point,node:nearestNode(point.x,point.y)}},
   get selectionRelationships(){return selectedRelationships},
   getPoint(index){if(!Number.isSafeInteger(index)||index<0||index>=posX.length)return null;return{x:posX[index],y:posY[index],z:posZ[index]}},
-  getScreenPoint(value){const index=value-origin;for(let k=0;k<screenCount;k++)if(screenIndex[k]===index)return{x:screenX[k],y:screenY[k]};return null}
+  getScreenPoint(value){const index=value-origin;for(let k=0;k<screenCount;k++)if(screenIndex[k]===index)return{x:screenX[k],y:screenY[k]};return null},
+  getHitMargin(value){const point=this.getScreenPoint(value);if(!point)return 0;let nearest=Infinity;const index=value-origin;for(let k=0;k<screenCount;k++)if(screenIndex[k]!==index)nearest=Math.min(nearest,Math.hypot(screenX[k]-point.x,screenY[k]-point.y));return nearest},
+  setZoom(v){setZoom(v)}
  });
 })();</script>
 
