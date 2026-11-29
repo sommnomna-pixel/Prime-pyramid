@@ -276,8 +276,8 @@ function classifyPrimeRelationship(primes){
   if(all.has(n+2)||all.has(n-2))twin=true;
   if(all.has(n+2)&&all.has(n+6))tripletA=true;
   if(all.has(n+4)&&all.has(n+6))tripletB=true;
-  if(all.has(n-2)&&all.has(n-6))tripletA=true;
-  if(all.has(n-4)&&all.has(n-6))tripletB=true;
+  if(all.has(n-4)&&all.has(n-6))tripletA=true;
+  if(all.has(n-2)&&all.has(n-6))tripletB=true;
  }
  if(tripletA&&tripletB)return 'prime triplets (both patterns)';
  if(tripletA)return 'prime triplet (+2, +6)';
