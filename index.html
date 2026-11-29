@@ -265,6 +265,35 @@ window.ppPrimeClassificationCore=(()=>{
  return Object.freeze({isPrime,algorithm:'Deterministic Miller-Rabin',domain:'JavaScript safe integers',bases:bases.map(String)});
 })();
 </script>
+<script id="prime-arithmetic-core">
+/* Shared exact modular arithmetic, wheel-30 and bounded sieve primitives. */
+window.ppArithmeticCore=(()=>{
+ 'use strict';
+ const wheel30=Object.freeze([1,7,11,13,17,19,23,29]);
+ const wheelSet=new Set(wheel30);
+ function mod(n,m){if(!Number.isSafeInteger(n)||!Number.isSafeInteger(m)||m<1)throw new RangeError('mod requires safe integers and a positive modulus');return ((n%m)+m)%m}
+ function passesWheel30(n){if(!Number.isSafeInteger(n)||n<2)return false;if(n===2||n===3||n===5)return true;return wheelSet.has(mod(n,30))}
+ function sieve(limit){
+  if(!Number.isSafeInteger(limit)||limit<0||limit>50000000)throw new RangeError('sieve limit must be an integer from 0 through 50,000,000');
+  const flags=new Uint8Array(limit+1);
+  if(limit<2)return flags;
+  flags.fill(1);flags[0]=0;if(limit>=1)flags[1]=0;
+  for(let p=2;p*p<=limit;p++)if(flags[p])for(let k=p*p;k<=limit;k+=p)flags[k]=0;
+  return flags;
+ }
+ function quadraticTrackValue(r,column,origin=1){
+  if(!Number.isSafeInteger(r)||r<1||!Number.isSafeInteger(column)||!Number.isSafeInteger(origin)||origin<1)throw new RangeError('invalid quadratic track coordinates');
+  const value=origin-1+6*r*(r-1)+4+column;
+  if(!Number.isSafeInteger(value))throw new RangeError('quadratic track value exceeds the safe-integer domain');
+  return value;
+ }
+ function residueSignature(n,moduli=[6,30,210]){
+  if(!Number.isSafeInteger(n)||!Array.isArray(moduli)||moduli.some(m=>!Number.isSafeInteger(m)||m<1))throw new TypeError('invalid residue signature input');
+  return moduli.map(modulus=>({modulus,residue:mod(n,modulus)}));
+ }
+ return Object.freeze({wheel30,sieve,mod,passesWheel30,quadraticTrackValue,residueSignature});
+})();
+</script>
 <script>(()=>{
 const canvas=document.getElementById('pyramid'),ctx=canvas.getContext('2d'),tiersEl=document.getElementById('tiers'),trackEl=document.getElementById('track');
 const W=canvas.width,H=canvas.height,apex={x:0,y:-1.25,z:0},base=[{x:-1,y:1,z:-1},{x:1,y:1,z:-1},{x:1,y:1,z:1},{x:-1,y:1,z:1}];
@@ -288,7 +317,7 @@ function candidateScore(n,c,r,stage){return scoreFromLift(n,stage,priorTrackLift
 function priorTrackStats(c,r){
  let hits=0,expected=0,terms=0,start=columnStart(c);
  for(let rr=start;rr<r;rr++){
-  const v=origin-1+6*rr*(rr-1)+4+c;
+  const v=window.ppArithmeticCore.quadraticTrackValue(rr,c,origin);
   if(v>2){terms++;expected+=1/Math.log(v);if(isPrimeExact(v))hits++}
  }
  const lift=(hits+2)/(expected+2);
