@@ -234,6 +234,17 @@ test('quadratic track and residue primitives preserve exact integer arithmetic',
     }
   }
   assert.equal(core.mod(-1, 30), 29);
+  for (let column = -500; column <= 500; column++) {
+    const first = core.columnStart(column);
+    assert.ok(core.columnSlot(first, column) !== null, `first valid tier for c=${column}`);
+    if (first > 1) assert.equal(core.columnSlot(first - 1, column), null, `prior tier invalid for c=${column}`);
+    for (let ring = first; ring <= first + 20; ring++) {
+      const slot = core.columnSlot(ring, column);
+      assert.ok(slot >= 1 && slot <= 12 * ring - 6);
+      const value = core.pyramidValueAtSlot(ring, slot, 1);
+      assert.equal(value, core.quadraticTrackValue(ring, column, 1));
+    }
+  }
   assert.throws(() => core.quadraticTrackValue(100000000, 27, 1), /safe-integer/);
 
   assert.equal(JSON.stringify(core.residueSignature(31, [6, 30, 210])), JSON.stringify([
