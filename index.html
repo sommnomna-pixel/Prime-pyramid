@@ -261,7 +261,7 @@ function build(){
 let searchMode=false;const searchScoreCache=new Map();let trailTimer=null,trailRunId=0,trailTier=1,trailColumn=27,trailStrategy='column';
 const testedCandidates=new Map();
 const trailPath=[],trailHistory=[],discoveryParticles=[];let meteorFlight=null;const meteorSparks=[];
-let constellationTrailVisited=new Set(),constellationTrailLog=[],constellationTrailRunLog=[],constellationTrailLast=null;
+let constellationTrailVisited=new Set(),constellationTrailLog=[],constellationTrailRunLog=[],constellationTrailLast=null,constellationTrailSession='';
 try{const saved=JSON.parse(localStorage.getItem('primePyramidConstellationTrail')||'[]');if(Array.isArray(saved))constellationTrailLog.push(...saved.filter(x=>x&&Number.isSafeInteger(x.anchor)&&Array.isArray(x.members)).slice(-5000))}catch(e){}
 function burstDiscovery(x,y){
  const count=34;
@@ -905,7 +905,7 @@ function startTrail(){
  document.getElementById('trailColumn').value=trailColumn;
  trailStrategy=document.getElementById('trailStrategy').value;
  trailTier=Math.max(1,address(selected)?.r||1);
- if(trailStrategy==='constellation-hunt'){constellationTrailVisited=new Set();constellationTrailLast=null;constellationTrailRunLog=[];}
+ if(trailStrategy==='constellation-hunt'){constellationTrailVisited=new Set();constellationTrailLast=null;constellationTrailRunLog=[];constellationTrailSession=new Date().toISOString();}
  const first=routeChoice(trailTier,trailStrategy,trailColumn);
  if(!first){trailSetStatus(`No eligible ${trailStrategy} route at tier ${trailTier}. Try another starting tier or column.`);return}
  searchMode=true;const sb=document.getElementById('searchMode');sb.textContent='Search mode: ON';sb.setAttribute('aria-pressed','true');sb.style.background='#123e55';document.getElementById('searchLegend').style.display='block';
@@ -938,11 +938,11 @@ function startTrail(){
   if(trailStrategy==='constellation-hunt'){
    constellationTrailVisited.add(choice.edgeKey);
    const gap=constellationTrailLast===null?null:choice.anchor-constellationTrailLast;
-   const record={kind:choice.edgeKind,anchor:choice.anchor,members:choice.ns.slice(),gap,tier:routeTier,at:new Date().toISOString()};
+   const record={session:constellationTrailSession,kind:choice.edgeKind,anchor:choice.anchor,members:choice.ns.slice(),gap,tier:routeTier,at:new Date().toISOString()};
    constellationTrailRunLog.push(record);constellationTrailLog.push(record);
    if(constellationTrailLog.length>5000)constellationTrailLog.splice(0,constellationTrailLog.length-5000);
    try{localStorage.setItem('primePyramidConstellationTrail',JSON.stringify(constellationTrailLog))}catch(e){}
-   window.ppConstellationTrailSummary={visited:constellationTrailVisited.size,runCount:constellationTrailRunLog.length,totalCount:constellationTrailLog.length,log:constellationTrailLog.slice(-500),runLog:constellationTrailRunLog.slice(),lastGap:gap};
+   window.ppConstellationTrailSummary={session:constellationTrailSession,visited:constellationTrailVisited.size,runCount:constellationTrailRunLog.length,totalCount:constellationTrailLog.length,log:constellationTrailLog.slice(-500),runLog:constellationTrailRunLog.slice(),lastGap:gap};
    window.dispatchEvent(new CustomEvent('pp-constellation-update',{detail:window.ppConstellationTrailSummary}));
    constellationTrailLast=choice.anchor;
   }
@@ -1801,8 +1801,8 @@ button{min-height:42px}
 (()=>{
  const stats=document.getElementById('constellationResearchStats'),rows=document.getElementById('constellationResearchRows');if(!stats||!rows)return;
  const read=()=>{try{const x=JSON.parse(localStorage.getItem('primePyramidConstellationTrail')||'[]');return Array.isArray(x)?x.filter(r=>r&&Number.isSafeInteger(r.anchor)&&Array.isArray(r.members)):[]}catch(e){return[]}};
- const render=()=>{const data=read(),gaps=data.map(x=>x.gap).filter(Number.isSafeInteger),avg=gaps.length?gaps.reduce((a,b)=>a+b,0)/gaps.length:0,max=gaps.length?Math.max(...gaps):0;
- stats.textContent=data.length+' recorded links · '+data.filter(x=>x.kind==='twin').length+' twin links · '+data.filter(x=>x.kind!=='twin').length+' triplet links · '+gaps.length+' measured anchor gaps'+(gaps.length?' · mean '+avg.toFixed(1)+' · max '+max.toLocaleString():'');
+ const render=()=>{const data=read(),gaps=data.map(x=>x.gap).filter(Number.isSafeInteger).sort((a,b)=>a-b),avg=gaps.length?gaps.reduce((a,b)=>a+b,0)/gaps.length:0,max=gaps.length?gaps[gaps.length-1]:0,median=gaps.length?gaps[Math.floor((gaps.length-1)/2)]:0,p90=gaps.length?gaps[Math.floor((gaps.length-1)*.9)]:0,sessions=new Set(data.map(x=>x.session||'legacy')).size;
+ stats.textContent=data.length+' recorded links · '+sessions+' sessions · '+data.filter(x=>x.kind==='twin').length+' twin links · '+data.filter(x=>x.kind!=='twin').length+' triplet links · '+gaps.length+' measured anchor gaps'+(gaps.length?' · mean '+avg.toFixed(1)+' · median '+median.toLocaleString()+' · 90th percentile '+p90.toLocaleString()+' · max '+max.toLocaleString():'');
  rows.innerHTML=data.length?data.slice(-30).reverse().map(x=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #233b55"><span>'+x.kind+' · '+x.members.map(n=>n.toLocaleString()).join(', ')+'</span><b style="color:#ffd77a;white-space:nowrap">'+(x.gap===null?'start':'Δ '+x.gap.toLocaleString())+'</b></div>').join(''):'No recorded constellation visits yet.';
  };
  const download=(name,type,body)=>{const url=URL.createObjectURL(new Blob([body],{type})),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)};
