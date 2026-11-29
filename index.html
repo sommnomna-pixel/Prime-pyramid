@@ -606,10 +606,19 @@ function updateRelationshipInfo(n){
  const residueText=`${n.toLocaleString()} ≡ ${residue} (mod 30)`;
  const lensEdges=mode==='constellation-map'?getVerifiedConstellationEdges():[];
  const twinLinks=lensEdges.filter(e=>e.kind==='twin').length,tripletLinks=lensEdges.length-twinLinks;
+ const selectedEdges=mode==='constellation-map'?lensEdges.filter(e=>e.a===n||e.b===n||e.c===n):[];
+ const linkedNumbers=[...new Set(selectedEdges.flatMap(e=>[e.a,e.b,...(e.c?[e.c]:[])].filter(v=>v!==n)))].sort((x,y)=>x-y);
+ const linkButtons=linkedNumbers.slice(0,16).map(v=>'<button type="button" class="ppConstellationJump" data-prime-number="'+v+'" style="margin:3px;padding:6px 9px;border-radius:8px;border:1px solid #527493;background:#102b43;color:#e5f6ff">Explore '+v.toLocaleString()+'</button>').join('');
+ const linkPanel=mode==='constellation-map'?'<div style="margin-top:8px"><b class="gold">Navigate this constellation</b><br>'+(linkButtons||'<span class="muted">No verified constellation links touch this number in the current displayed range. Try another prime or expand the displayed range.</span>')+'</div>':'';
  const lensNote=mode==='constellation-map'?'<br><span class="gold">Constellation lens:</span> '+twinLinks.toLocaleString()+' verified twin links · '+tripletLinks.toLocaleString()+' verified triplet links. Both six-span patterns are included.':' ';
- let html=`<div><b class="gold">Quadratic column c = ${c}</b><br><span class="muted">${trackFormula}</span></div><div style="margin-top:6px"><b class="blue">Modular family</b><br>${residueText}${[1,7,11,13,17,19,23,29].includes(residue)?' · survives the 2·3·5 wheel':' · excluded by the 2·3·5 wheel'}</div><div style="margin-top:6px"><b class="green">Exact prime relationships</b><br>${relationText}</div><div style="margin-top:6px"><b class="green">Nearby offsets</b><br>${classifications.join('<br>')||'No nearby values in range'}</div><div class="muted" style="margin-top:6px">Overlay: ${mode}. A modular survivor is only a candidate; exact tests determine primality.${lensNote}</div>`;
+ let html=`<div><b class="gold">Quadratic column c = ${c}</b><br><span class="muted">${trackFormula}</span></div><div style="margin-top:6px"><b class="blue">Modular family</b><br>${residueText}${[1,7,11,13,17,19,23,29].includes(residue)?' · survives the 2·3·5 wheel':' · excluded by the 2·3·5 wheel'}</div><div style="margin-top:6px"><b class="green">Exact prime relationships</b><br>${relationText}</div><div style="margin-top:6px"><b class="green">Nearby offsets</b><br>${classifications.join('<br>')||'No nearby values in range'}${linkPanel}</div><div class="muted" style="margin-top:6px">Overlay: ${mode}. A modular survivor is only a candidate; exact tests determine primality.${lensNote}</div>`;
  document.getElementById('relationshipInfo').innerHTML=html;
 }
+document.getElementById('relationshipInfo')?.addEventListener('click',event=>{
+ const button=event.target.closest('.ppConstellationJump');if(!button)return;
+ const n=Number(button.dataset.primeNumber);if(Number.isSafeInteger(n))inspect(n);
+});
+
 function draw(){
  ctx.clearRect(0,0,W,H);
  const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#07182e');bg.addColorStop(.48,'#0b2440');bg.addColorStop(1,'#030914');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
