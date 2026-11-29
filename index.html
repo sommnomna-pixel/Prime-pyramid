@@ -1496,7 +1496,7 @@ window.ppLocateIntegerWindow=function(n){
  return {ok:true,origin,max:origin+total-1,tiers:T,number:n};
 };
  window.ppPyramidAPI=Object.freeze({
-  draw,project,facePoint,address,isPrime,
+  draw,project,facePoint,address,isPrime,selectInteger(n){inspect(n)},
   addDrawHook(fn){if(typeof fn==='function'&&!drawHooks.includes(fn))drawHooks.push(fn)},
   get origin(){return origin},
   get maxN(){return maxN},
