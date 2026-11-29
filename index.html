@@ -233,6 +233,15 @@ button{min-height:40px}
 <h3>Model notes</h3><p class="muted">Prime candidates above 5 must be coprime to 30, so only eight residues modulo 30 survive the 2·3·5 wheel. Surviving the wheel does not prove primality; every candidate is checked exactly by trial division.</p>
 </aside>
 </main>
+<script id="mersenne-catalogue-core">
+/* One shared, explicitly snapshot-based catalogue; absence is never evidence of novelty. */
+window.ppMersenneCatalogue=(()=>{
+ 'use strict';
+ const exponents=Object.freeze([2,3,5,7,13,17,19,31,61,89,107,127,521,607,1279,2203,2281,3217,4253,4423,9689,9941,11213,19937,21701,23209,44497,86243,110503,132049,216091,756839,859433,1257787,1398269,2976221,3021377,6972593,13466917,20996011,24036583,25964951,30402457,32582657,37156667,42643801,43112609,57885161,74207281,77232917,82589933,136279841]);
+ const set=new Set(exponents);
+ return Object.freeze({exponents,set,count:exponents.length,source:'GIMPS official known-primes register',sourceUrl:'https://www.mersenne.org/primes/',snapshotNote:'Embedded project snapshot; always recheck the live register before claiming novelty.'});
+})();
+</script>
 <script id="prime-classification-core">
 /* Deterministic Miller-Rabin for every JavaScript safe integer. */
 window.ppPrimeClassificationCore=(()=>{
@@ -2235,7 +2244,7 @@ button{min-height:42px}
  const $=id=>document.getElementById(id);
  const exp=$('recordPrimeExponent'),status=$('recordPrimeStatus'),run=$('recordPrimeRun'),stop=$('recordPrimeStop'),progress=$('recordPrimeProgress');
  const knownStatus=$('recordPrimeKnownStatus');
- const knownMersenneExponents=new Set([2,3,5,7,13,17,19,31,61,89,107,127,521,607,1279,2203,2281,3217,4253,4423,9689,9941,11213,19937,21701,23209,44497,86243,110503,132049,216091,756839,859433,1257787,1398269,2976221,3021377,6972593,13466917,20996011,24036583,25964951,30402457,32582657,37156667,42643801,43112609,57885161,74207281,77232917,82589933,136279841]);
+ const knownMersenneExponents=window.ppMersenneCatalogue.set;
  if(!exp||!status||!run||!stop||!progress)return;
  const LIMIT=5000,RECORD=136279841,DIGITS=41024320;
  let checked=null,job=0,cancelled=false;
@@ -2580,7 +2589,7 @@ window.ppEvidenceCore=(()=>{
   }catch(err){mOut.textContent='Symbolic navigation failed: '+String(err&&err.message||err)}
  });
  const sequenceOut=$('symbolicMersenneSequence');
- const knownMersenneP=new Set([2,3,5,7,13,17,19,31,61,89,107,127,521,607,1279,2203,2281,3217,4253,4423,9689,9941,11213,19937,21701,23209,44497,86243,110503,132049,216091,756839,859433,1257787,1398269,2976221,3021377,6972593,13466917,20996011,24036583,25964951,30402457,32582657,37156667,42643801,43112609,57885161,74207281,77232917,82589933,136279841]);
+ const knownMersenneP=window.ppMersenneCatalogue.set;
  function nextPrimeExponent(n,dir){let q=n;do{q+=dir;if(q<2)return null}while(!primeSmall(q));return q}
  function smallMersenneStatus(p){if(knownMersenneP.has(p))return 'Known Mersenne prime';if(p>31)return 'Not confirmed here';const n=(1n<<BigInt(p))-1n;for(let d=2n;d*d<=n;d+=(d===2n?1n:2n))if(n%d===0n)return 'Composite · factor '+d.toString();return 'Prime · exact trial-division check'}
  function sequenceCard(p,current){const digits=Math.floor(p*Math.LOG10E*Math.LN2)+1,decimal=p<=53?((1n<<BigInt(p))-1n).toString():null,status=smallMersenneStatus(p);return '<div style="padding:8px;margin:5px 0;border:1px solid '+(current?'#b88b39':'#29465b')+';border-radius:7px;background:'+(current?'#18263a':'#0b1726')+'"><b style="color:'+(current?'#ffe09a':'#aeeaff')+'">'+(current?'CURRENT · ':'')+'M('+p.toLocaleString()+') = 2^'+p.toLocaleString()+' − 1</b><br><span style="color:#dcecff">'+(decimal?'='+decimal:'Decimal expansion withheld · '+digits.toLocaleString()+' digits')+'</span><br><span style="color:#9ebbd0">'+status+' · '+digits.toLocaleString()+' digits</span></div>'}
@@ -2655,7 +2664,7 @@ window.ppEvidenceCore=(()=>{
  if(quick)quick.insertBefore(toggle,quick.firstChild);
  const input=document.getElementById('symbolicMersenneExponent'),go=document.getElementById('symbolicMersenneGo'),navOpen=document.getElementById('recordPrimeSymbolicOpen'),back=document.getElementById('mmBackToInteger');
  let active=false,current=127,chain=[];
- const known=new Set([2,3,5,7,13,17,19,31,61,89,107,127,521,607,1279,2203,2281,3217,4253,4423,9689,9941,11213,19937,21701,23209,44497,86243,110503,132049,216091,756839,859433,1257787,1398269,2976221,3021377,6972593,13466917,20996011,24036583,25964951,30402457,32582657,37156667,42643801,43112609,57885161,74207281,77232917,82589933,136279841]);
+ const known=window.ppMersenneCatalogue.set;
  function isPrime(n){if(n<2)return false;if(n%2===0)return n===2;if(n%3===0)return n===3;for(let d=5;d*d<=n;d+=6)if(n%d===0||n%(d+2)===0)return false;return true}
  function seek(p,dir){let q=p;for(let tries=0;tries<100000;tries++){q+=dir;if(q<2||q>1000000000)return null;if(q>2&&q%2===0)continue;if(isPrime(q))return q}return null}
  function digits(p){return Math.floor(p*Math.LOG10E*Math.LN2)+1}
@@ -2790,7 +2799,7 @@ self.onmessage=async function(event){
  const canvas=document.getElementById('pyramid'),view=document.getElementById('view');
  if(!canvas||!view||typeof draw!=='function'||typeof facePoint!=='function')return;
  const ctx2=canvas.getContext('2d');
- const known=new Set([2,3,5,7,13,17,19,31,61,89,107,127,521,607,1279,2203,2281,3217,4253,4423,9689,9941,11213,19937,21701,23209,44497,86243,110503,132049,216091,756839,859433,1257787,1398269,2976221,3021377,6972593,13466917,20996011,24036583,25964951,30402457,32582657,37156667,42643801,43112609,57885161,74207281,77232917,82589933,136279841]);
+ const known=window.ppMersenneCatalogue.set;
  const oldDraw=draw;
  let anchor=null,card=null;
  function scientific(v,guessBits){return window.ppMersenneAddressCore.scientific(v,guessBits)}
