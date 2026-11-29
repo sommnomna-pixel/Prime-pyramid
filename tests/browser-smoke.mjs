@@ -34,6 +34,14 @@ try {
   });
   await page.locator('#nativeMersenneCard').waitFor({ state: 'visible' });
   assert.match(await page.locator('#nativeMersenneCard').textContent(), /MERSENNE/);
+  assert.match(await page.locator('#nativeMersenneCard').textContent(), /Exact ordinary-integer node/);
+  await page.evaluate(() => {
+    window.ppMersenneVisual = { p: 13, bit: 0 };
+    document.getElementById('symbolicMersenneVisual').click();
+  });
+  await page.waitForFunction(
+    () => document.getElementById('nativeMersenneCard').textContent.includes('Scale-lens placement')
+  );
 
   const location = await page.evaluate(() => window.ppLocateIntegerWindow(31));
   assert.equal(location.ok, true, 'ordinary integer locator');
