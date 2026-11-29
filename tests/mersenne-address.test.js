@@ -624,7 +624,7 @@ test('constellation core enumerates only supplied twin pairs and prime triplet p
   assert.equal(core.classify([7], primes), 'prime triplet (+4, +6)');
   assert.equal(core.classify([5, 7], primes), 'prime triplets (both patterns)');
   assert.equal(core.classify([3], primes), 'twin-prime pair');
-  assert.equal(core.classify([23], primes), null);
+  assert.equal(core.classify([31], primes), null);
   assert.equal(JSON.stringify(core.enumerate([5, 7, 11], 1, 10)), JSON.stringify([{ a: 5, b: 7, kind: 'twin' }]));
   assert.throws(() => core.enumerate([2, 3.5], 1, 20), /positive safe integers/);
 });
