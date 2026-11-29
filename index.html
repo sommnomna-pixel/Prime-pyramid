@@ -2435,7 +2435,7 @@ button{min-height:42px}
   }
   return {p,value,index,ring,slot,count,face,u,world,exact:value<=BigInt(Number.MAX_SAFE_INTEGER)};
  }
- window.ppMersenneNativeAddress=function(p){const a=getAnchor(Number(p));if(!a)return null;return{exponent:a.p,decimalDigits:Math.floor(a.p*Math.LOG10E*Math.LN2)+1,ringBinaryBits:a.ring.toString(2).length,slotBinaryBits:a.slot.toString(2).length,face:a.face+1,withinFacePercent:Number((a.u*100).toFixed(10)),exactInteger:a.value.toString()};};
+ window.ppMersenneNativeAddress=function(p){const a=getAnchor(Number(p));if(!a)return null;return{exponent:a.p,decimalDigits:Math.floor(a.p*Math.LOG10E*Math.LN2)+1,ringBinaryBits:a.ring.toString(2).length,slotBinaryBits:a.slot.toString(2).length,face:a.face+1,withinFacePercent:Number((a.u*100).toFixed(10)),valueBitLength:a.value.toString(2).length};};
  window.ppMersenneNativeSelfTest=function(){
   const exponents=[2,3,5,7,13,17,19,31,61,89,107,127],checks=[];
   for(const p of exponents){const a=getAnchor(p),n=Number(a.value),ordinary=address(n);checks.push({p,number:n,pass:!!ordinary&&ordinary.r===Number(a.ring)&&ordinary.slot===Number(a.slot)})}
