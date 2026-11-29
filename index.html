@@ -1815,4 +1815,62 @@ button{min-height:42px}
  window.addEventListener('pp-constellation-update',render);render();
 })();
 </script>
+
+<section id="record-prime-lab" class="utilityFold" style="margin:10px;border:1px solid #42658b;border-radius:14px;background:linear-gradient(145deg,#0d2035,#091522);overflow:hidden">
+<details open><summary style="list-style:none;cursor:pointer;padding:14px 15px;font-size:14px;font-weight:800;color:#ffe09a">Record-prime research lab · Mersenne candidate workbench</summary><div style="padding:0 14px 15px">
+<p style="font-size:12px;color:#c5d8ed;margin:2px 0 10px">Mersenne candidates have the form <b>M<sub>p</sub> = 2<sup>p</sup> − 1</b>. A Mersenne number can only be prime when its exponent p is prime. This workbench checks that condition and runs an exact Lucas–Lehmer test for modest exponents.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label style="flex:1;min-width:190px;color:#dcecff;font-size:12px">Mersenne exponent p<input id="recordPrimeExponent" type="number" min="2" max="1000000000" step="1" value="127" inputmode="numeric" style="display:block;width:100%;margin-top:5px;padding:10px;border:1px solid #46617e;border-radius:8px;background:#07111e;color:#fff;font-size:16px"></label><button id="recordPrimeCheck" type="button">Check exponent</button><button id="recordPrimeExport" type="button">Export candidate packet</button></div>
+<div id="recordPrimeStatus" role="status" aria-live="polite" style="margin-top:10px;padding:10px;border-radius:9px;background:#10263b;color:#dcecff;font-size:12px">Enter a prime exponent to inspect its Mersenne candidate.</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px"><button id="recordPrimeRun" type="button" disabled>Run local Lucas–Lehmer test</button><button id="recordPrimeStop" type="button" disabled>Stop test</button></div>
+<div style="height:7px;background:#1b3046;border-radius:9px;overflow:hidden;margin-top:10px"><div id="recordPrimeProgress" style="height:100%;width:0%;background:linear-gradient(90deg,#42b7ff,#ffd166);transition:width .12s"></div></div>
+<p style="font-size:10px;color:#9eb4cc;margin:9px 0 0">On-device Lucas–Lehmer is capped at p ≤ 5,000 to protect a phone. Larger exponents can be packaged for specialist computing; this app does not claim to test them. Recheck the live record before a real record campaign. Encoded benchmark: 2<sup>136,279,841</sup> − 1 (41,024,320 digits; October 2024 GIMPS discovery).</p>
+</div></details></section>
+<script id="record-prime-lab-script">
+(()=>{
+ const $=id=>document.getElementById(id);
+ const exp=$('recordPrimeExponent'),status=$('recordPrimeStatus'),run=$('recordPrimeRun'),stop=$('recordPrimeStop'),progress=$('recordPrimeProgress');
+ if(!exp||!status||!run||!stop||!progress)return;
+ const LIMIT=5000,RECORD=136279841,DIGITS=41024320;
+ let checked=null,job=0,cancelled=false;
+ const isPrime=n=>{if(!Number.isSafeInteger(n)||n<2)return false;if(n%2===0)return n===2;for(let d=3;d*d<=n;d+=2)if(n%d===0)return false;return true};
+ const getP=()=>{const n=Number(exp.value);return Number.isSafeInteger(n)&&n>=2&&n<=1000000000?n:null};
+ const digitCount=p=>Math.floor(p*Math.LOG10E*Math.LN2)+1,fmt=n=>Number(n).toLocaleString();
+ function inspect(){
+  const p=getP();checked=null;run.disabled=true;progress.style.width='0%';
+  if(p===null){status.textContent='Enter a whole-number exponent from 2 to 1,000,000,000.';return}
+  if(!isPrime(p)){status.textContent='Exponent '+fmt(p)+' is composite or invalid. A Mersenne number with a composite exponent cannot be prime.';return}
+  checked={p,digits:digitCount(p)};
+  status.innerHTML='<b style="color:#8ee5bb">Prime exponent verified.</b> Candidate: M<sub>'+fmt(p)+'</sub> = 2<sup>'+fmt(p)+'</sup> − 1<br>Estimated decimal digits: '+fmt(checked.digits)+'. '+(p>RECORD?'<b style="color:#ffd166">Exponent exceeds the encoded record exponent.</b>':'This exponent does not exceed the encoded record exponent.')+(p<=LIMIT?'<br>Local exact Lucas–Lehmer test is available.':'<br>Too large for the on-device test; export a candidate packet for specialist computing.');
+  run.disabled=p>LIMIT;
+ }
+ exp.addEventListener('change',inspect);$('recordPrimeCheck').addEventListener('click',inspect);
+ $('recordPrimeExport').addEventListener('click',()=>{
+  const p=getP();if(p===null||!isPrime(p)){inspect();return}
+  const packet={format:'prime-pyramid-mersenne-candidate',version:1,createdAt:new Date().toISOString(),candidate:{family:'Mersenne',expression:'2^'+p+'-1',exponent:p,exponentIsPrime:true,estimatedDecimalDigits:digitCount(p)},benchmark:{expression:'2^'+RECORD+'-1',exponent:RECORD,decimalDigits:DIGITS,benchmarkDate:'2024-10'},status:'candidate specification only; primality not tested',recommendedVerification:'Use independently maintained specialist Mersenne-prime software; retain full logs and independently verify any positive result.'};
+  const blob=new Blob([JSON.stringify(packet,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='prime-pyramid-mersenne-candidate-p'+p+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  status.textContent='Candidate packet exported. This records the mathematical candidate only; it is not a primality result.';
+ });
+ stop.addEventListener('click',()=>{cancelled=true;job++;stop.disabled=true;run.disabled=!checked||checked.p>LIMIT;status.textContent='Lucas–Lehmer test stopped by user. No conclusion about primality.'});
+ run.addEventListener('click',async()=>{
+  if(!checked||checked.p>LIMIT)return;
+  const p=checked.p,id=++job;cancelled=false;run.disabled=true;stop.disabled=false;progress.style.width='0%';
+  if(p===2){status.textContent='Lucas–Lehmer result: M₂ = 3 is prime (special case).';progress.style.width='100%';stop.disabled=true;return}
+  const M=(1n<<BigInt(p))-1n;let state=4n;const total=p-2;
+  status.textContent='Running exact Lucas–Lehmer test for M_'+p+'. Keep this page open.';
+  try{
+   for(let i=0;i<total;i++){
+    if(cancelled||id!==job)return;
+    state=(state*state-2n)%M;if(state<0n)state+=M;
+    if((i+1)%12===0||i+1===total){progress.style.width=(((i+1)/total)*100).toFixed(1)+'%';status.textContent='Lucas–Lehmer calculation: '+fmt(i+1)+' / '+fmt(total)+' iterations ('+(((i+1)/total)*100).toFixed(1)+'%).';await new Promise(resolve=>setTimeout(resolve,0))}
+   }
+   if(cancelled||id!==job)return;
+   const prime=state===0n;
+   status.textContent=(prime?'Lucas–Lehmer test passed: M_'+fmt(p)+' is prime.':'Lucas–Lehmer test failed: M_'+fmt(p)+' is composite.')+' Independently reproduce any positive result before treating it as a research finding.';
+  }catch(e){status.textContent='Calculation could not complete: '+(e&&e.message?e.message:String(e))+'. No conclusion.'}
+  finally{if(id===job){run.disabled=false;stop.disabled=true}}
+ });
+ inspect();
+})();
+</script>
+
 </body></html>
