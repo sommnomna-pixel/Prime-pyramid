@@ -1502,7 +1502,8 @@ window.ppLocateIntegerWindow=function(n){
   get maxN(){return maxN},
   get selected(){return selected},
   get selectionRelationships(){return selectedRelationships},
-  getPoint(index){if(!Number.isSafeInteger(index)||index<0||index>=posX.length)return null;return{x:posX[index],y:posY[index],z:posZ[index]}}
+  getPoint(index){if(!Number.isSafeInteger(index)||index<0||index>=posX.length)return null;return{x:posX[index],y:posY[index],z:posZ[index]}},
+  getScreenPoint(value){const index=value-origin;for(let k=0;k<screenCount;k++)if(screenIndex[k]===index)return{x:screenX[k],y:screenY[k]};return null}
  });
 })();</script>
 
