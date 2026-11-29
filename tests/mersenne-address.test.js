@@ -581,3 +581,25 @@ test('selection history is bounded, persistent-state friendly and truncates forw
   assert.throws(() => core.append(state, 0), /positive safe integer/);
   assert.throws(() => core.append(state, 1.5), /positive safe integer/);
 });
+
+
+test('selection history JSON interchange is versioned, bounded and strictly validated', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const match = html.match(/<script id="prime-history-core">([\s\S]*?)<\/script>/);
+  assert.ok(match);
+  const window = {};
+  vm.runInNewContext(match[1], { window, Number, Object, Array, Math, JSON, TypeError });
+  const core = window.ppHistoryCore;
+  const state = { items: [1, 31, 31, 127], index: 3 };
+  const exported = JSON.parse(core.serialize(state));
+  assert.equal(exported.schema, 'prime-pyramid.selection-history');
+  assert.equal(exported.version, 1);
+  assert.equal(JSON.stringify(exported.items), JSON.stringify([1, 31, 31, 127]));
+  const imported = core.parse(JSON.stringify(exported), 3);
+  assert.equal(JSON.stringify(imported.items), JSON.stringify([31, 31, 127]));
+  assert.equal(imported.index, 2);
+  assert.throws(() => core.parse({ schema: 'other', version: 1, items: [1] }), /unsupported/);
+  assert.throws(() => core.parse({ schema: 'prime-pyramid.selection-history', version: 2, items: [1] }), /unsupported/);
+  assert.throws(() => core.parse({ schema: 'prime-pyramid.selection-history', version: 1, items: [1, -2] }), /invalid/);
+  assert.throws(() => core.parse({ schema: 'prime-pyramid.selection-history', version: 1, items: Array(10001).fill(1) }), /excessive/);
+});
