@@ -2141,6 +2141,64 @@ button{min-height:42px}
  <div id="newPrimeDiscoveryRows" style="max-height:300px;overflow:auto;font-size:12px;color:#d8e7f7">No prime discoveries recorded yet. Run the pyramid explorer or a supported primality test to add verified results.</div>
  <p style="font-size:10px;color:#9eb4cc;margin:10px 0 0">Build proof certificate creates a downloadable Pratt certificate for ordinary integer primes up to 10 billion; the app checks the certificate before export. Mersenne candidates still require specialist Lucas–Lehmer verification and independent reproduction. This register is saved on this device in this browser. Online comparison uses a PrimePages-derived snapshot of the 5,000 largest known primes plus selected record primes; it is not a complete database of all primes. A potential new mathematical discovery must be independently verified and checked against the relevant live registry before being announced.</p>
 </div></details></section>
+<script id="pratt-certificate-core">
+/* Recursive Pratt certificates: full n-1 factorisation plus independently checkable witnesses. */
+window.ppPrattCore=(()=>{
+ 'use strict';
+ const gcd=(a,b)=>{while(b){const t=a%b;a=b;b=t}return a};
+ const powmod=(a,e,m)=>{let r=1n;a%=m;while(e>0n){if(e&1n)r=r*a%m;a=a*a%m;e>>=1n}return r};
+ function factorFully(n){
+  if(typeof n!=='bigint'||n<1n)throw new RangeError('factorFully expects a positive BigInt');
+  const out=[];let x=n;
+  for(let p=2n;p*p<=x;p+=(p===2n?1n:2n)){
+   if(x%p===0n){let power=0;while(x%p===0n){x/=p;power++}out.push({prime:p.toString(),power})}
+  }
+  if(x>1n)out.push({prime:x.toString(),power:1});
+  return out;
+ }
+ function buildPrattCertificate(n,depth=0){
+  if(typeof n!=='bigint'||n<2n||depth>40)throw new RangeError('Unsupported Pratt certificate input or recursion depth.');
+  if(n===2n)return {n:'2',factors:[],witnesses:[]};
+  const factors=factorFully(n-1n),witnesses=[];
+  for(const factor of factors){
+   const q=BigInt(factor.prime),certificate=buildPrattCertificate(q,depth+1);
+   let witness=0n;
+   for(let a=2n;a<n&&a<10000n;a++){
+    if(powmod(a,n-1n,n)===1n&&gcd((powmod(a,(n-1n)/q,n)-1n+n)%n,n)===1n){witness=a;break}
+   }
+   if(!witness)throw new Error('Could not find a Pratt witness for factor '+q+'.');
+   witnesses.push({q:q.toString(),a:witness.toString(),certificate});
+  }
+  return {n:n.toString(),factors,witnesses};
+ }
+ function verifyPrattCertificate(certificate,depth=0){
+  try{
+   if(!certificate||depth>40||!Array.isArray(certificate.factors)||!Array.isArray(certificate.witnesses))return false;
+   const n=BigInt(certificate.n);
+   if(n===2n)return certificate.factors.length===0&&certificate.witnesses.length===0;
+   if(n<3n||(n&1n)===0n||certificate.factors.length===0||certificate.witnesses.length!==certificate.factors.length)return false;
+   const witnessByQ=new Map();
+   for(const witness of certificate.witnesses){
+    if(!witness||typeof witness.q!=='string'||witnessByQ.has(witness.q))return false;
+    witnessByQ.set(witness.q,witness);
+   }
+   let product=1n,previous=1n;
+   for(const factor of certificate.factors){
+    if(!factor||typeof factor.prime!=='string'||!Number.isSafeInteger(factor.power)||factor.power<1)return false;
+    const q=BigInt(factor.prime);
+    if(q<=previous||!verifyPrattCertificate(witnessByQ.get(factor.prime)?.certificate,depth+1))return false;
+    const witness=witnessByQ.get(factor.prime);
+    if(!witness||BigInt(witness.q)!==q||q>n-1n||(n-1n)%q!==0n)return false;
+    const a=BigInt(witness.a);
+    if(a<2n||a>=n||powmod(a,n-1n,n)!==1n||gcd((powmod(a,(n-1n)/q,n)-1n+n)%n,n)!==1n)return false;
+    product*=q**BigInt(factor.power);previous=q;
+   }
+   return product===n-1n&&witnessByQ.size===certificate.factors.length;
+  }catch(error){return false}
+ }
+ return Object.freeze({gcd,powmod,factorFully,buildPrattCertificate,verifyPrattCertificate});
+})();
+</script>
 <script id="new-prime-discovery-register">
 (()=>{
  const KEY='primePyramidDiscoveries',stats=document.getElementById('newPrimeDiscoveryStats'),rows=document.getElementById('newPrimeDiscoveryRows');
@@ -2152,28 +2210,7 @@ button{min-height:42px}
  const norm=v=>String(v??'').toLowerCase().replace(/[\\s,]/g,'').replace(/[−–—]/g,'-').replace(/×/g,'*');
  const parseCsv=src=>{const out=[];let row=[],cell='',quoted=false;for(let i=0;i<src.length;i++){const c=src[i];if(quoted){if(c==='"'&&src[i+1]==='"'){cell+='"';i++}else if(c==='"')quoted=false;else cell+=c}else if(c==='"')quoted=true;else if(c===','){row.push(cell);cell=''}else if(c==='\\n'){row.push(cell);out.push(row);row=[];cell=''}else if(c!=='\\r')cell+=c}if(cell.length||row.length){row.push(cell);out.push(row)}return out};
  const expressionFor=x=>x.family==='Mersenne'?'2^'+x.exponent+'-1':String(x.expression||x.number||'');
- const gcd=(a,b)=>{while(b){const t=a%b;a=b;b=t}return a};
- const powmod=(a,e,m)=>{let r=1n;a%=m;while(e>0n){if(e&1n)r=r*a%m;a=a*a%m;e>>=1n}return r};
- const factorFully=n=>{const out=[];let x=n;for(let p=2n;p*p<=x;p+=(p===2n?1n:2n)){if(x%p===0n){let k=0;while(x%p===0n){x/=p;k++}out.push({prime:p.toString(),power:k})}}if(x>1n)out.push({prime:x.toString(),power:1});return out};
- function buildPrattCertificate(n,depth=0){
-  if(n===2n)return {n:'2',factors:[],witnesses:[]};
-  if(n<2n||depth>40)throw new Error('Unsupported certificate recursion.');
-  const factors=factorFully(n-1n),witnesses=[];
-  for(const f of factors){
-   const q=BigInt(f.prime),sub=buildPrattCertificate(q,depth+1);let witness=0n;
-   for(let a=2n;a<n&&a<10000n;a++){if(powmod(a,n-1n,n)===1n&&gcd((powmod(a,(n-1n)/q,n)-1n+n)%n,n)===1n){witness=a;break}}
-   if(!witness)throw new Error('Could not find a Pratt witness for factor '+q+'.');
-   witnesses.push({q:q.toString(),a:witness.toString(),certificate:sub});
-  }
-  return {n:n.toString(),factors,witnesses};
- }
- function verifyPrattCertificate(c,depth=0){
-  if(!c||depth>40)return false;const n=BigInt(c.n);if(n===2n)return c.factors.length===0&&c.witnesses.length===0;if(n<3n)return false;
-  let product=1n;for(const f of c.factors){const q=BigInt(f.prime);if(!Number.isInteger(f.power)||f.power<1||!verifyPrattCertificate(c.witnesses.find(w=>w.q===f.prime)?.certificate,depth+1))return false;product*=q**BigInt(f.power)}
-  if(product!==n-1n||c.witnesses.length!==c.factors.length)return false;
-  for(const w of c.witnesses){const q=BigInt(w.q),a=BigInt(w.a);if(powmod(a,n-1n,n)!==1n||gcd((powmod(a,(n-1n)/q,n)-1n+n)%n,n)!==1n)return false}
-  return true;
- }
+ const {gcd,powmod,factorFully,buildPrattCertificate,verifyPrattCertificate}=window.ppPrattCore;
 
 
  const CERT_LIMIT=10000000000;
