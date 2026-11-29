@@ -1916,6 +1916,12 @@ button{min-height:42px}
  <input id="symbolicMersenneExponent" type="number" min="2" max="1000000000" step="1" value="127" style="display:block;box-sizing:border-box;width:100%;margin-top:4px;padding:9px;border-radius:8px;background:#07111e;border:1px solid #46617e;color:white;font-size:16px"></label>
  <button type="button" id="symbolicMersenneGo" style="margin-top:7px">Generate symbolic address Mₚ = 2ᵖ − 1</button>
  <div id="symbolicMersenneResult" aria-live="polite" style="margin-top:8px;padding:9px;border-radius:8px;background:#10263b;font-size:11px;line-height:1.55">Enter an exponent to create its symbolic address.</div>
+ <div style="margin-top:9px;padding:10px;border:1px solid #345a76;border-radius:9px;background:#091a2b">
+  <b style="color:#aeeaff;font-size:12px">Mersenne number sequence</b>
+  <p style="font-size:10px;color:#b4cbe0;margin:4px 0 8px">Move to the previous or next prime exponent. These are adjacent Mersenne numbers in exponent order, not necessarily adjacent Mersenne primes.</p>
+  <div style="display:flex;gap:7px"><button type="button" id="symbolicMersennePrev" style="flex:1">← Previous Mersenne</button><button type="button" id="symbolicMersenneNext" style="flex:1">Next Mersenne →</button></div>
+  <div id="symbolicMersenneSequence" aria-live="polite" style="margin-top:8px;font-size:11px;line-height:1.55;color:#dcecff">Generate a Mersenne address to see its neighbours.</div>
+ </div>
  <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:7px"><button type="button" id="symbolicMersenneVisual" style="background:#123d50;border-color:#48cce5;color:#d9fbff">Show Mersenne structure on pyramid</button><button type="button" id="symbolicMersenneHide" style="background:#18283a">Hide overlay</button></div>
  <label style="display:block;font-size:10px;color:#bcd2e9;margin-top:8px">Inspect binary bit position (0 = rightmost bit)
  <input id="symbolicMersenneBit" type="number" min="0" value="0" step="1" style="display:block;box-sizing:border-box;width:100%;margin-top:4px;padding:8px;border-radius:7px;background:#07111e;border:1px solid #46617e;color:white"></label>
@@ -2208,12 +2214,20 @@ button{min-height:42px}
   try{
    const raw=pInput.value.trim(),p=Number(raw);
    if(!/^\d+$/.test(raw)||!Number.isSafeInteger(p)||p<2||p>1000000000){mOut.textContent='Enter a whole-number exponent from 2 to 1,000,000,000.';return}
-   $('recordPrimeExponent').value=String(p);
-   mersenne(p);
+   $('recordPrimeExponent').value=String(p);mersenne(p);renderMersenneSequence(p);
    mOut.scrollIntoView({behavior:'smooth',block:'nearest'});
    $('symbolicMersenneGo').textContent='Address generated · M('+p+')';
   }catch(err){mOut.textContent='Symbolic navigation failed: '+String(err&&err.message||err)}
  });
+ const sequenceOut=$('symbolicMersenneSequence');
+ const knownMersenneP=new Set([2,3,5,7,13,17,19,31,61,89,107,127,521,607,1279,2203,2281,3217,4253,4423,9689,9941,11213,19937,21701,23209,44497,86243,110503,132049,216091,756839,859433,1257787,1398269,2976221,3021377,6972593,13466917,20996011,24036583,25964951,30402457,32582657,37156667,42643801,43112609,57885161,74207281,77232917,82589933,136279841]);
+ function nextPrimeExponent(n,dir){let q=n;do{q+=dir;if(q<2)return null}while(!primeSmall(q));return q}
+ function smallMersenneStatus(p){if(knownMersenneP.has(p))return 'Known Mersenne prime';if(p>31)return 'Not confirmed here';const n=(1n<<BigInt(p))-1n;for(let d=2n;d*d<=n;d+=(d===2n?1n:2n))if(n%d===0n)return 'Composite · factor '+d.toString();return 'Prime · exact trial-division check'}
+ function sequenceCard(p,current){const digits=Math.floor(p*Math.LOG10E*Math.LN2)+1,decimal=p<=53?((1n<<BigInt(p))-1n).toString():null,status=smallMersenneStatus(p);return '<div style="padding:8px;margin:5px 0;border:1px solid '+(current?'#b88b39':'#29465b')+';border-radius:7px;background:'+(current?'#18263a':'#0b1726')+'"><b style="color:'+(current?'#ffe09a':'#aeeaff')+'">'+(current?'CURRENT · ':'')+'M('+p.toLocaleString()+') = 2^'+p.toLocaleString()+' − 1</b><br><span style="color:#dcecff">'+(decimal?'='+decimal:'Decimal expansion withheld · '+digits.toLocaleString()+' digits')+'</span><br><span style="color:#9ebbd0">'+status+' · '+digits.toLocaleString()+' digits</span></div>'}
+ function renderMersenneSequence(p){if(!sequenceOut)return;if(!primeSmall(p)){sequenceOut.textContent='The exponent must itself be prime to appear in this Mersenne sequence.';return}const prev=nextPrimeExponent(p,-1),next=nextPrimeExponent(p,1);sequenceOut.innerHTML=(prev?sequenceCard(prev,false):'<div>There is no previous prime exponent.</div>')+sequenceCard(p,true)+sequenceCard(next,false);$('symbolicMersennePrev').disabled=!prev;$('symbolicMersenneNext').disabled=!next}
+ $('symbolicMersennePrev').addEventListener('click',()=>{const p=Number(pInput.value),q=nextPrimeExponent(p,-1);if(q){pInput.value=String(q);$('symbolicMersenneGo').click()}});
+ $('symbolicMersenneNext').addEventListener('click',()=>{const p=Number(pInput.value),q=nextPrimeExponent(p,1);if(q){pInput.value=String(q);$('symbolicMersenneGo').click()}});
+ pInput.addEventListener('change',()=>{const p=Number(pInput.value);if(Number.isSafeInteger(p)&&primeSmall(p))renderMersenneSequence(p)});
  $('symbolicDecimalGo').addEventListener('click',decimal);
  const bitInput=$('symbolicMersenneBit'),bitInfo=$('symbolicMersenneBitInfo'),showVisual=$('symbolicMersenneVisual'),hideVisual=$('symbolicMersenneHide');
  function selectMersenneBit(){const p=Number(pInput.value.trim()),raw=bitInput.value.trim(),bit=Number(raw);if(!Number.isSafeInteger(p)||p<2||p>1000000000){bitInfo.textContent='Generate a valid Mersenne exponent first.';return}if(!/^\d+$/.test(raw)||!Number.isSafeInteger(bit)||bit<0||bit>=p){bitInfo.textContent='Enter a bit position from 0 to '+(p-1)+'.';return}if(!window.ppMersenneVisual)window.ppMersenneVisual={p};window.ppMersenneVisual.p=p;window.ppMersenneVisual.bit=bit;bitInfo.textContent='Bit '+bit+' is 1 (weight 2^'+bit+'). The ordinary pyramid integer sequence is unchanged.';draw()}
