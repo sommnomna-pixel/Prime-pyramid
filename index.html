@@ -1057,6 +1057,17 @@ window.ppFindStartPoint=function(strategy,baseCol){
  draw();
  return {ok:true,checked,tier:best.r,number:best.n,column:best.choice.c,ns:best.choice.ns};
 };
+window.ppLocateIntegerWindow=function(n){
+ if(!Number.isSafeInteger(n)||n<1)return {ok:false,reason:'invalid'};
+ const total=6*T*T;
+ origin=Math.max(1,n-Math.floor(total/2));
+ const lo=document.getElementById('originMin'),hi=document.getElementById('originMax'),oi=document.getElementById('origin'),ol=document.getElementById('originLabel');
+ if(lo)lo.value=origin;if(hi)hi.value=Math.max(origin+total-1,Number(hi.value)||100000);
+ if(oi){oi.min=origin;oi.max=origin+total-1;oi.value=n}
+ if(ol)ol.textContent=n.toLocaleString();
+ build();document.getElementById('find').value=n;inspect(n);focusOnNumber(n);draw();
+ return {ok:true,origin,max:origin+total-1,tiers:T,number:n};
+};
 })();</script>
 
 <style>
@@ -1819,7 +1830,7 @@ button{min-height:42px}
 <section id="record-prime-lab" class="utilityFold" style="margin:10px;border:1px solid #42658b;border-radius:14px;background:linear-gradient(145deg,#0d2035,#091522);overflow:hidden">
 <details open><summary style="list-style:none;cursor:pointer;padding:14px 15px;font-size:14px;font-weight:800;color:#ffe09a">Record-prime research lab · Mersenne candidate workbench</summary><div style="padding:0 14px 15px">
 <p style="font-size:12px;color:#c5d8ed;margin:2px 0 10px">Mersenne candidates have the form <b>M<sub>p</sub> = 2<sup>p</sup> − 1</b>. A Mersenne number can only be prime when its exponent p is prime. This workbench checks that condition and runs an exact Lucas–Lehmer test for modest exponents.</p>
-<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label style="flex:1;min-width:190px;color:#dcecff;font-size:12px">Mersenne exponent p<input id="recordPrimeExponent" type="number" min="2" max="1000000000" step="1" value="127" inputmode="numeric" style="display:block;width:100%;margin-top:5px;padding:10px;border:1px solid #46617e;border-radius:8px;background:#07111e;color:#fff;font-size:16px"></label><button id="recordPrimeNearRecord" type="button" style="background:#4b3b18;border-color:#a88639;color:#ffe6a8">Load near-record size</button><button id="recordPrimeCheck" type="button">Check exponent</button><button id="recordPrimeExport" type="button">Export candidate packet</button></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label style="flex:1;min-width:190px;color:#dcecff;font-size:12px">Mersenne exponent p<input id="recordPrimeExponent" type="number" min="2" max="1000000000" step="1" value="127" inputmode="numeric" style="display:block;width:100%;margin-top:5px;padding:10px;border:1px solid #46617e;border-radius:8px;background:#07111e;color:#fff;font-size:16px"></label><button id="recordPrimeNearRecord" type="button" style="background:#4b3b18;border-color:#a88639;color:#ffe6a8">Load near-record size</button><button id="recordPrimeLocate" type="button" style="background:#17415a;border-color:#3c9bc1;color:#d9f5ff">Locate exponent on pyramid</button><button id="recordPrimeCheck" type="button">Check exponent</button><button id="recordPrimeExport" type="button">Export candidate packet</button></div>
 <div id="recordPrimeStatus" role="status" aria-live="polite" style="margin-top:10px;padding:10px;border-radius:9px;background:#10263b;color:#dcecff;font-size:12px">Enter a prime exponent to inspect its Mersenne candidate.</div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px"><button id="recordPrimeRun" type="button" disabled>Run local Lucas–Lehmer test</button><button id="recordPrimeStop" type="button" disabled>Stop test</button></div>
 <div style="height:7px;background:#1b3046;border-radius:9px;overflow:hidden;margin-top:10px"><div id="recordPrimeProgress" style="height:100%;width:0%;background:linear-gradient(90deg,#42b7ff,#ffd166);transition:width .12s"></div></div>
@@ -1845,6 +1856,12 @@ button{min-height:42px}
   run.disabled=p>LIMIT;
  }
  exp.addEventListener('change',inspect);$('recordPrimeCheck').addEventListener('click',inspect);
+ $('recordPrimeLocate').addEventListener('click',()=>{
+  const p=getP();if(p===null||!isPrime(p)){inspect();return}
+  if(typeof window.ppLocateIntegerWindow!=='function'){status.textContent='Pyramid navigation is unavailable in this build.';return}
+  const result=window.ppLocateIntegerWindow(p);
+  if(result.ok)status.innerHTML+=' <br><b style="color:#8ee5bb">Pyramid centred on exponent '+fmt(p)+'.</b> The highlighted pyramid number is exponent p, not the enormous Mersenne value 2^p−1.';
+ });
  $('recordPrimeNearRecord').addEventListener('click',()=>{
   let p=RECORD+1;
   while(!isPrime(p))p+=1;
