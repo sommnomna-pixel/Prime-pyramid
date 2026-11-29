@@ -48,6 +48,12 @@ try {
   await page.waitForFunction(
     () => document.getElementById('nativeMersenneCard').textContent.includes('Scale-lens placement')
   );
+  const cache = await page.evaluate(() => {
+    const before = window.ppMersenneNativeCacheInfo().builds;
+    for (let i = 0; i < 10; i++) window.ppPyramidAPI.draw();
+    return { before, after: window.ppMersenneNativeCacheInfo().builds, info: window.ppMersenneNativeCacheInfo() };
+  });
+  assert.equal(cache.after, cache.before, 'repeated redraws must reuse the exact Mersenne BigInt anchor');
 
   const location = await page.evaluate(() => window.ppLocateIntegerWindow(31));
   assert.equal(location.ok, true, 'ordinary integer locator');
