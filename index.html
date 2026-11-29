@@ -1793,6 +1793,7 @@ button{min-height:42px}
  <div style="padding:0 12px 12px">
   <div id="constellationResearchStats" style="font-size:12px;color:#b9cde3;margin:4px 0 9px">Loading saved constellation records…</div>
   <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px"><button id="constellationExportJson" type="button">Export JSON</button><button id="constellationExportCsv" type="button">Export CSV</button></div>
+  <div style="display:flex;gap:7px;flex-wrap:wrap;margin:0 0 9px"><input id="constellationFilter" type="search" placeholder="Filter by prime number" aria-label="Filter constellation records by prime number" style="flex:1;min-width:150px"><select id="constellationKindFilter" aria-label="Filter relationship type"><option value="all">All relationship types</option><option value="twin">Twin links</option><option value="triplet">Triplet links</option></select></div>
   <div id="constellationResearchRows" style="max-height:210px;overflow:auto;font-size:11px;color:#c8d9eb">No recorded constellation visits yet.</div>
   <p style="font-size:10px;color:#91a9c3;margin:9px 0 0">Anchor gap = difference between the starting primes of consecutive visited links. Records are observations, not a theorem or a prediction. Saved separately from the original discovery history.</p>
  </div></details>
@@ -1803,11 +1804,14 @@ button{min-height:42px}
  const read=()=>{try{const x=JSON.parse(localStorage.getItem('primePyramidConstellationTrail')||'[]');return Array.isArray(x)?x.filter(r=>r&&Number.isSafeInteger(r.anchor)&&Array.isArray(r.members)):[]}catch(e){return[]}};
  const render=()=>{const data=read(),gaps=data.map(x=>x.gap).filter(Number.isSafeInteger).sort((a,b)=>a-b),avg=gaps.length?gaps.reduce((a,b)=>a+b,0)/gaps.length:0,max=gaps.length?gaps[gaps.length-1]:0,median=gaps.length?gaps[Math.floor((gaps.length-1)/2)]:0,p90=gaps.length?gaps[Math.floor((gaps.length-1)*.9)]:0,sessions=new Set(data.map(x=>x.session||'legacy')).size;
  stats.textContent=data.length+' recorded links · '+sessions+' sessions · '+data.filter(x=>x.kind==='twin').length+' twin links · '+data.filter(x=>x.kind!=='twin').length+' triplet links · '+gaps.length+' measured anchor gaps'+(gaps.length?' · mean '+avg.toFixed(1)+' · median '+median.toLocaleString()+' · 90th percentile '+p90.toLocaleString()+' · max '+max.toLocaleString():'');
- rows.innerHTML=data.length?data.slice(-30).reverse().map(x=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #233b55"><span>'+x.kind+' · '+x.members.map(n=>n.toLocaleString()).join(', ')+'</span><b style="color:#ffd77a;white-space:nowrap">'+(x.gap===null?'start':'Δ '+x.gap.toLocaleString())+'</b></div>').join(''):'No recorded constellation visits yet.';
+ const term=(document.getElementById('constellationFilter')?.value||'').replace(/,/g,'').trim(),kind=document.getElementById('constellationKindFilter')?.value||'all';
+ const filtered=data.filter(x=>(kind==='all'||(kind==='twin'?x.kind==='twin':x.kind!=='twin'))&&(!term||x.members.some(n=>String(n).includes(term))||String(x.anchor).includes(term)));
+ rows.innerHTML=filtered.length?filtered.slice(-100).reverse().map(x=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #233b55"><span>'+x.kind+' · '+x.members.map(n=>n.toLocaleString()).join(', ')+'</span><b style="color:#ffd77a;white-space:nowrap">'+(x.gap===null?'start':'Δ '+x.gap.toLocaleString())+'</b></div>').join(''):'No records match these filters.';
  };
  const download=(name,type,body)=>{const url=URL.createObjectURL(new Blob([body],{type})),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)};
  document.getElementById('constellationExportJson').addEventListener('click',()=>download('prime-pyramid-constellation-research.json','application/json',JSON.stringify({format:'prime-pyramid-constellation-research',version:1,exportedAt:new Date().toISOString(),records:read()},null,2)));
  document.getElementById('constellationExportCsv').addEventListener('click',()=>{const data=read(),head='timestamp,kind,anchor,members,gap,tier',lines=data.map(x=>[x.at,x.kind,x.anchor,'"'+x.members.join(';')+'"',x.gap===null?'':x.gap,x.tier].join(','));download('prime-pyramid-constellation-research.csv','text/csv',[head,...lines].join('\n'))});
+ document.getElementById('constellationFilter').addEventListener('input',render);document.getElementById('constellationKindFilter').addEventListener('change',render);
  window.addEventListener('pp-constellation-update',render);render();
 })();
 </script>
