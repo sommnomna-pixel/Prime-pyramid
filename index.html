@@ -2331,7 +2331,8 @@ window.ppEvidenceCore=(()=>{
   stats.textContent=data.length+' saved prime result'+(data.length===1?'':'s')+' · '+data.filter(x=>x.family==='Mersenne').length+' Mersenne result(s) · '+data.filter(x=>x.family==='integer').length+' pyramid integer(s)';
   const filtered=data.filter(x=>[x.expression,x.number,x.exponent,x.status,x.method].some(v=>String(v??'').toLowerCase().replace(/,/g,'').includes(term)));
   rows.innerHTML=filtered.length?filtered.slice().reverse().map(x=>{
-   const evidenceLabel=x.mathematicalStatus?' · '+x.mathematicalStatus+' · '+x.evidenceMethod+' · '+x.verificationState:'';\n   const label=(x.databaseStatus?x.databaseStatus+' · ':'')+(x.status||'Prime confirmed locally · global novelty not assessed')+evidenceLabel;
+   const evidenceLabel=x.mathematicalStatus?' · '+x.mathematicalStatus+' · '+x.evidenceMethod+' · '+x.verificationState:'';
+   const label=(x.databaseStatus?x.databaseStatus+' · ':'')+(x.status||'Prime confirmed locally · global novelty not assessed')+evidenceLabel;
    const value=x.family==='Mersenne'?'M<sub>'+safe(Number(x.exponent).toLocaleString())+'</sub> = 2<sup>'+safe(Number(x.exponent).toLocaleString())+'</sup> − 1':safe(Number(x.number).toLocaleString());
    const date=x.discoveredAt||x.recordedAt||'';
    const proofStatus=x.family==='integer'?(x.certificate?'<div style="color:#8ee5bb;font-size:11px;margin-top:4px">✓ Pratt proof automatically generated and checked · '+safe(x.certificateVerifiedAt||'')+'</div>':x.certificateStatus?'<div style="color:#ffd18a;font-size:11px;margin-top:4px">'+safe(x.certificateStatus)+'</div>':'<div style="color:#9eb4cc;font-size:11px;margin-top:4px">Proof certificate being prepared automatically…</div>'):'';
