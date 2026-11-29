@@ -2491,16 +2491,22 @@ self.onmessage=async function(event){
  const known=new Set([2,3,5,7,13,17,19,31,61,89,107,127,521,607,1279,2203,2281,3217,4253,4423,9689,9941,11213,19937,21701,23209,44497,86243,110503,132049,216091,756839,859433,1257787,1398269,2976221,3021377,6972593,13466917,20996011,24036583,25964951,30402457,32582657,37156667,42643801,43112609,57885161,74207281,77232917,82589933,136279841]);
  const oldDraw=draw;
  let anchor=null,card=null;
- function sqrtFloor(n){
+ function sqrtFloor(n,initialBits){
   if(n<0n)throw new RangeError('negative square root');
   if(n<2n)return n;
-  let x=1n<<BigInt(Math.ceil(n.toString(2).length/2));
+  let x=1n<<BigInt(Math.max(1,initialBits));
   for(;;){const y=(x+n/x)>>1n;if(y>=x)return x;x=y}
  }
- function ceilSqrt(n){const s=sqrtFloor(n);return s*s===n?s:s+1n}
+ function ceilSqrt(n,initialBits){const s=sqrtFloor(n,initialBits);return s*s===n?s:s+1n}
+ function bitLength(n,guess){
+  let bits=Math.max(1,guess),power=1n<<BigInt(bits);
+  while(n>=power){bits++;power<<=1n}
+  while(bits>1&&n<(power>>1n)){bits--;power>>=1n}
+  return bits;
+ }
  function ratio(a,b){if(b===0n)return 0;const scale=1000000000000n;return Number((a*scale)/b)/1e12}
- function scientific(v){
-  const bits=v.toString(2).length,shift=Math.max(0,bits-53),top=Number(v>>BigInt(shift));
+ function scientific(v,guessBits){
+  const bits=bitLength(v,guessBits),shift=Math.max(0,bits-53),top=Number(v>>BigInt(shift));
   const exponent=bits-1, mantissa=top/Math.pow(2,Math.min(52,exponent-shift));
   return '≈ '+mantissa.toFixed(4)+' × 2^'+exponent.toLocaleString();
  }
@@ -2508,7 +2514,7 @@ self.onmessage=async function(event){
   if(!Number.isSafeInteger(p)||p<2||p>150000000)return null;
   const P=BigInt(p),value=(1n<<P)-1n,base=BigInt(typeof origin==='number'?origin:1);
   const index=value-base+1n;if(index<1n)return null;
-  const ring=ceilSqrt((index+5n)/6n),prior=ring-1n;
+  const ring=ceilSqrt((index+5n)/6n,Math.max(1,Math.ceil((p-2)/2))),prior=ring-1n;
   const start=6n*prior*prior+1n,slot=index-start+1n,count=12n*ring-6n,local=slot-1n;
   const sides=[3n*ring-1n,3n*ring-2n,3n*ring-1n,3n*ring-2n];
   let face=0,offset=local;
@@ -2525,7 +2531,7 @@ self.onmessage=async function(event){
   }
   return {p,value,index,ring,slot,count,face,u,world,exact:value<=BigInt(Number.MAX_SAFE_INTEGER)};
  }
- window.ppMersenneNativeAddress=function(p){const a=getAnchor(Number(p));if(!a)return null;return{exponent:a.p,decimalDigits:Math.floor(a.p*Math.LOG10E*Math.LN2)+1,ringBinaryBits:a.ring.toString(2).length,slotBinaryBits:a.slot.toString(2).length,face:a.face+1,withinFacePercent:Number((a.u*100).toFixed(10)),valueBitLength:a.value.toString(2).length};};
+ window.ppMersenneNativeAddress=function(p){const a=getAnchor(Number(p));if(!a)return null;return{exponent:a.p,decimalDigits:Math.floor(a.p*Math.LOG10E*Math.LN2)+1,ringBinaryBits:bitLength(a.ring,Math.floor(Number(p)/2)),slotBinaryBits:bitLength(a.slot,Math.floor(Number(p)/2)+3),face:a.face+1,valueBitLength:Number(p),withinFacePercent:Number((a.u*100).toFixed(10)),valueBitLength:a.value.toString(2).length};};
  window.ppMersenneNativeSelfTest=function(){
   const exponents=[2,3,5,7,13,17,19,31,61,89,107,127],checks=[];
   for(const p of exponents){const a=getAnchor(p),n=Number(a.value),ordinary=address(n);checks.push({p,number:n,pass:!!ordinary&&ordinary.r===Number(a.ring)&&ordinary.slot===Number(a.slot)})}
@@ -2546,8 +2552,8 @@ self.onmessage=async function(event){
    '<div style="font-size:18px;font-weight:800;margin:5px 0">M<sub>'+anchor.p.toLocaleString()+'</sub> = 2<sup>'+anchor.p.toLocaleString()+'</sup> − 1</div>'+
    '<div style="color:#9fe8c2;font-weight:700">'+status+'</div>'+
    '<div style="margin-top:5px">Decimal length: <b>'+digits.toLocaleString()+' digits</b></div>'+
-   '<div>Exact pyramid ring: <b>'+scientific(anchor.ring)+'</b></div>'+
-   '<div>Position in ring: <b>'+scientific(anchor.slot)+' / '+scientific(anchor.count)+'</b></div>'+
+   '<div>Exact pyramid ring: <b>'+scientific(anchor.ring,Math.floor(anchor.p/2))+'</b></div>'+
+   '<div>Position in ring: <b>'+scientific(anchor.slot,Math.floor(anchor.p/2)+3)+' / '+scientific(anchor.count,Math.floor(anchor.p/2)+3)+'</b></div>'+
    '<div>Face: <b>'+(anchor.face+1)+'</b> · within-face position: <b>'+(anchor.u*100).toFixed(8)+'%</b></div>'+
    '<div style="margin-top:6px;color:#ffd98b">'+scale+'</div>'+
    '<div style="margin-top:5px;color:#aec5dc">The number keeps its true integer value and exact ring/slot address. The scale lens compresses the enormous tier onto the visible pyramid shell; it does not pretend intervening tiers are displayed.</div>';
