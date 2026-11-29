@@ -26,3 +26,7 @@ The worker regression suite checks known small Mersenne primes and composites, i
 ## Large-exponent address performance
 
 The native Mersenne address calculation now seeds integer square root from the known exponent scale and computes bit lengths with BigInt comparisons. It avoids converting the full Mersenne value, ring, or slot into enormous binary strings merely to count bits. This reduces avoidable temporary string allocation; it does not remove the fundamental memory cost of constructing a huge BigInt or establish that the current upper exponent cap is practical on every device.
+
+## Exact integer primality classification
+
+The ordinary integer classifier is now an isolated deterministic Miller–Rabin core using the established seven-base set for the 64-bit integer domain, while the application accepts only JavaScript safe integers for Number-based pyramid operations. The existing sieve remains a fast exact lookup for generated ranges; values outside that sieve use the deterministic BigInt-backed core. Inputs outside the safe-integer domain are rejected rather than silently rounded. Regression cases include a large safe prime, composites that defeat weaker small-base Miller–Rabin checks, and the safe-integer boundary.
