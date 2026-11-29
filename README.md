@@ -34,3 +34,7 @@ The ordinary integer classifier is now an isolated deterministic Miller–Rabin 
 ## Modular arithmetic and quadratic tracks
 
 The shared arithmetic core now owns normalized modular reduction, the wheel-30 residue set, a bounded Eratosthenes sieve, modular signatures, and exact safe-integer evaluation of the project's quadratic column formula. The renderer and research calculations call the same production primitives instead of maintaining separate sieve and track-value copies. The sieve has an explicit 50,000,000-entry guard; the visible pyramid currently uses it only for generated ranges up to 5,000,000.
+
+## Ordinary-integer proof certificates
+
+The local Pratt certificate generator/verifier is now a shared mathematical core. A certificate recursively proves the prime factors of n − 1, records a witness for each distinct prime factor, checks the complete factor product, and validates the modular witness conditions. The verifier rejects duplicate or unordered factors, missing/mismatched witnesses, incomplete factorisations, invalid witness ranges, malformed inputs, and tampered certificates. The existing UI limit of 10,000,000,000 still applies; certificate generation can fail to find a witness within its bounded search and will report that no certificate was produced.
