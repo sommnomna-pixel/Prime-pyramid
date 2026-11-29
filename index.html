@@ -83,7 +83,7 @@ button,input,select{min-height:40px}
 <label>Pyramid tiers<select id="tiers"><option>6</option><option selected>10</option><option>14</option><option>18</option><option>22</option><option>26</option><option>30</option><option>50</option><option>75</option><option>100</option><option>125</option><option>150</option><option>200</option></select></label>
 <label>Discovery span<select id="discoverySpan"><option value="30">±30 columns</option><option value="150" selected>±150 columns</option><option value="500">±500 columns</option><option value="1000">±1,000 columns</option></select></label><button id="discoverPatterns">Discover patterns</button>
 <label>Compare columns <input id="compareColumns" type="text" value="27, 13, -437, -435, -353, -351, -347" style="width:190px" title="Comma-separated quadratic column numbers"></label><button id="scanAlignments">Scan alignments</button>
-<label>Relationship overlay<select id="relationshipMode"><option value="off">Off</option><option value="quadratic" selected>Quadratic column</option><option value="residue">Same residue mod 30</option><option value="twin">Twin-prime neighbours ±2</option><option value="constellation">Constellation offsets +2, +6</option><option value="all">All relationships</option></select></label>
+<label>Relationship overlay<select id="relationshipMode"><option value="off">Off</option><option value="quadratic" selected>Quadratic column</option><option value="residue">Same residue mod 30</option><option value="twin">Twin-prime neighbours ±2</option><option value="constellation">Constellation offsets +2, +6</option><option value="constellation-map">Prime constellation lens · verified links</option><option value="all">All relationships</option></select></label>
 <label>Track overlay<select id="track"><option value="all">All numbers</option><option value="column">Selected vertical column</option><option value="6:1">Prime candidates · mod 6 = 1</option><option value="6:5">Prime candidates · mod 6 = 5</option><option value="30:1">Wheel 30 · remainder 1</option><option value="30:7">Wheel 30 · remainder 7</option><option value="30:11">Wheel 30 · remainder 11</option><option value="30:13">Wheel 30 · remainder 13</option><option value="30:17">Wheel 30 · remainder 17</option><option value="30:19">Wheel 30 · remainder 19</option><option value="30:23">Wheel 30 · remainder 23</option><option value="30:29">Wheel 30 · remainder 29</option></select></label>
 <button id="searchMode" aria-pressed="false">Search mode: OFF</button>
 <label>Trail strategy <select id="trailStrategy"><option value="column">Fixed quadratic column</option><option value="prime-rich">Prime-rich route</option><option value="twin">Twin-prime route (+2)</option><option value="triplet">Prime triplet route (+2, +6)</option><option value="alignment">Multi-track prime alignment</option><option value="discovered-pair">Discovered relationship pair</option><option value="discovered-triple">Discovered relationship triple</option><option value="adaptive">Adaptive learning search</option></select></label>
@@ -271,12 +271,18 @@ function burstDiscovery(x,y){
 function classifyPrimeRelationship(primes){
  const all=new Set([...testedCandidates].filter(([,v])=>v==='prime').map(([n])=>n));
  for(const p of primes)all.add(p);
- let twin=false,triplet=false;
+ let twin=false,tripletA=false,tripletB=false;
  for(const n of primes){
   if(all.has(n+2)||all.has(n-2))twin=true;
-  if((all.has(n+2)&&all.has(n+6))||(all.has(n-2)&&all.has(n+4)))triplet=true;
+  if(all.has(n+2)&&all.has(n+6))tripletA=true;
+  if(all.has(n+4)&&all.has(n+6))tripletB=true;
+  if(all.has(n-2)&&all.has(n-6))tripletA=true;
+  if(all.has(n-4)&&all.has(n-6))tripletB=true;
  }
- return triplet?'prime triplet':twin?'twin-prime pair':null;
+ if(tripletA&&tripletB)return 'prime triplets (both patterns)';
+ if(tripletA)return 'prime triplet (+2, +6)';
+ if(tripletB)return 'prime triplet (+4, +6)';
+ return twin?'twin-prime pair':null;
 }
 function burstRelationship(x,y,kind){
  const count=kind==='prime triplet'?84:56;
@@ -713,6 +719,29 @@ function draw(){
   if(relationMode==='residue'||relationMode==='all'){
    const strideRel=Math.max(1,Math.ceil(nodes.length/5500));
    for(let i=0;i<nodes.length;i+=strideRel){const n=origin+i;if(n%30!==relResidue)continue;const q=project({x:posX[i],y:posY[i],z:posZ[i]});ctx.beginPath();ctx.arc(q.x,q.y,5.2,0,Math.PI*2);ctx.strokeStyle='#73e5ff';ctx.lineWidth=1.5;ctx.shadowColor='#50dfff';ctx.shadowBlur=10;ctx.globalAlpha=.75;ctx.stroke()}
+  }
+  if(relationMode==='constellation-map'){
+   // Constellation lens links only exact primes from the active sieve or exact-test cache.
+   const verified=new Set();
+   if(primeFlags){for(const p of primes)if(p>=origin&&p<=maxN)verified.add(p)}
+   for(const [n,result] of testedCandidates)if(result==='prime'&&n>=origin&&n<=maxN)verified.add(n);
+   const ordered=[...verified].sort((a,b)=>a-b),edges=[];
+   for(const p of ordered){
+    const i=p-origin;if(i<0||i>=nodes.length)continue;
+    if(verified.has(p+2))edges.push({a:p,b:p+2,kind:'twin'});
+    if(verified.has(p+2)&&verified.has(p+6))edges.push({a:p,b:p+2,c:p+6,kind:'tripletA'});
+    if(verified.has(p+4)&&verified.has(p+6))edges.push({a:p,b:p+4,c:p+6,kind:'tripletB'});
+   }
+   const maxEdges=1400,step=Math.max(1,Math.ceil(edges.length/maxEdges));
+   for(let k=0;k<edges.length;k+=step){
+    const e=edges[k],a=project({x:posX[e.a-origin],y:posY[e.a-origin],z:posZ[e.a-origin]}),
+     b=project({x:posX[e.b-origin],y:posY[e.b-origin],z:posZ[e.b-origin]});
+    const trip=e.kind!=='twin';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+    if(trip){const c=project({x:posX[e.c-origin],y:posY[e.c-origin],z:posZ[e.c-origin]});ctx.lineTo(c.x,c.y)}
+    ctx.strokeStyle=trip?'#ffe09a':'#72e4ff';ctx.lineWidth=trip?2.2:1.25;ctx.globalAlpha=trip?.78:.48;ctx.shadowColor=trip?'#ffd166':'#69e7ff';ctx.shadowBlur=trip?12:7;ctx.stroke();
+   }
+   ctx.shadowBlur=0;ctx.globalAlpha=1;
+   const si=selected-origin;if(si>=0&&si<nodes.length){const q=project({x:posX[si],y:posY[si],z:posZ[si]});ctx.beginPath();ctx.arc(q.x,q.y,13,0,Math.PI*2);ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.shadowColor='#fff';ctx.shadowBlur=16;ctx.stroke()}
   }
   if(relationMode==='twin'||relationMode==='constellation'||relationMode==='all'){
    const offsets=relationMode==='twin'?[-2,2]:relationMode==='constellation'?[2,6]:[-2,2,6];
