@@ -72,3 +72,7 @@ All Mersenne-related views now use one shared, sorted 52-exponent snapshot inste
 ## Quadratic residue and constellation profiles
 
 The track-statistics panels and the residue-lab now share one exact residue-profile engine. It enumerates forbidden tier residues for each supplied modulus, computes the allowed residues and the corresponding truncated local factor, and supports both a single quadratic track and finite offset constellations. This remains a finite congruence analysis and heuristic; it is not a primality proof or an asymptotic theorem.
+
+## Selection relationship graph
+
+A shared relationship-analysis core now produces structured links from a selected ordinary integer to its same-quadratic-column neighbours, previous/next primes and gap, exact prime factorisation, modular signatures, and Mersenne form when applicable. It returns graph nodes and typed edges for a future cross-highlight/3D inspector. This is a tested data model; the full interactive relationship graph and 3D visual highlighting still need browser/UI implementation.
