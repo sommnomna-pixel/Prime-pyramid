@@ -74,7 +74,7 @@ button,input,select{min-height:40px}
 }
 </style>
 
-</head>
+<style id="prime-pyramid-mobile-register-fix">@media(max-width:600px){#newPrimeDiscoveries input,#newPrimeDiscoveries button{min-width:0;max-width:100%;box-sizing:border-box}#newPrimeDiscoveries>details>div>div:first-of-type{display:grid!important;grid-template-columns:minmax(0,1fr);gap:7px!important}#newPrimeDiscoveries>details>div>div:first-of-type input{width:100%;min-width:0}#distributedPrimeCentre input[type=file]{width:100%;box-sizing:border-box}}</style></head>
 <body>
 <header><h1>Prime Number Pyramid</h1><p>Version 5.4 · Rolling-window autopilot · Adaptive learning explorer · train/holdout validation · quadratic, modular and constellation overlays · adaptive autopilot · persistent discovery history · typed-array engine · viewport-aware rendering · Animated discovery effects · glass-like facets · Candidate ranking · validated prime and twin-prime tracks · apex or number-location view · connected prime tracks · column validation</p><p style="color:#73e0b0;font-weight:700">LOCAL EDITION · Calculations run on this device · No server connection required</p><p style="color:#73e0b0;font-weight:700">BRAVE LOCAL EDITION · Runs calculations on this device · No hosting or cloud required</p><p style="color:#73e0b0;font-weight:700">BRAVE LOCAL EDITION · If calculations do not start, the visual fallback should still appear below.</p></header>
 <main>
@@ -1862,28 +1862,43 @@ button{min-height:42px}
  const key='primePyramidExternalEvidence';
  const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const read=()=>{try{const a=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
- function render(){const a=read();rows.innerHTML=a.slice().reverse().slice(0,20).map(x=>'<div style="padding:7px 0;border-bottom:1px solid #29465b"><b>'+safe(x.fileName)+'</b><div style="color:#a9c9df">'+safe(x.summary)+'</div><div style="font-size:10px;color:#809db4">'+safe(x.importedAt)+' · External result imported, not independently validated by Prime Pyramid</div></div>').join('')||''}
+ const save=a=>localStorage.setItem(key,JSON.stringify(a.slice(-100)));
+ const download=(name,type,body)=>{const u=URL.createObjectURL(new Blob([body],{type})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+ const digest=async text=>{if(!crypto?.subtle)return 'SHA-256 unavailable in this browser context';const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+ function render(){
+  const a=read();
+  rows.innerHTML=a.slice().reverse().slice(0,30).map((x,i)=>{
+   const idx=a.length-1-i;
+   return '<article style="padding:9px 0;border-bottom:1px solid #29465b;overflow-wrap:anywhere"><b>'+safe(x.fileName)+'</b><div style="color:#a9c9df">'+safe(x.summary)+'</div><div style="font-size:10px;color:#809db4">Exponent: '+safe(x.exponent??'not detected')+' · '+safe(x.importedAt)+' · '+safe(x.reviewStatus)+'</div><div style="font-size:10px;color:#809db4">SHA-256: '+safe(x.sha256||'not available')+'</div><button type="button" data-review="'+idx+'" style="margin-top:5px">'+(x.reviewStatus==='reviewed'?'Reviewed':'Mark inspected')+'</button></article>';
+  }).join('')||'<span style="color:#9ebbd0">No external evidence imported yet.</span>';
+  rows.querySelectorAll('[data-review]').forEach(b=>b.addEventListener('click',()=>{const a=read(),x=a[Number(b.dataset.review)];if(!x)return;x.reviewStatus='reviewed';x.reviewedAt=new Date().toISOString();save(a);render()}));
+ }
  file.addEventListener('change',async()=>{
   const f=file.files&&file.files[0];if(!f)return;
   if(f.size>20*1024*1024){status.textContent='File exceeds the 20 MB local-import limit.';file.value='';return}
+  status.textContent='Reading file and calculating its SHA-256 fingerprint…';
   try{
-   const raw=await f.text();let parsed;
-   try{parsed=JSON.parse(raw)}catch(e){parsed=null}
+   const raw=await f.text();let parsed=null;try{parsed=JSON.parse(raw)}catch(e){}
    const flat=parsed&&typeof parsed==='object'?JSON.stringify(parsed):raw;
    const expMatch=flat.match(/(?:M(?:ersenne)?\s*[:=]?\s*|exponent\s*[:=]\s*)(\d{1,10})/i);
-   const exponent=expMatch?Number(expMatch[1]):null;
-   const lower=flat.toLowerCase();
-   let summary='Report imported. Result type and candidate need manual review.';
-   if(/lucas.?lehmer|ll test/.test(lower))summary='Lucas–Lehmer-related report detected. Check the exponent, final residue and assignment details.';
-   else if(/prp|probable prime/.test(lower))summary='PRP-related report detected. A PRP result alone is not a proof of primality.';
-   else if(/factor found|factor/.test(lower))summary='Factoring-related report detected. Confirm the factor and its validity independently.';
-   const evidence={fileName:f.name,fileSize:f.size,importedAt:new Date().toISOString(),exponent,summary,rawText:raw.slice(0,200000),parsed:parsed&&typeof parsed==='object'?parsed:null,reviewStatus:'unreviewed'};
-   const list=read();list.push(evidence);localStorage.setItem(key,JSON.stringify(list.slice(-100)));
-   status.textContent='Imported locally: '+f.name+'. Evidence is stored for review; no prime/discovery status has been upgraded.';
+   const exponent=expMatch?Number(expMatch[1]):null,lower=flat.toLowerCase();
+   const residueMatch=flat.match(/(?:final\s+)?residue\s*[:=]\s*(-?\d+)/i);
+   let summary='Report imported. Candidate and test outcome require manual review.';
+   if(/lucas.?lehmer|ll test/.test(lower))summary='Lucas–Lehmer-related report detected. Check the exact exponent and final residue.';
+   else if(/prp|probable prime/.test(lower))summary='PRP-related report detected. A PRP result alone is not a primality proof.';
+   else if(/factor found|factor/.test(lower))summary='Factoring-related report detected. Verify any proposed factor by exact division.';
+   const evidence={fileName:f.name,fileSize:f.size,importedAt:new Date().toISOString(),exponent,finalResidue:residueMatch?residueMatch[1]:null,sha256:await digest(raw),summary,rawText:raw.slice(0,200000),parsed:parsed&&typeof parsed==='object'?parsed:null,reviewStatus:'unreviewed',verificationStatus:'not independently verified'};
+   const list=read();list.push(evidence);save(list);
+   status.textContent='Imported locally. Fingerprint recorded. Evidence remains unverified; no discovery or primality status has been upgraded.';
    render();
-  }catch(e){status.textContent='Could not import this file: '+String(e&&e.message||e)+'. Existing evidence was not changed.'}
+  }catch(e){status.textContent='Import failed: '+String(e&&e.message||e)+'. Existing evidence was not changed.'}
   finally{file.value=''}
  });
+ const controls=document.createElement('div');controls.style.cssText='display:flex;gap:7px;flex-wrap:wrap;margin-top:9px';
+ controls.innerHTML='<button type="button" id="ppEvidenceJson">Export evidence JSON</button><button type="button" id="ppEvidenceCsv">Export evidence CSV</button>';
+ rows.parentNode.insertBefore(controls,rows);
+ controls.querySelector('#ppEvidenceJson').addEventListener('click',()=>download('prime-pyramid-external-evidence.json','application/json',JSON.stringify(read(),null,2)));
+ controls.querySelector('#ppEvidenceCsv').addEventListener('click',()=>{const a=read(),q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',head=['fileName','importedAt','exponent','finalResidue','sha256','reviewStatus','verificationStatus','summary'];download('prime-pyramid-external-evidence.csv','text/csv',[head.join(','),...a.map(x=>head.map(k=>q(x[k])).join(','))].join('\n'))});
  render();
 })();
 </script>
