@@ -2374,7 +2374,7 @@ button{min-height:42px}
   document.getElementById('mmDetails').textContent=(exact?'Exact value: '+exact+'. ':'Decimal expansion has '+fmt(d)+' digits. ')+status(current)+'. Exponent p is prime.';
   document.getElementById('mmTrack').innerHTML=chain.map((p)=>'<button type="button" class="mm-node" data-p="'+p+'" aria-current="'+(p===current?'true':'false')+'"><b>M('+fmt(p)+')</b><span>2^'+fmt(p)+' − 1</span><span>'+fmt(digits(p))+' digits</span><span>'+status(p)+'</span></button>').join('');
   document.getElementById('mmPrev').disabled=!seek(current,-1);document.getElementById('mmNext').disabled=!seek(current,1);
-  panel.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>select(Number(b.dataset.p))));
+  // One delegated click handler below owns all sequence-node selections.
  }
  function select(p){if(!Number.isSafeInteger(p)||p<2||!isPrime(p))return;current=p;if(input)input.value=String(p);if(go)go.click();render()}
  function setMode(on){active=on;panel.style.display=on?'block':'none';canvas.style.visibility=on?'hidden':'visible';if(fallback)fallback.style.visibility=on?'hidden':'visible';if(corner)corner.style.visibility=on?'hidden':'visible';if(vertical)vertical.style.visibility=on?'hidden':'visible';toggle.setAttribute('aria-pressed',String(on));toggle.textContent=on?'Mersenne map: ON':'Mersenne map';if(hint)hint.textContent=on?'Tap a Mersenne number below · Previous / Next moves through prime exponents · Return to integer pyramid at any time.':'Tap a visible number to inspect it · Drag to rotate · Pinch to zoom · Find integer locates any addressable integer.';if(on){const p=Number(input&&input.value);if(Number.isSafeInteger(p)&&p>=2&&isPrime(p))current=p;render()}}
