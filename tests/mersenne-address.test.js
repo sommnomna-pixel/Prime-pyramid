@@ -551,3 +551,28 @@ test('pyramid canvas exposes keyboard controls and accessible selection announce
   assert.match(html, /case 'Home'/);
   assert.match(html, /setAttribute\('aria-live','polite'\)/);
 });
+
+
+test('selection history is bounded, persistent-state friendly and truncates forward branches', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const match = html.match(/<script id="prime-history-core">([\s\S]*?)<\/script>/);
+  assert.ok(match, 'expected selection history core');
+  const window = {};
+  vm.runInNewContext(match[1], { window, Number, Object, Array, Math });
+  const core = window.ppHistoryCore;
+  let state = core.empty();
+  state = core.append(state, 10);
+  state = core.append(state, 20);
+  state = core.append(state, 30);
+  const back = core.move(state, -1);
+  assert.equal(back.value, 20);
+  state = core.append(back, 25);
+  assert.equal(JSON.stringify(state.items), JSON.stringify([10, 20, 25]));
+  assert.equal(core.move(state, 1), null);
+  state = core.append(state, 25);
+  assert.equal(JSON.stringify(state.items), JSON.stringify([10, 20, 25]));
+  state = core.from([1, 2, -1, 3.5, Number.MAX_SAFE_INTEGER + 1, 4], 3);
+  assert.equal(JSON.stringify(state.items), JSON.stringify([2, 4]));
+  assert.throws(() => core.append(state, 0), /positive safe integer/);
+  assert.throws(() => core.append(state, 1.5), /positive safe integer/);
+});
