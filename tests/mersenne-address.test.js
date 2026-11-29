@@ -143,3 +143,21 @@ test('Lucas-Lehmer worker rejects unsupported exponents without attempting alloc
   await self.onmessage({ data: { type: 'run', exponent: 5001 } });
   assert.equal(messages[0].type, 'error');
 });
+
+
+test('production deterministic primality core classifies safe integers exactly', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const match = html.match(/<script id="prime-classification-core">([\s\S]*?)<\/script>/);
+  assert.ok(match, 'expected isolated production primality core');
+  const window = {};
+  vm.runInNewContext(match[1], { window, Number, BigInt, Object, String });
+  const isPrime = n => window.ppPrimeClassificationCore.isPrime(n);
+  for (const n of [2, 3, 5, 7, 97, 104729, 9007199254740881]) {
+    assert.equal(isPrime(n), true, `prime classification for ${n}`);
+  }
+  for (const n of [0, 1, -7, 4, 9, 25, 341550071728321, 3215031751, 9007199254740991]) {
+    assert.equal(isPrime(n), false, `composite classification for ${n}`);
+  }
+  assert.equal(isPrime(Number.MAX_SAFE_INTEGER + 1), false, 'unsafe integers are rejected');
+  assert.equal(window.ppPrimeClassificationCore.algorithm, 'Deterministic Miller-Rabin');
+});
