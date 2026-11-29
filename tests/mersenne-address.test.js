@@ -535,3 +535,19 @@ test('relationship graph links a selection to its track, prime neighbours, facto
   assert.equal(core.analyze(31, 1, 2, 1).primeNeighbors.next, null);
   assert.equal(core.analyze(99, 100), null);
 });
+
+
+test('pyramid canvas exposes keyboard controls and accessible selection announcements', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const canvas = html.match(/<canvas id="pyramid"[^>]*>/);
+  assert.ok(canvas);
+  assert.match(canvas[0], /tabindex="0"/);
+  assert.match(canvas[0], /role="application"/);
+  assert.match(canvas[0], /aria-keyshortcuts=/);
+  assert.match(canvas[0], /Page Up and Page Down/);
+  assert.match(html, /case 'ArrowLeft'/);
+  assert.match(html, /case 'PageUp'/);
+  assert.match(html, /case 'PageDown'/);
+  assert.match(html, /case 'Home'/);
+  assert.match(html, /setAttribute\('aria-live','polite'\)/);
+});
