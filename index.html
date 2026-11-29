@@ -2946,7 +2946,16 @@ self.onmessage=async function(event){
  window.ppMersenneNativeAddress=function(p){const a=getAnchor(Number(p));if(!a)return null;return{exponent:a.p,decimalDigits:Math.floor(a.p*Math.LOG10E*Math.LN2)+1,ringBinaryBits:window.ppMersenneAddressCore.bitLength(a.ring,Math.floor(Number(p)/2)),slotBinaryBits:window.ppMersenneAddressCore.bitLength(a.slot,Math.floor(Number(p)/2)+3),face:a.face+1,valueBitLength:Number(p),withinFacePercent:Number((a.u*100).toFixed(10))};};
  window.ppMersenneNativeSelfTest=function(){
   const exponents=[2,3,5,7,13,17,19,31,61,89,107,127],checks=[];
-  for(const p of exponents){const a=getAnchor(p),n=Number(a.value),ordinary=api.address(n);checks.push({p,number:n,pass:!!ordinary&&ordinary.r===Number(a.ring)&&ordinary.slot===Number(a.slot)})}
+  for(const p of exponents){
+   const a=getAnchor(p);let pass=false;
+   if(a&&a.value<=BigInt(Number.MAX_SAFE_INTEGER)){
+    const ordinary=api.address(Number(a.value));pass=!!ordinary&&ordinary.r===Number(a.ring)&&ordinary.slot===Number(a.slot);
+   }else if(a){
+    const first=6n*(a.ring-1n)**2n+1n,last=6n*a.ring*a.ring;
+    pass=a.index>=first&&a.index<=last&&a.slot>=1n&&a.slot<=a.count&&a.face>=0&&a.face<4;
+   }
+   checks.push({p,pass});
+  }
   return{passed:checks.filter(x=>x.pass).length,total:checks.length,checks};
  };
  function ensureCard(){
