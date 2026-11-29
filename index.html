@@ -1477,12 +1477,19 @@ button{min-height:42px}
    h.parentNode.insertBefore(d,h);d.append(summary,body);body.append(h,...nodes);h.dataset.ppFolded='1';
   }
  }
- // Capture useful browser diagnostics without exposing a misleading generic error banner.
+ // Avoid labelling unrelated page-level script errors as graphics failures.
  window.addEventListener('error',e=>{
   const box=document.getElementById('graphicsRecoveryStatus');
-  if(!box)return;
-  const detail=e.message&&e.message!=='Script error.'?e.message:'A browser script failed to load or execute. Refresh once; if it persists, send the screenshot and browser name.';
-  box.style.display='block';box.textContent='Graphics diagnostic: '+detail;
+  const canvas=document.getElementById('pyramid');
+  if(!box||!canvas)return;
+  try{
+   const c=canvas.getContext('2d');
+   const px=c.getImageData(Math.floor(canvas.width/2),Math.floor(canvas.height/2),1,1).data;
+   if(px[3]!==0)return;
+  }catch(_){}
+  if(e.message&&e.message!=='Script error.'){
+   box.style.display='block';box.textContent='3D graphics issue: '+e.message;
+  }
  },true);
 })();
 </script>
