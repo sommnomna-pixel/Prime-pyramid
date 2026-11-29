@@ -2390,7 +2390,97 @@ button{min-height:42px}
  if(input)input.addEventListener('change',()=>{const p=Number(input.value);if(isPrime(p)){current=p;if(active)render()}});
  setMode(false);
 })();
-</script><script id="native-mersenne-pyramid">
+</script><script type="text/prime-pyramid-worker" id="lucasLehmerWorkerSource">
+'use strict';
+self.onmessage=async function(event){
+ const data=event.data||{};
+ if(data.type!=='run')return;
+ const p=data.exponent;
+ if(!Number.isSafeInteger(p)||p<2||p>5000){self.postMessage({type:'error',message:'Exponent must be an integer from 2 through 5,000.'});return}
+ if(p===2){self.postMessage({type:'result',exponent:p,prime:true,iterations:0,finalResidue:'0'});return}
+ try{
+  const modulus=(1n<<BigInt(p))-1n;
+  let residue=4n;
+  const total=p-2;
+  let lastReport=Date.now();
+  for(let iteration=1;iteration<=total;iteration++){
+   residue=(residue*residue-2n)%modulus;
+   if(residue<0n)residue+=modulus;
+   const now=Date.now();
+   if(iteration===total||iteration%8===0||now-lastReport>=100){
+    self.postMessage({type:'progress',exponent:p,iteration,total,percent:iteration/total*100});
+    lastReport=now;
+    await new Promise(resolve=>setTimeout(resolve,0));
+   }
+  }
+  self.postMessage({type:'result',exponent:p,prime:residue===0n,iterations:total,finalResidue:residue.toString()});
+ }catch(error){self.postMessage({type:'error',exponent:p,message:error&&error.message?error.message:String(error)})}
+};
+</script>
+<script id="lucas-lehmer-worker-controller">
+(()=>{
+ const run=document.getElementById('recordPrimeRun'),stop=document.getElementById('recordPrimeStop');
+ const exponent=document.getElementById('recordPrimeExponent'),status=document.getElementById('recordPrimeStatus');
+ const known=document.getElementById('recordPrimeKnownStatus'),progress=document.getElementById('recordPrimeProgress');
+ const source=document.getElementById('lucasLehmerWorkerSource');
+ if(!run||!stop||!exponent||!status||!progress||!source||typeof Worker==='undefined'||typeof Blob==='undefined'||!URL.createObjectURL)return;
+ let worker=null,workerUrl=null,job=0;
+ const fmt=n=>Number(n).toLocaleString();
+ function cleanup(){if(worker){worker.terminate();worker=null}if(workerUrl){URL.revokeObjectURL(workerUrl);workerUrl=null}stop.disabled=true}
+ function finishResult(result){
+  cleanup();
+  const p=result.exponent;
+  if(result.prime){
+   status.textContent='Lucas–Lehmer test passed: M_'+fmt(p)+' is prime. Final residue: 0 after '+fmt(result.iterations)+' iterations. A local run is not independent verification; reproduce it with specialist software.';
+   if(known)known.innerHTML='<b style="color:#ffd166">LUCAS–LEHMER RESULT: PRIME.</b><br>This is a local calculation. Check the live GIMPS register and obtain independent specialist verification before claiming a discovery.';
+   try{window.dispatchEvent(new CustomEvent('pp-prime-discovery',{detail:{family:'Mersenne',exponent:p,expression:'2^'+p+'-1',method:'Lucas–Lehmer test in isolated Web Worker',verification:'Final residue is zero in one local run; independent reproduction and live GIMPS register check still required',status:'Locally verified candidate · awaiting independent verification',lucasLehmer:{iterations:result.iterations,finalResidue:'0',modulusExpression:'2^'+p+'-1',algorithm:'S0=4; S(k+1)=(S(k)^2-2) mod (2^p-1)',implementation:'Prime Pyramid isolated JavaScript BigInt Web Worker',deviceVerification:'single local run; not independently reproduced'},source:'record-prime-lab-worker',discoveredAt:new Date().toISOString()}}))}catch(error){}
+  }else{
+   status.textContent='Lucas–Lehmer test failed: M_'+fmt(p)+' is composite. Final residue: '+result.finalResidue+'.';
+   if(known)known.innerHTML='<b style="color:#ffadad">COMPOSITE — NOT PRIME.</b><br>The Lucas–Lehmer final residue is non-zero.';
+  }
+  run.disabled=false;
+ }
+ run.addEventListener('click',event=>{
+  const p=Number(exponent.value);
+  if(!Number.isSafeInteger(p)||p<2||p>5000)return;
+  event.preventDefault();event.stopImmediatePropagation();
+  cleanup();const thisJob=++job;
+  try{
+   workerUrl=URL.createObjectURL(new Blob([source.textContent],{type:'text/javascript'}));
+   worker=new Worker(workerUrl);
+   run.disabled=true;stop.disabled=false;progress.style.width='0%';
+   status.textContent='Starting isolated Lucas–Lehmer worker for M_'+fmt(p)+'. The interface remains responsive; you can stop the calculation.';
+   worker.onmessage=event=>{
+    if(thisJob!==job)return;
+    const message=event.data||{};
+    if(message.type==='progress'){
+     progress.style.width=message.percent.toFixed(1)+'%';
+     status.textContent='Lucas–Lehmer worker: '+fmt(message.iteration)+' / '+fmt(message.total)+' iterations ('+message.percent.toFixed(1)+'%).';
+    }else if(message.type==='result'){
+     progress.style.width='100%';finishResult(message);
+    }else if(message.type==='error'){
+     cleanup();run.disabled=false;status.textContent='Lucas–Lehmer worker error: '+message.message+'. No conclusion.';
+    }
+   };
+   worker.onerror=error=>{
+    cleanup();run.disabled=false;
+    status.textContent='The background worker could not run in this browser context. No conclusion was reached. Try the hosted or locally served app rather than a restricted preview.';
+   };
+   worker.postMessage({type:'run',exponent:p});
+  }catch(error){
+   cleanup();run.disabled=false;
+   status.textContent='Could not start the background worker: '+(error&&error.message?error.message:String(error))+'. No conclusion.';
+  }
+ },true);
+ stop.addEventListener('click',event=>{
+  if(!worker)return;
+  event.preventDefault();event.stopImmediatePropagation();job++;cleanup();run.disabled=false;
+  status.textContent='Lucas–Lehmer worker stopped. No conclusion about primality.';
+ },true);
+ window.addEventListener('beforeunload',cleanup);
+})();
+</script>
+<script id="native-mersenne-pyramid">
 /* Native Mersenne integration: exact BigInt address arithmetic, scale-normalised
    placement on the existing four-face pyramid, and a unified selection card. */
 (function(){
