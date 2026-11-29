@@ -2790,6 +2790,23 @@ window.ppEvidenceCore=(()=>{
  dock.appendChild(summary);dock.appendChild(controls);
  parent.insertBefore(view,parent.firstChild);
  parent.insertBefore(dock,view.nextSibling);
+ const historyPanel=document.createElement('section');historyPanel.style.cssText='grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px;border:1px solid #36536f;border-radius:10px;background:#102238';
+ const historyTitle=document.createElement('strong');historyTitle.textContent='Exploration history';
+ const historyExport=document.createElement('button');historyExport.id='exportSelectionHistory';historyExport.type='button';historyExport.textContent='Export JSON';
+ const historyLabel=document.createElement('label');historyLabel.textContent='Import JSON';historyLabel.style.cssText='display:flex;flex-direction:row;align-items:center;gap:6px';
+ const historyImport=document.createElement('input');historyImport.id='importSelectionHistory';historyImport.type='file';historyImport.accept='application/json,.json';historyImport.setAttribute('aria-label','Import exploration history JSON');historyLabel.appendChild(historyImport);
+ const historyStatus=document.createElement('span');historyStatus.id='selectionHistoryStatus';historyStatus.setAttribute('role','status');historyStatus.setAttribute('aria-live','polite');historyStatus.style.cssText='font-size:11px;color:#b9d6eb';
+ historyExport.addEventListener('click',()=>{
+  try{const blob=new Blob([window.ppPyramidAPI.exportSelectionHistory()],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='prime-pyramid-history.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1200);historyStatus.textContent='History exported locally.'}
+  catch(error){historyStatus.textContent='Export failed: '+String(error&&error.message||error)}
+ });
+ historyImport.addEventListener('change',async()=>{
+  const file=historyImport.files&&historyImport.files[0];if(!file)return;
+  try{const result=window.ppPyramidAPI.importSelectionHistory(await file.text());historyStatus.textContent='Imported '+result.count+' history entries.'}
+  catch(error){historyStatus.textContent='Import failed: '+String(error&&error.message||error)}
+  finally{historyImport.value=''}
+ });
+ historyPanel.append(historyTitle,historyExport,historyLabel,historyStatus);controls.appendChild(historyPanel);
  const quick=document.createElement('div');quick.className='mapQuickBar';quick.setAttribute('aria-label','Quick map controls');
  const findLabel=controls.querySelector('label:has(#find)');
  const locate=document.getElementById('locate'),zoomOut=document.getElementById('zoomOut'),zoomIn=document.getElementById('zoomIn'),reset=document.getElementById('reset'),zoom=document.getElementById('zoom');
