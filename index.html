@@ -281,17 +281,44 @@ window.ppArithmeticCore=(()=>{
   for(let p=2;p*p<=limit;p++)if(flags[p])for(let k=p*p;k<=limit;k+=p)flags[k]=0;
   return flags;
  }
- function quadraticTrackValue(r,column,origin=1){
-  if(!Number.isSafeInteger(r)||r<1||!Number.isSafeInteger(column)||!Number.isSafeInteger(origin)||origin<1)throw new RangeError('invalid quadratic track coordinates');
+ function quadraticPolynomialValue(r,column,origin=1){
+  if(!Number.isSafeInteger(r)||r<0||!Number.isSafeInteger(column)||!Number.isSafeInteger(origin)||origin<1)throw new RangeError('invalid quadratic polynomial coordinates');
   const value=origin-1+6*r*(r-1)+4+column;
-  if(!Number.isSafeInteger(value))throw new RangeError('quadratic track value exceeds the safe-integer domain');
+  if(!Number.isSafeInteger(value))throw new RangeError('quadratic polynomial value exceeds the safe-integer domain');
   return value;
+ }
+ function quadraticTrackValue(r,column,origin=1){
+  if(!Number.isSafeInteger(r)||r<1)throw new RangeError('track tier must be a positive integer');
+  return quadraticPolynomialValue(r,column,origin);
+ }
+ function pyramidStartIndex(r){
+  if(!Number.isSafeInteger(r)||r<1)throw new RangeError('ring must be a positive integer');
+  return 6*(r-1)*(r-1)+1;
+ }
+ function pyramidIndexAtSlot(r,slot){
+  if(!Number.isSafeInteger(slot)||slot<1||slot>12*r-6)throw new RangeError('slot outside pyramid ring');
+  return pyramidStartIndex(r)+slot-1;
+ }
+ function pyramidValueAtSlot(r,slot,origin=1){
+  if(!Number.isSafeInteger(origin)||origin<1)throw new RangeError('origin must be a positive safe integer');
+  const value=origin+pyramidIndexAtSlot(r,slot)-1;
+  if(!Number.isSafeInteger(value))throw new RangeError('pyramid value exceeds the safe-integer domain');
+  return value;
+ }
+ function pyramidAddress(n,origin=1){
+  if(!Number.isSafeInteger(n)||!Number.isSafeInteger(origin)||origin<1)return null;
+  const index=n-origin+1;if(index<1)return null;
+  let r=Math.max(1,Math.ceil(Math.sqrt(index/6)));
+  while(6*r*r<index)r++;
+  while(r>1&&6*(r-1)*(r-1)>=index)r--;
+  const start=pyramidStartIndex(r);
+  return {r,slot:index-start+1,start:origin+start-1,end:origin+6*r*r-1};
  }
  function residueSignature(n,moduli=[6,30,210]){
   if(!Number.isSafeInteger(n)||!Array.isArray(moduli)||moduli.some(m=>!Number.isSafeInteger(m)||m<1))throw new TypeError('invalid residue signature input');
   return moduli.map(modulus=>({modulus,residue:mod(n,modulus)}));
  }
- return Object.freeze({wheel30,sieve,mod,passesWheel30,quadraticTrackValue,residueSignature});
+ return Object.freeze({wheel30,sieve,mod,passesWheel30,quadraticPolynomialValue,quadraticTrackValue,pyramidStartIndex,pyramidIndexAtSlot,pyramidValueAtSlot,pyramidAddress,residueSignature});
 })();
 </script>
 <script id="prime-factor-core">
@@ -447,7 +474,7 @@ function factor(n){
   return {parts:[`unresolved cofactor ${n.toLocaleString()}`],complete:false,error:String(error&&error.message||error)};
  }
 }
-function address(n){const index=n-origin+1;if(index<1)return null;let r=Math.max(1,Math.ceil(Math.sqrt(index/6)));while(6*r*r<index)r++;while(r>1&&6*(r-1)*(r-1)>=index)r--;let start=6*(r-1)*(r-1)+1;return{r,slot:index-start+1,start:origin+start-1,end:origin+6*r*r-1}}
+function address(n){return window.ppArithmeticCore.pyramidAddress(n,origin)}
 function project(p){return window.ppGeometryCore.projectPoint(p,focusPoint,yaw,pitch,zoom,verticalOffset,W,H)}
 function facePoint(face,t,u){return window.ppGeometryCore.facePoint(face,t,u)}
 function build(){
@@ -462,7 +489,7 @@ function build(){
  if(primeFlags){for(let v=2;v<primeFlags.length;v++)if(primeFlags[v])primes.push(v)}
  let idx=0;
  for(let r=1;r<=T;r++){
-  const count=12*r-6,start=6*(r-1)*(r-1)+1,t=count/(12*T-6);
+  const count=12*r-6,start=window.ppArithmeticCore.pyramidStartIndex(r),t=count/(12*T-6);
   for(let j=0;j<count;j++,idx++){
    window.ppGeometryCore.writeSlotPoint(r,j+1,t,posX,posY,posZ,idx);
    colData[idx]=j-(6*r-3);
@@ -615,7 +642,7 @@ function adaptiveRouteChoice(r){
 }
 function routeChoice(r,strategy,baseCol){
  if(strategy==='constellation-hunt'){
-  const floor=origin+6*(r-1)*(r-1),edges=getVerifiedConstellationEdges();
+  const floor=window.ppArithmeticCore.pyramidValueAtSlot(r,1,origin),edges=getVerifiedConstellationEdges();
   for(const edge of edges){
    const key=[edge.kind,edge.a,edge.b,edge.c||0].join(':');
    if(constellationTrailVisited.has(key)||edge.a<Math.max(floor,selected))continue;
@@ -1023,29 +1050,29 @@ function runDeepColumnTest(){
  const R=+document.getElementById('deepTier').value,limit=origin+6*R*R-1;
  // Sequence-only exact tests avoid allocating an array up to the largest integer.
  deepFlags=null;deepLimit=limit;
- const c=selectedCol,start=columnStart(c),rs=[];for(let r=start;r<=R;r++){const v=origin-1+6*r*(r-1)+4+c;if(v>1&&v<=limit)rs.push({r,v,prime:isPrimeExact(v)})}
+ const c=selectedCol,start=columnStart(c),rs=[];for(let r=start;r<=R;r++){const v=window.ppArithmeticCore.quadraticTrackValue(r,c,origin);if(v>1&&v<=limit)rs.push({r,v,prime:isPrimeExact(v)})}
  const hits=rs.filter(x=>x.prime),qps=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97];
- let S=1,avoids=[];for(const q of qps){let roots=0;for(let rr=0;rr<q;rr++)if((origin-1+6*rr*(rr-1)+4+c)%q===0)roots++;S*=(1-roots/q)/(1-1/q);if(!roots)avoids.push(q)}
+ let S=1,avoids=[];for(const q of qps){let roots=0;for(let rr=0;rr<q;rr++)if(window.ppArithmeticCore.quadraticPolynomialValue(rr,c,origin)%q===0)roots++;S*=(1-roots/q)/(1-1/q);if(!roots)avoids.push(q)}
  let bh=0;for(const x of rs)bh+=1/Math.log(x.v);let expected=S*bh;
  const split=Math.floor((start+R)/2),train=rs.filter(x=>x.r<=split),holdout=rs.filter(x=>x.r>split);
  const trainHits=train.filter(x=>x.prime).length,holdHits=holdout.filter(x=>x.prime).length;
  const trainExpected=S*train.reduce((a,x)=>a+1/Math.log(x.v),0),holdExpected=S*holdout.reduce((a,x)=>a+1/Math.log(x.v),0);
  const peerCols=[c-12,c-6,c,c+6,c+12],common=Math.max(...peerCols.map(columnStart));
- const comparison=peerCols.map(pc=>{let count=0,total=0;for(let r=common;r<=R;r++){let v=origin-1+6*r*(r-1)+4+pc;if(v>1&&v<=limit){total++;if(isPrimeExact(v))count++}}return{pc,count,total,rate:total?100*count/total:0}});
+ const comparison=peerCols.map(pc=>{let count=0,total=0;for(let r=common;r<=R;r++){let v=window.ppArithmeticCore.quadraticTrackValue(r,pc,origin);if(v>1&&v<=limit){total++;if(isPrimeExact(v))count++}}return{pc,count,total,rate:total?100*count/total:0}});
  // Rank a fixed central band of columns of the same admissible residue, on identical tiers.
  const bandCols=[];for(let cc=-30;cc<=30;cc++)if(((cc-selectedCol)%6+6)%6===0)bandCols.push(cc);
- const band=bandCols.map(cc=>{let count=0,total=0,Scc=1;for(let r=10;r<=R;r++){let v=origin-1+6*r*(r-1)+4+cc;total++;if(isPrimeExact(v))count++}
-   for(const q of [2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97]){let roots=0;for(let rr=0;rr<q;rr++)if((origin-1+6*rr*(rr-1)+4+cc)%q===0)roots++;Scc*=(1-roots/q)/(1-1/q)}
+ const band=bandCols.map(cc=>{let count=0,total=0,Scc=1;for(let r=10;r<=R;r++){let v=window.ppArithmeticCore.quadraticTrackValue(r,cc,origin);total++;if(isPrimeExact(v))count++}
+   for(const q of [2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97]){let roots=0;for(let rr=0;rr<q;rr++)if(window.ppArithmeticCore.quadraticPolynomialValue(rr,cc,origin)%q===0)roots++;Scc*=(1-roots/q)/(1-1/q)}
    return{cc,count,total,rate:100*count/total,Scc}
  }).sort((a,b)=>b.rate-a.rate);
  const list=hits.slice(0,18).map(x=>x.v).join(', ');
  document.getElementById('deepResult').innerHTML=`<p><b>Column c=${c}; tiers ${start}–${R}.</b> Exact sieve found <b>${hits.length}</b> primes among ${rs.length} terms (${(100*hits.length/rs.length).toFixed(2)}%).</p><p><b>Truncated Bateman–Horn heuristic:</b> local factor ${S.toFixed(3)} × logarithmic sum = ${expected.toFixed(1)} expected primes. Observed / heuristic = ${(hits.length/expected).toFixed(3)}.</p><p><b>Out-of-sample check:</b> train tiers ${start}–${split}: ${trainHits}/${train.length} actual vs ${trainExpected.toFixed(1)} heuristic. Holdout tiers ${split+1}–${R}: ${holdHits}/${holdout.length} actual vs ${holdExpected.toFixed(1)} heuristic (ratio ${(holdHits/holdExpected).toFixed(3)}).</p><p><b>Small-prime obstructions:</b> no term is divisible by ${avoids.join(', ')} among tested prime moduli ≤97.</p><p><b>First primes on this track:</b> ${list}${hits.length>18?' …':''}</p><p><b>Nearby-column comparison</b> (common tiers ${common}–${R}): ${comparison.map(x=>`c=${x.pc}: ${x.count}/${x.total} (${x.rate.toFixed(1)}%)`).join(' · ')}</p><p><b>Central-band ranking</b> (same residue class, identical tiers 10–${R}): ${band.slice(0,5).map(x=>`c=${x.cc}: ${x.rate.toFixed(1)}% (local factor ${x.Scc.toFixed(2)})`).join(' · ')}</p><p class="muted">This is an exact finite-range count. The Bateman–Horn-style value is a heuristic based on local congruence restrictions; it is not a proof or a reliable guarantee for any individual next term.</p>`;
 }
 
-function columnValues(c,from,to){let out=[];for(let r=Math.max(from,columnStart(c));r<=to;r++){let v=origin-1+6*r*(r-1)+4+c;if(v>=1&&v<=maxN)out.push({r,v,prime:isPrime(v)})}return out}
+function columnValues(c,from,to){let out=[];for(let r=Math.max(from,columnStart(c));r<=to;r++){let v=window.ppArithmeticCore.quadraticTrackValue(r,c,origin);if(v>=1&&v<=maxN)out.push({r,v,prime:isPrime(v)})}return out}
 function updateColumnStats(c){
  let start=columnStart(c),vals=columnValues(c,start,T),count=vals.filter(x=>x.prime).length,rate=vals.length?100*count/vals.length:0;
- let future=[];for(let rr=T+1;rr<=T+5;rr++){let fv=origin-1+6*rr*(rr-1)+4+c;future.push(`${fv}${isPrime(fv)?' ★ prime':(fv%2===0||fv%3===0||fv%5===0)?' × divisible by 2, 3 or 5':' · candidate; exact test says composite'}`)}
+ let future=[];for(let rr=T+1;rr<=T+5;rr++){let fv=window.ppArithmeticCore.quadraticTrackValue(rr,c,origin);future.push(`${fv}${isPrime(fv)?' ★ prime':(fv%2===0||fv%3===0||fv%5===0)?' × divisible by 2, 3 or 5':' · candidate; exact test says composite'}`)}
  document.getElementById('columnfuture').textContent=`Next five tier positions: ${future.join('  |  ')}. ★ is exactly prime; × is eliminated by the 2·3·5 wheel.`;
  document.getElementById('columnstats').innerHTML=`<span class="pill">column ${c}</span><span class="pill">first valid tier ${start}</span><span class="pill">${count}/${vals.length} primes</span><p class="muted">Observed prime fraction: ${rate.toFixed(1)}%. This is a description of the displayed finite range, not a forecast of future primality.</p><p>${vals.slice(0,12).map(x=>`${x.v}${x.prime?' ★':' ·'}`).join('  |  ')}${vals.length>12?' …':''}</p>`;
  // For f_c(r)=6r(r-1)+4+c, count roots modulo each small prime.
@@ -1053,11 +1080,11 @@ function updateColumnStats(c){
  const smallPrimes=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97];
  let singular=1,avoids=[],rootNotes=[];
  for(const q of smallPrimes){
-   let roots=[];for(let rr=0;rr<q;rr++)if((origin-1+6*rr*(rr-1)+4+c)%q===0)roots.push(rr);
+   let roots=[];for(let rr=0;rr<q;rr++)if(window.ppArithmeticCore.quadraticPolynomialValue(rr,c,origin)%q===0)roots.push(rr);
    let local=(1-roots.length/q)/(1-1/q);singular*=local;
    if(roots.length===0)avoids.push(q);else if(q<=31)rootNotes.push(`${q}: r ≡ ${roots.join(',')} (mod ${q})`);
  }
- let bhSum=0;for(let rr=start;rr<=T;rr++){let fv=origin-1+6*rr*(rr-1)+4+c;if(fv>2)bhSum+=1/Math.log(fv)}
+ let bhSum=0;for(let rr=start;rr<=T;rr++){let fv=window.ppArithmeticCore.quadraticTrackValue(rr,c,origin);if(fv>2)bhSum+=1/Math.log(fv)}
  let estimate=singular*bhSum;
  document.getElementById('localsig').innerHTML=`<span class="pill">truncated local factor ≈ ${singular.toFixed(3)}</span><span class="pill">heuristic expected ≈ ${estimate.toFixed(1)} primes</span><p><b>Avoids divisibility by:</b> ${avoids.join(', ')||'none'} (among tested primes ≤97).</p><p class="muted">For primes with roots, the corresponding tier indices are excluded: ${rootNotes.join(' · ')||'no small-prime roots listed'}.</p><p class="muted">The local factor is a truncated Bateman–Horn-style heuristic, not a theorem or a guaranteed forecast. It estimates prime frequency from modular divisibility constraints.</p>`;
  // Compare nearby columns in the same admissible residue class, using identical tier windows.
@@ -1068,7 +1095,7 @@ function updateColumnStats(c){
 function trailIndexFor(c,r){
  const count=12*r-6,j=6*r-3+c;
  if(j<0||j>=count)return -1;
- return 6*(r-1)*(r-1)+j;
+ return window.ppArithmeticCore.pyramidIndexAtSlot(r,j+1);
 }
 function trailPoint(c,r){
  const ix=trailIndexFor(c,r);if(ix<0)return null;
@@ -1195,7 +1222,7 @@ function focusOnNumber(n){
 
 function inspect(n){if(Number.isInteger(n)&&n>1)playEthereal(isPrimeExact(n)?'prime':'select');if(!Number.isInteger(n)||n<1||n>maxN){document.getElementById('detail').textContent=`Choose an integer from 1 to ${maxN}.`;return}selected=n;updateRelationshipInfo(n);document.getElementById('selectedCornerValue').textContent=n.toLocaleString();let p=isPrime(n),a=address(n),fac=factor(n),rem6=n%6,rem30=n%30;const cornerStatus=document.getElementById('cornerStatus');cornerStatus.textContent=n===1?'NEITHER PRIME NOR COMPOSITE':p?'PRIME':'COMPOSITE';cornerStatus.style.color=n===1?'#aab8c8':p?'#ffd166':'#48a9ff';document.getElementById('cornerMeta').textContent=`Tier ${a.r} · position ${a.slot}/${12*a.r-6} · mod 6: ${rem6} · mod 30: ${rem30}`;selectedCol=(a.slot-1)-(6*a.r-3);document.getElementById('num').textContent=n.toLocaleString();let cl=document.getElementById('class');cl.textContent=n===1?'NEITHER PRIME NOR COMPOSITE':p?'PRIME':'COMPOSITE';cl.className=p?'gold':n===1?'muted':'blue';document.getElementById('address').textContent=`Tier ${a.r} · position ${a.slot} of ${12*a.r-6} · vertical column ${selectedCol} · row ${a.start}–${a.end}`;let pi=primes.findIndex(v=>v>=n),prev=primeFlags?(pi>0?primes[pi-1]:'—'):'—',next=primeFlags?(primes[pi]===n?primes[pi+1]:primes[pi]):'—';
  if(!primeFlags){let v=n-1,steps=0;while(v>=2&&steps++<20000){if(isPrimeExact(v)){prev=v;break}v--}v=n+1;steps=0;while(steps++<20000){if(isPrimeExact(v)){next=v;break}v++}}if(next===undefined)next='—';document.getElementById('prev').textContent=prev;document.getElementById('next').textContent=next;document.getElementById('gap').textContent=typeof prev==='number'&&typeof next==='number'?next-prev:'—';document.getElementById('root').textContent=Math.sqrt(n).toFixed(2);document.getElementById('detail').textContent=n===1?'1 has one positive divisor. It is neither prime nor composite.':p?`${n} is prime. No integer divisor from 2 through floor(√${n}) = ${Math.floor(Math.sqrt(n))} divides it.`:`${n} is composite. ${fac.complete?'Complete prime factorisation':'Partial factorisation'}: ${fac.parts.join(' × ')}.`;let allowed=n===2||n===3||n===5||wheel30.includes(rem30);const stage=candidateStage(n),trackEvidence=priorTrackStats(selectedCol,a.r),predScore=scoreFromLift(n,stage,trackEvidence.lift);
- document.getElementById('sieve').innerHTML=`<span class="pill">mod 6: ${rem6}</span><span class="pill">mod 30: ${rem30}</span><span class="pill">${allowed?'survives':'eliminated'} by wheel 30</span><span class="pill">Experimental rank index: ${predScore}/100</span><p>Earlier same-column evidence: <b>${trackEvidence.hits} primes</b> in ${trackEvidence.terms} tested terms; basic density expectation ${trackEvidence.expected.toFixed(1)}; smoothed enrichment factor ${trackEvidence.lift.toFixed(3)}×.</p><p class="muted">${n>5?(allowed?'Survives wheel 30.':'Divisible by 2, 3 or 5.'):'Small-prime exception or unit.'} The index combines survival through factors up to 97 with earlier-tier evidence from this same column only. It excludes this number’s exact primality result. 50 is neutral; it is not a probability or a validated forecast.</p>`;let trackSeq=[];for(let r=1;r<=T;r++){let j=6*r-3+selectedCol,count=12*r-6;if(j>=0&&j<count){let v=origin+6*(r-1)*(r-1)+j;trackSeq.push(`${v}${isPrime(v)?' ★':' ·'}`)}}document.getElementById('prediction').textContent=`Same vertical column (tier → value): ${trackSeq.join('  |  ')}. ★ = exactly verified prime. The column is a quadratic sequence; it is a locator, not a guarantee of primality.`;updateColumnStats(selectedCol);let nr=T+1,ns=origin+6*T*T,ne=origin+6*nr*nr-1,nc=[],np=[];for(let v=ns;v<=ne;v++){if(v>5&&wheel30.includes(v%30)){nc.push(v);if(isPrime(v)){let aa=address(v),cc=(aa.slot-1)-(6*aa.r-3);np.push(`${v} (column ${cc})`)}}}document.getElementById('nexttier').textContent=`Tier ${nr}: ${ns}–${ne}. Wheel 30 retains ${nc.length} of ${ne-ns+1} integers. Exact primality testing finds ${np.length} primes: ${np.join(', ')||'none'}. This is a sieve-and-verify scan, not a probabilistic claim.`;let q=[];for(let k=0;k<=8;k++){let v=k*k+k+41;q.push(`${k}: ${v}${isPrime(v)?' P':' C'}`)}document.getElementById('quadratic').textContent='Euler polynomial k² + k + 41:\n'+q.join(' · ')+'\nIt produces primes for k=0…39 only; it is not a general prime formula.';draw()}
+ document.getElementById('sieve').innerHTML=`<span class="pill">mod 6: ${rem6}</span><span class="pill">mod 30: ${rem30}</span><span class="pill">${allowed?'survives':'eliminated'} by wheel 30</span><span class="pill">Experimental rank index: ${predScore}/100</span><p>Earlier same-column evidence: <b>${trackEvidence.hits} primes</b> in ${trackEvidence.terms} tested terms; basic density expectation ${trackEvidence.expected.toFixed(1)}; smoothed enrichment factor ${trackEvidence.lift.toFixed(3)}×.</p><p class="muted">${n>5?(allowed?'Survives wheel 30.':'Divisible by 2, 3 or 5.'):'Small-prime exception or unit.'} The index combines survival through factors up to 97 with earlier-tier evidence from this same column only. It excludes this number’s exact primality result. 50 is neutral; it is not a probability or a validated forecast.</p>`;let trackSeq=[];for(let r=1;r<=T;r++){let j=6*r-3+selectedCol,count=12*r-6;if(j>=0&&j<count){let v=window.ppArithmeticCore.pyramidValueAtSlot(r,j+1,origin);trackSeq.push(`${v}${isPrime(v)?' ★':' ·'}`)}}document.getElementById('prediction').textContent=`Same vertical column (tier → value): ${trackSeq.join('  |  ')}. ★ = exactly verified prime. The column is a quadratic sequence; it is a locator, not a guarantee of primality.`;updateColumnStats(selectedCol);let nr=T+1,ns=origin+6*T*T,ne=origin+6*nr*nr-1,nc=[],np=[];for(let v=ns;v<=ne;v++){if(v>5&&wheel30.includes(v%30)){nc.push(v);if(isPrime(v)){let aa=address(v),cc=(aa.slot-1)-(6*aa.r-3);np.push(`${v} (column ${cc})`)}}}document.getElementById('nexttier').textContent=`Tier ${nr}: ${ns}–${ne}. Wheel 30 retains ${nc.length} of ${ne-ns+1} integers. Exact primality testing finds ${np.length} primes: ${np.join(', ')||'none'}. This is a sieve-and-verify scan, not a probabilistic claim.`;let q=[];for(let k=0;k<=8;k++){let v=k*k+k+41;q.push(`${k}: ${v}${isPrime(v)?' P':' C'}`)}document.getElementById('quadratic').textContent='Euler polynomial k² + k + 41:\n'+q.join(' · ')+'\nIt produces primes for k=0…39 only; it is not a general prime formula.';draw()}
 function eventXY(e){let r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
 canvas.addEventListener('click',e=>{if(drag&&drag.moved){drag=null;return}let p=eventXY(e),node=nearestNode(p.x,p.y);if(node!==null){document.getElementById('find').value=node;inspect(node)}});const activePointers=new Map();let pinchDistance=0,pinchMoved=false;function pointerDistance(){const pts=[...activePointers.values()];if(pts.length<2)return 0;return Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)}canvas.addEventListener('pointerdown',e=>{if(trailTimer!==null)trailSetStatus('Camera control active · autopilot continues exploring.');activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});try{canvas.setPointerCapture(e.pointerId)}catch(_){}if(activePointers.size===1){drag={x:e.clientX,y:e.clientY,moved:false};pinchMoved=false}else if(activePointers.size===2){pinchDistance=pointerDistance();if(drag)drag.moved=true;pinchMoved=true}});canvas.addEventListener('pointermove',e=>{if(!activePointers.has(e.pointerId))return;activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(activePointers.size>=2){const d=pointerDistance();if(pinchDistance>0&&d>0)setZoom(zoom*d/pinchDistance);pinchDistance=d;pinchMoved=true;if(drag)drag.moved=true;scheduleDraw();return}if(!drag)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>3)drag.moved=true;yaw+=dx*.009;pitch=Math.max(-.8,Math.min(.8,pitch+dy*.006));drag.x=e.clientX;drag.y=e.clientY;scheduleDraw()});function endPointer(e){activePointers.delete(e.pointerId);if(activePointers.size<2)pinchDistance=0;if(activePointers.size===1){const p=[...activePointers.values()][0];drag={x:p.x,y:p.y,moved:true}}else if(activePointers.size===0){if(drag&&pinchMoved)drag.moved=true;setTimeout(()=>{drag=null;pinchMoved=false},80)}}canvas.addEventListener('pointerup',endPointer);canvas.addEventListener('pointercancel',endPointer);
 const searchButton=document.getElementById('searchMode');
