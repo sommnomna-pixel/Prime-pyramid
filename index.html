@@ -1227,8 +1227,13 @@ document.getElementById('reset').onclick=()=>{yaw=-.55;pitch=.12;verticalOffset=
   ctx.fillText('3D PYRAMID · RECOVERY VIEW',W/2,H-28);
  }
  function isBlank(){
-  try{const d=ctx.getImageData(Math.floor(canvas.width/2),Math.floor(canvas.height/2),1,1).data;return d[3]===0}
-  catch(e){return true}
+  try{
+   // The pyramid does not necessarily paint the exact canvas centre. Sample a grid instead.
+   const data=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+   const sx=Math.max(1,Math.floor(canvas.width/24)),sy=Math.max(1,Math.floor(canvas.height/24));
+   for(let y=0;y<canvas.height;y+=sy)for(let x=0;x<canvas.width;x+=sx){if(data[(y*canvas.width+x)*4+3]>8)return false;}
+   return true;
+  }catch(e){return true}
  }
  setTimeout(()=>{
   if(isBlank()){
@@ -1244,9 +1249,7 @@ document.getElementById('reset').onclick=()=>{yaw=-.55;pitch=.12;verticalOffset=
   drag={x:e.clientX,y:e.clientY};paintFallback();
  });
  for(const ev of ['pointerup','pointercancel'])canvas.addEventListener(ev,()=>drag=null);
- window.addEventListener('error',e=>{
-  if(!active&&e.message){status.style.display='block';status.textContent='Graphics diagnostic: '+e.message;}
- });
+ // Do not convert unrelated cross-origin 'Script error' events into graphics diagnostics.
 })();
 </script>
 
@@ -1493,5 +1496,56 @@ button{min-height:42px}
  },true);
 })();
 </script>
+
+
+<script id="prime-pyramid-final-polish">
+(()=>{
+ const main=document.querySelector('main');
+ const aside=main?.querySelector('aside.side');
+ if(aside&&!document.getElementById('selectedDetails')){
+  const d=document.createElement('details');d.id='selectedDetails';d.className='utilityFold';
+  const summary=document.createElement('summary');summary.textContent='Selected number · detailed analysis';
+  aside.parentNode.insertBefore(d,aside);d.append(summary,aside);
+ }
+ const trail=document.getElementById('trailHistory');
+ if(trail&&!trail.closest('details')){
+  const d=document.createElement('details');d.className='utilityFold';
+  const summary=document.createElement('summary');summary.textContent='Autopilot discovery history';
+  trail.parentNode.insertBefore(d,trail);d.append(summary,trail);
+ }
+ for(const id of ['trackLab','residueLab','ppBackup']){
+  const el=document.getElementById(id);
+  if(el&&!el.closest('details')){
+   const d=document.createElement('details');d.className='utilityFold';
+   const summary=document.createElement('summary');
+   summary.textContent=id==='trackLab'?'Quadratic Track Laboratory':id==='residueLab'?'Modular Residue Observatory':'Research backup & transfer';
+   el.parentNode.insertBefore(d,el);d.append(summary,el);
+  }
+ }
+ const candidate=[...document.querySelectorAll('main div')].find(el=>el.children.length===1&&el.querySelector('strong')?.textContent.trim().startsWith('Candidate-location layer:'));
+ if(candidate&&!candidate.closest('details')){
+  const d=document.createElement('details');d.className='utilityFold';
+  const summary=document.createElement('summary');summary.textContent='How candidate highlighting works';
+  candidate.parentNode.insertBefore(d,candidate);d.append(summary,candidate);
+ }
+})();
+</script>
+<style id="prime-pyramid-final-polish-css">
+.utilityFold{margin:8px 10px;border:1px solid #2c4969;border-radius:13px;background:#0a1728;overflow:hidden}
+.utilityFold>summary{list-style:none;cursor:pointer;padding:13px 14px;font-size:13px;font-weight:700;color:#dcecff}
+.utilityFold>summary::-webkit-details-marker{display:none}
+.utilityFold>summary:before{content:"＋";display:inline-block;width:22px;color:#ffd77a}
+.utilityFold[open]>summary:before{content:"－"}
+#selectedDetails{margin:10px!important}
+#selectedDetails>aside{border:0!important;box-shadow:none!important;background:transparent!important;padding:10px!important}
+#trailHistory{margin:0!important;border:0!important;max-height:220px}
+#ppBackup,#trackLab,#residueLab{margin:8px!important;border:0!important;box-shadow:none!important}
+#graphicsRecoveryStatus{display:none!important}
+@media(max-width:760px){
+ #selectedDetails{margin:8px!important}
+ .utilityFold>summary{padding:12px 13px}
+ #view canvas{max-height:52vh!important}
+}
+</style>
 
 </body></html>
