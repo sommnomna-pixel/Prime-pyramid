@@ -74,7 +74,51 @@ button,input,select{min-height:40px}
 }
 </style>
 
-<style id="prime-pyramid-mobile-register-fix">@media(max-width:600px){#newPrimeDiscoveries input,#newPrimeDiscoveries button{min-width:0;max-width:100%;box-sizing:border-box}#newPrimeDiscoveries>details>div>div:first-of-type{display:grid!important;grid-template-columns:minmax(0,1fr);gap:7px!important}#newPrimeDiscoveries>details>div>div:first-of-type input{width:100%;min-width:0}#distributedPrimeCentre input[type=file]{width:100%;box-sizing:border-box}}</style></head>
+<style id="prime-pyramid-mobile-register-fix">@media(max-width:600px){#newPrimeDiscoveries input,#newPrimeDiscoveries button{min-width:0;max-width:100%;box-sizing:border-box}#newPrimeDiscoveries>details>div>div:first-of-type{display:grid!important;grid-template-columns:minmax(0,1fr);gap:7px!important}#newPrimeDiscoveries>details>div>div:first-of-type input{width:100%;min-width:0}#distributedPrimeCentre input[type=file]{width:100%;box-sizing:border-box}}</style><style id="map-first-mobile-redesign">
+:root{--map-bg:#071525;--dock-bg:#0b1b2d;--line:#355574;--ink:#e5f1ff;--muted:#9eb5cd}
+html,body{margin:0;background:#050d18;color:var(--ink)}
+body{padding-bottom:env(safe-area-inset-bottom)}
+header{padding:10px 16px 8px!important;background:linear-gradient(100deg,#08182b,#102b48)!important;border-bottom:1px solid #294865}
+header h1{font-size:clamp(20px,4vw,27px)!important;margin:0 0 3px!important}
+header p{display:none!important}
+main{display:block!important;max-width:1100px!important;margin:0 auto!important;padding:0 8px 28px!important}
+main>.panel:first-child{padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;display:flex;flex-direction:column;gap:0}
+#view{position:relative!important;order:0!important;height:clamp(420px,61svh,720px)!important;min-height:420px!important;max-height:720px!important;margin:0!important;border:1px solid #345878!important;border-radius:0 0 18px 18px!important;overflow:hidden!important;background:#06172a!important;box-shadow:0 12px 35px #0007!important;isolation:isolate}
+#pyramid{width:100%!important;height:100%!important;display:block!important;touch-action:none}
+#braveStaticFallback{height:100%}
+#selectedCorner{top:12px!important;left:12px!important;right:auto!important;max-width:min(70%,330px)!important;z-index:5!important}
+#verticalControl{z-index:6!important}
+#viewhint{margin:0!important;padding:9px 13px!important;background:#0a1929;border:1px solid #263f58;border-top:0;border-radius:0 0 12px 12px;font-size:11px!important;line-height:1.4!important}
+.controlsDock{order:2;margin:10px 0 12px;border:1px solid #3a5b79;border-radius:15px;background:var(--dock-bg);box-shadow:0 8px 22px #0005;overflow:hidden}
+.controlsDock>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 15px;font-weight:700;color:#dff2ff;min-height:24px}
+.controlsDock>summary::-webkit-details-marker{display:none}
+.controlsDock>summary:after{content:'＋';font-size:20px;color:#ffd778}
+.controlsDock[open]>summary:after{content:'−'}
+.controlsDock .controls{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px!important;padding:10px!important;border-top:1px solid #29465f;max-height:55svh;overflow:auto;overscroll-behavior:contain}
+.controlsDock .controls>*{min-width:0!important;width:auto!important;box-sizing:border-box}
+.controlsDock .controls label{display:flex;flex-direction:column;gap:5px;font-size:11px!important;color:#b8cde2}
+.controlsDock input,.controlsDock select,.controlsDock button{max-width:100%;min-width:0!important;box-sizing:border-box}
+.controlsDock .zoombar{grid-column:1/-1;width:100%!important}
+.controlsDock .soundControl{flex-direction:row!important;align-items:center}
+.mapQuickBar{position:absolute;z-index:8;left:10px;right:10px;bottom:10px;display:flex;align-items:center;gap:7px;padding:7px;background:#071525eF;border:1px solid #41617f;border-radius:13px;box-shadow:0 5px 18px #0008;backdrop-filter:blur(12px)}
+.mapQuickBar label{flex:1;min-width:0}
+.mapQuickBar input{width:100%;min-width:0;box-sizing:border-box;padding:10px;border-radius:9px;background:#10263c;border:1px solid #496783;color:#fff;font-size:15px}
+.mapQuickBar button{padding:10px 12px!important;white-space:nowrap}
+.mapQuickBar .zoomQuick{display:flex;gap:3px}
+.mapQuickBar .zoomQuick button{min-width:38px}
+#trailDashboard{margin:10px 0!important}
+#trailHistory,#trailStatus,#searchLegend{margin-left:0!important;margin-right:0!important}
+main>.panel:not(:first-child),main>section:not(:first-child){margin:12px 0!important}
+.panel{min-width:0}
+button{min-height:40px}
+@media(min-width:760px){
+ main{padding:0 18px 36px!important}
+ #view{height:min(68svh,760px)!important;border-radius:0 0 20px 20px!important}
+ .controlsDock .controls{grid-template-columns:repeat(4,minmax(0,1fr));max-height:48svh}
+ .mapQuickBar{left:18px;right:auto;width:min(540px,calc(100% - 36px))}
+}
+@media(max-width:390px){.mapQuickBar{gap:5px}.mapQuickBar button{padding:9px 8px!important;font-size:12px}.controlsDock .controls{grid-template-columns:1fr}}
+</style></head>
 <body>
 <header><h1>Prime Number Pyramid</h1><p>Version 5.4 · Rolling-window autopilot · Adaptive learning explorer · train/holdout validation · quadratic, modular and constellation overlays · adaptive autopilot · persistent discovery history · typed-array engine · viewport-aware rendering · Animated discovery effects · glass-like facets · Candidate ranking · validated prime and twin-prime tracks · apex or number-location view · connected prime tracks · column validation</p><p style="color:#73e0b0;font-weight:700">LOCAL EDITION · Calculations run on this device · No server connection required</p><p style="color:#73e0b0;font-weight:700">BRAVE LOCAL EDITION · Runs calculations on this device · No hosting or cloud required</p><p style="color:#73e0b0;font-weight:700">BRAVE LOCAL EDITION · If calculations do not start, the visual fallback should still appear below.</p></header>
 <main>
@@ -2260,5 +2304,29 @@ button{min-height:42px}
  });
  renderBookmarks();
 
+})();
+</script><script id="map-first-layout-runtime">
+(()=>{
+ const view=document.getElementById('view'),controls=document.querySelector('.controls');
+ if(!view||!controls||document.querySelector('.controlsDock'))return;
+ const parent=view.parentNode;
+ const dock=document.createElement('details');dock.className='controlsDock';
+ const summary=document.createElement('summary');summary.innerHTML='<span>Explore & research controls</span><span style="font-size:11px;color:#9db7d0;font-weight:400">Filters · discovery · autopilot · settings</span>';
+ dock.appendChild(summary);dock.appendChild(controls);
+ parent.insertBefore(view,parent.firstChild);
+ parent.insertBefore(dock,view.nextSibling);
+ const quick=document.createElement('div');quick.className='mapQuickBar';quick.setAttribute('aria-label','Quick map controls');
+ const findLabel=controls.querySelector('label:has(#find)');
+ const locate=document.getElementById('locate'),zoomOut=document.getElementById('zoomOut'),zoomIn=document.getElementById('zoomIn'),reset=document.getElementById('reset'),zoom=document.getElementById('zoom');
+ if(findLabel)quick.appendChild(findLabel);
+ if(locate)quick.appendChild(locate);
+ const z=document.createElement('div');z.className='zoomQuick';
+ for(const el of [zoomOut,zoomIn,reset])if(el)z.appendChild(el);
+ quick.appendChild(z);
+ if(zoom){const wrap=zoom.closest('.zoombar');if(wrap){wrap.style.display='none';quick.appendChild(wrap);wrap.style.display='none'}}
+ view.appendChild(quick);
+ const title=document.querySelector('header h1');if(title)title.textContent='Prime Pyramid';
+ const firstPara=document.querySelector('header p');if(firstPara)firstPara.textContent='Explore primes · inspect patterns · navigate number space';
+ const selected=document.getElementById('selectedCorner');if(selected){selected.style.backdropFilter='blur(12px)';selected.style.background='rgba(5,17,32,.94)'}
 })();
 </script></body></html>
