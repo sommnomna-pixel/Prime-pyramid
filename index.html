@@ -2934,7 +2934,7 @@ self.onmessage=async function(event){
  const draw=()=>api.draw(),facePoint=api.facePoint;
  const ctx2=canvas.getContext('2d');
  const known=window.ppMersenneCatalogue.set;
- let anchor=null,card=null,anchorCache=null,anchorCacheP=null,anchorCacheOrigin=null,anchorCacheMaxN=null;
+ let anchor=null,card=null,anchorCache=null,anchorCacheP=null,anchorCacheOrigin=null,anchorCacheMaxN=null,anchorCacheBuilds=0;
  function scientific(v,guessBits){return window.ppMersenneAddressCore.scientific(v,guessBits)}
  function getAnchor(p){
   const currentOrigin=api.origin,currentMaxN=api.maxN;
@@ -2951,11 +2951,11 @@ self.onmessage=async function(event){
    // the selected ring is mapped to the pyramid's outer shell, not renumbered.
    world=facePoint(a.face,1,a.u);
   }
-  anchorCache={...a,world,exact:exactNode};
+  anchorCache={...a,world,exact:exactNode};anchorCacheBuilds++;
   anchorCacheP=p;anchorCacheOrigin=currentOrigin;anchorCacheMaxN=currentMaxN;
   return anchorCache;
  }
- window.ppMersenneNativeCacheInfo=()=>({cached:!!anchorCache,p:anchorCacheP,origin:anchorCacheOrigin,maxN:anchorCacheMaxN});
+ window.ppMersenneNativeCacheInfo=()=>({cached:!!anchorCache,p:anchorCacheP,origin:anchorCacheOrigin,maxN:anchorCacheMaxN,builds:anchorCacheBuilds});
  window.ppMersenneNativeAddress=function(p){const a=getAnchor(Number(p));if(!a)return null;return{exponent:a.p,decimalDigits:Math.floor(a.p*Math.LOG10E*Math.LN2)+1,ringBinaryBits:window.ppMersenneAddressCore.bitLength(a.ring,Math.floor(Number(p)/2)),slotBinaryBits:window.ppMersenneAddressCore.bitLength(a.slot,Math.floor(Number(p)/2)+3),face:a.face+1,valueBitLength:Number(p),withinFacePercent:Number((a.u*100).toFixed(10))};};
  window.ppMersenneNativeSelfTest=function(){
   const exponents=[2,3,5,7,13,17,19,31,61,89,107,127],checks=[];
