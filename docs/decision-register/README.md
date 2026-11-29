@@ -2,7 +2,7 @@
 
 This register expands the original 100-decision design register into **5,000 explicit subsystem decisions**. It is a design and acceptance backlog, not a feature-completion claim. Each item has a stable ID from D0001 to D5000.
 
-## Parts
+## Progress\n\n- [Implementation progress across all 50 subsystems](progress.md)\n\n## Parts
 
 - [Part 1: decisions 1–1000](part-01.md)
 - [Part 2: decisions 1001–2000](part-02.md)
