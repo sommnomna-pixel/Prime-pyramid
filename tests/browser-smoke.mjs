@@ -55,19 +55,19 @@ try {
     window.ppMersenneVisual = null;
     const card = document.getElementById('nativeMersenneCard');
     if (card) card.hidden = true;
-    window.ppPyramidAPI.draw();
+    window.ppPyramidAPI.setZoom(6);
     window.ppPyramidAPI.selectInteger(32);
     const canvas = document.getElementById('pyramid');
     const rect = canvas.getBoundingClientRect();
     for (let value = window.ppPyramidAPI.origin; value < window.ppPyramidAPI.maxN; value++) {
       if (value === 32) continue;
       const point = window.ppPyramidAPI.getScreenPoint(value);
-      if (!point || point.x < 0 || point.y < 0 || point.x > canvas.width || point.y > canvas.height) continue;
+      if (!point || window.ppPyramidAPI.getHitMargin(value) < 4 || point.x < 0 || point.y < 0 || point.x > canvas.width || point.y > canvas.height) continue;
       const x = rect.left + point.x * rect.width / canvas.width;
       const y = rect.top + point.y * rect.height / canvas.height;
       const target = document.elementFromPoint(x, y);
       if (target === canvas && window.ppPyramidAPI.pickNearestCanvas(point.x, point.y) === value) {
-        return { value, x, y, point, selected: window.ppPyramidAPI.selected, targetTag: target.tagName };
+        return { value, x, y, point, margin: window.ppPyramidAPI.getHitMargin(value), selected: window.ppPyramidAPI.selected, targetTag: target.tagName };
       }
     }
     throw new Error('No unobstructed rendered integer position was available for pointer testing');
