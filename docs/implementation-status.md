@@ -1,0 +1,38 @@
+# Implementation status ledger
+
+This file tracks evidence-backed implementation progress against the 5,000-decision register. A subsystem is not marked complete merely because its requirements are documented.
+
+## Current verified milestones
+
+| Area | Status | Evidence / remaining work |
+|---|---|---|
+| Mersenne integer addressing (D0401–D0500) | Partial | BigInt integer/ring/slot/face addressing is integrated. Regression reference tests cover small values, ring boundaries, face segmentation, large values, and custom origins. Browser marker placement and maximum-scale performance remain unverified. |
+| Lucas–Lehmer engine (D0601–D0700) | Partial implementation | Exact BigInt recurrence runs in an isolated, cancellable Web Worker for p ≤ 5,000. Progress, cancellation, validation, and explicit single-device proof caveats are implemented. Small known prime/composite cases were exercised in Node 22; committed regression tests are awaiting a fresh GitHub Actions run. Independent proof verification and specialist large-exponent handoff remain separate requirements. |
+| Automated mathematical tests (D4701–D4800) | Partial | Node test suite covers address arithmetic, inline-script syntax, and worker result cases. Property-based expansion, browser integration, accessibility automation, and cross-browser testing remain outstanding. |
+| Release governance (D4901–D5000) | Partial | Work remains on a feature branch and PR #1 remains draft. No merge to `main` has been performed. |
+
+## Important limits
+
+- A Lucas–Lehmer result from one browser worker is not an independent proof audit.
+- A candidate absent from the embedded known-exponent snapshot is not thereby new, untested, or prime.
+- The scale lens preserves an exact integer address but does not render every intervening pyramid tier.
+- Syntax and arithmetic tests do not prove that the canvas marker, pointer hit-testing, mobile layout, or worker lifecycle behaves correctly in a real browser.
+- The 150,000,000 exponent ceiling is a guardrail, not a claim that constructing a BigInt of that size is feasible on ordinary devices.
+
+## Next implementation sequence
+
+1. Run the expanded regression suite in GitHub Actions and fix any failures.
+2. Add browser-level checks for worker progress, cancellation, error handling, Mersenne marker rendering, and mobile pointer interactions.
+3. Complete the Mersenne proof/result evidence model before expanding the local exponent limit.
+4. Implement the remaining mathematical subsystems in dependency order: exact primality classification, modular arithmetic/sieve contracts, quadratic track validation, factor/cofactor representation, and provenance.
+5. Once the core acceptance gates are stable, execute a separate interface overhaul with its own decision record, information architecture, interaction specifications, accessibility requirements, and visual acceptance tests.
+
+## Status vocabulary
+
+- **Implemented:** code exists and its stated acceptance checks pass.
+- **Partial:** some requirements are implemented; one or more material acceptance checks remain.
+- **Designed:** requirements or architecture are documented but not implemented.
+- **Blocked:** a dependency or external constraint prevents progress.
+- **Deferred:** intentionally postponed with a recorded reason.
+
+The 5,000 decision register remains an active backlog. This ledger deliberately avoids treating the existence of the register as completion of its requirements.
