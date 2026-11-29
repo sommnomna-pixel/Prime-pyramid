@@ -463,3 +463,42 @@ test('all Mersenne views share one sorted 52-entry exponent snapshot', () => {
   assert.equal(catalogue.set.has(999), false);
   assert.match(catalogue.snapshotNote, /recheck the live register/);
 });
+
+
+test('quadratic residue profiles exactly model single tracks and offset constellations', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const match = html.match(/<script id="prime-arithmetic-core">([\s\S]*?)<\/script>/);
+  assert.ok(match);
+  const window = {};
+  vm.runInNewContext(match[1], { window, Number, BigInt, Object, String, Set, Math, Array });
+  const core = window.ppArithmeticCore;
+  const moduli = [2, 3, 5, 7, 11, 13];
+  for (let column = -12; column <= 12; column++) {
+    const profile = core.quadraticResidueProfile(column, 1, moduli, [0]);
+    let product = 1;
+    for (const record of profile.records) {
+      const expectedRoots = [];
+      for (let r = 0; r < record.modulus; r++) {
+        const value = 6 * r * (r - 1) + 4 + column;
+        if (((value % record.modulus) + record.modulus) % record.modulus === 0) expectedRoots.push(r);
+      }
+      assert.equal(JSON.stringify(record.roots), JSON.stringify(expectedRoots));
+      assert.ok(Math.abs(record.localFactor - (1 - expectedRoots.length / record.modulus) / (1 - 1 / record.modulus)) < 1e-12);
+      product *= record.localFactor;
+    }
+    assert.ok(Math.abs(profile.singularProduct - product) < 1e-12);
+  }
+  const offsets = [0, 2, 6];
+  const constellation = core.quadraticResidueProfile(1, 1, moduli, offsets);
+  for (const record of constellation.records) {
+    const expected = [];
+    for (let r = 0; r < record.modulus; r++) {
+      if (offsets.some(d => core.mod(core.quadraticPolynomialValue(r, 1 + d, 1), record.modulus) === 0)) expected.push(r);
+    }
+    assert.equal(JSON.stringify(record.roots), JSON.stringify(expected));
+    assert.equal(record.allowed, record.modulus - expected.length);
+  }
+  assert.equal(core.quadraticResidueProfile(0, 1, [2], [0]).admissible, false);
+  assert.equal(core.quadraticResidueProfile(1, 1, [2], [0]).admissible, true);
+  assert.throws(() => core.quadraticResidueProfile(0, 1, [2], [0, 0]), /unique/);
+});
