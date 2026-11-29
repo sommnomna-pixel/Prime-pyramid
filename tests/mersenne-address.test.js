@@ -345,4 +345,17 @@ test('production geometry maps every ring slot to one face and stable coordinate
   }
   assert.throws(() => core.slotAddress(2, 19), /ring\/slot/);
   assert.throws(() => core.facePoint(4, 0.5, 0.5), /face coordinate/);
+  assert.equal(core.slotAddressPacked(3, 1), core.slotAddress(3, 1).face + core.slotAddress(3, 1).u);
+  const projected = core.projectPoint(
+    { x: 0, y: 0, z: 0 }, { x: 0, y: -1.25, z: 0 }, 0, 0, 1, 0, 1120, 1140
+  );
+  assert.ok(Math.abs(projected.x - 560) < 1e-12);
+  assert.ok(Math.abs(projected.y - (570 + 1.25 * 275 / 1.75)) < 1e-12);
+  assert.ok(Number.isFinite(projected.z));
+  const sx = new Float32Array([10, 30]), sy = new Float32Array([20, 40]);
+  const indices = new Int32Array([0, 5]);
+  assert.equal(core.pickNearest(11, 21, sx, sy, indices, 2, 100, 25), 100);
+  assert.equal(core.pickNearest(30, 40, sx, sy, indices, 2, 100, 25), 105);
+  assert.equal(core.pickNearest(55, 40, sx, sy, indices, 2, 100, 25), null);
+  assert.equal(core.pickNearest(0, 0, sx, sy, indices, 0, 100, 25), null);
 });
