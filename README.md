@@ -30,3 +30,7 @@ The native Mersenne address calculation now seeds integer square root from the k
 ## Exact integer primality classification
 
 The ordinary integer classifier is now an isolated deterministic Miller–Rabin core using the established seven-base set for the 64-bit integer domain, while the application accepts only JavaScript safe integers for Number-based pyramid operations. The existing sieve remains a fast exact lookup for generated ranges; values outside that sieve use the deterministic BigInt-backed core. Inputs outside the safe-integer domain are rejected rather than silently rounded. Regression cases include a large safe prime, composites that defeat weaker small-base Miller–Rabin checks, and the safe-integer boundary.
+
+## Modular arithmetic and quadratic tracks
+
+The shared arithmetic core now owns normalized modular reduction, the wheel-30 residue set, a bounded Eratosthenes sieve, modular signatures, and exact safe-integer evaluation of the project's quadratic column formula. The renderer and research calculations call the same production primitives instead of maintaining separate sieve and track-value copies. The sieve has an explicit 50,000,000-entry guard; the visible pyramid currently uses it only for generated ranges up to 5,000,000.
