@@ -1921,6 +1921,8 @@ button{min-height:42px}
  <button type="button" id="symbolicDecimalGo" style="margin-top:7px">Navigate decimal integer</button>
  <div id="symbolicDecimalResult" aria-live="polite" style="margin-top:8px;font-size:11px;line-height:1.55;color:#bcd2e9">Decimal integers are parsed exactly. Very large inputs are not converted to ordinary pyramid positions.</div>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" id="symbolicCopyAddress">Copy symbolic address</button><button type="button" id="symbolicLocateOrdinary" disabled>Locate ordinary integer on pyramid</button></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" id="symbolicSaveAddress">Save symbolic address</button><button type="button" id="symbolicExportAddresses">Export saved addresses</button></div>
+ <div id="symbolicSavedAddresses" style="margin-top:9px;font-size:11px;color:#bcd2e9">No saved symbolic addresses yet.</div>
 </section>
 <div id="recordPrimeKnownStatus" role="status" aria-live="polite" style="margin-top:9px;padding:10px;border:1px solid #36536e;border-radius:9px;background:#0b1b2b;color:#dcecff;font-size:12px">Known-prime status will appear after checking the exponent.</div>
 <div id="recordPrimeStatus" role="status" aria-live="polite" style="margin-top:10px;padding:10px;border-radius:9px;background:#10263b;color:#dcecff;font-size:12px">Enter a prime exponent to inspect its Mersenne candidate.</div>
@@ -2158,7 +2160,16 @@ button{min-height:42px}
  const $=id=>document.getElementById(id),panel=$('symbolicPrimeNavigator');
  if(!panel)return;
  const pInput=$('symbolicMersenneExponent'),mOut=$('symbolicMersenneResult'),dInput=$('symbolicDecimalInput'),dOut=$('symbolicDecimalResult'),ordinary=$('symbolicLocateOrdinary');
- let addressText='',ordinaryValue=null;
+ let addressText='',ordinaryValue=null,currentRecord=null;
+ const BOOKMARK_KEY='primePyramidSymbolicAddresses';
+ const readBookmarks=()=>{try{const a=JSON.parse(localStorage.getItem(BOOKMARK_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
+ const saveBookmarks=a=>localStorage.setItem(BOOKMARK_KEY,JSON.stringify(a.slice(-500)));
+ function renderBookmarks(){
+  const box=$('symbolicSavedAddresses'),items=readBookmarks();
+  box.innerHTML=items.length?'<b>Saved symbolic addresses ('+items.length+')</b>'+items.slice().reverse().slice(0,12).map((x,i)=>'<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid #29465b"><span style="flex:1;min-width:130px">'+safe(x.label)+'</span><button type="button" data-open-bookmark="'+(items.length-1-i)+'">Open</button></div>').join(''):'No saved symbolic addresses yet.';
+  box.querySelectorAll('[data-open-bookmark]').forEach(b=>b.addEventListener('click',()=>{const x=readBookmarks()[Number(b.dataset.openBookmark)];if(!x)return;if(x.kind==='mersenne'){pInput.value=x.exponent;mersenne(x.exponent)}else{dInput.value=x.decimal;decimal()}}));
+ }
+
  const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const fmt=n=>Number(n).toLocaleString();
  const primeSmall=n=>{if(n<2)return false;if(n%2===0)return n===2;for(let d=3;d*d<=n;d+=2)if(n%d===0)return false;return true};
@@ -2169,6 +2180,7 @@ button{min-height:42px}
   const mods=[3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97].map(q=>({q,r:(Number(modPow(2,p,q))-1+q)%q}));
   const pPrime=primeSmall(p);
   addressText='Mersenne symbolic address: M('+p+') = 2^'+p+' - 1; decimal digits='+digits+'; leading digits≈'+lead+'; exponent prime='+pPrime+'; residues '+mods.map(x=>x.q+':'+x.r).join(',');
+  currentRecord={kind:'mersenne',exponent:p,label:'M('+p+') = 2^'+p+' − 1',canonical:'M:'+p};
   ordinaryValue=null;ordinary.disabled=true;
   mOut.innerHTML='<b style="color:#ffe09a">M<sub>'+fmt(p)+'</sub> = 2<sup>'+fmt(p)+'</sup> − 1</b><br>Symbolic address: <code>M('+fmt(p)+')</code><br>Decimal length: <b>'+fmt(digits)+' digits</b><br>Leading 16 digits (calculated from logarithms): <b>'+lead+'</b><br>Exponent p is '+(pPrime?'prime':'composite')+'. '+(pPrime?'This is eligible for a Mersenne primality test, but is not thereby prime.':'A composite exponent makes the Mersenne number composite.')+'<br><br><b>Exact residues</b> (Mₚ mod q): '+mods.map(x=>x.q+': '+x.r).join(' · ')+'<br><span style="color:#9ebbd0">This is a symbolic location, not an ordinary pyramid coordinate. Residues are fingerprints, not primality proof.</span>';
  }
@@ -2180,6 +2192,7 @@ button{min-height:42px}
   const n=BigInt(clean),mods=[3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97];
   const residues=mods.map(q=>q+': '+(n%BigInt(q)).toString());
   addressText='Decimal symbolic address: N='+clean+'; digits='+clean.length+'; residues '+residues.join(',');
+  currentRecord={kind:'decimal',decimal:clean,label:clean.length>42?clean.slice(0,18)+'…'+clean.slice(-12):clean,canonical:'N:'+clean};
   ordinaryValue=n<=BigInt(Number.MAX_SAFE_INTEGER)?Number(n):null;ordinary.disabled=!(ordinaryValue!==null&&ordinaryValue>=1);
   dOut.innerHTML='<b style="color:#ffe09a">Exact decimal integer</b><br>Digits: <b>'+fmt(clean.length)+'</b><br>Leading digits: <b>'+safe(clean.slice(0,24))+'</b><br>Trailing digits: <b>'+safe(clean.slice(-24))+'</b><br>Residues: '+residues.join(' · ')+'<br><span style="color:#9ebbd0">'+(ordinaryValue!==null?'Within JavaScript safe-integer range; ordinary pyramid navigation is available.':'Too large for the ordinary pyramid grid. This value remains addressable symbolically.')+'</span>';
  }
@@ -2190,5 +2203,15 @@ button{min-height:42px}
  $('symbolicCopyAddress').addEventListener('click',()=>{if(!addressText){mOut.textContent='Create a symbolic address first.';return}if(navigator.clipboard?.writeText)navigator.clipboard.writeText(addressText).then(()=>mOut.insertAdjacentHTML('beforeend','<br><b style="color:#8ee5bb">Address copied.</b>')).catch(()=>{mOut.textContent=addressText});else mOut.textContent=addressText});
  ordinary.addEventListener('click',()=>{if(ordinaryValue!==null&&typeof window.ppLocateIntegerWindow==='function')window.ppLocateIntegerWindow(ordinaryValue)});
  $('symbolicMersenneGo').addEventListener('click',()=>{ $('recordPrimeExponent').value=pInput.value; $('recordPrimeCheck').click(); });
+ $('symbolicSaveAddress').addEventListener('click',()=>{
+  if(!currentRecord){mOut.textContent='Create a symbolic address before saving.';return}
+  const a=readBookmarks();if(!a.some(x=>x.canonical===currentRecord.canonical)){a.push({...currentRecord,savedAt:new Date().toISOString()});saveBookmarks(a)}
+  renderBookmarks();mOut.insertAdjacentHTML('beforeend','<br><b style="color:#8ee5bb">Symbolic address saved on this device.</b>');
+ });
+ $('symbolicExportAddresses').addEventListener('click',()=>{
+  const blob=new Blob([JSON.stringify({format:'prime-pyramid-symbolic-address-book',version:1,addresses:readBookmarks()},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='prime-pyramid-symbolic-addresses.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
+ });
+ renderBookmarks();
+
 })();
 </script></body></html>
