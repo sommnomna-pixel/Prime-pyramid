@@ -44,6 +44,7 @@ try {
   await page.locator('#recordPrimeRun').click();
   await page.waitForFunction(
     () => document.getElementById('recordPrimeStatus').textContent.includes('Lucas–Lehmer test passed'),
+    null,
     { timeout: 15000 }
   );
   const workerStatus = await page.locator('#recordPrimeStatus').textContent();
