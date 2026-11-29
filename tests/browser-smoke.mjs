@@ -154,7 +154,7 @@ try {
   assert.ok(mobileCanvas.width > 200, 'mobile canvas retains useful width');
 
   assert.deepEqual(pageErrors, [], 'browser runtime has no uncaught page errors');
-  process.stdout.write('Browser smoke passed: startup, Mersenne address/scale lens, pointer hit-testing, selection graph, keyboard history, Lucas-Lehmer worker, cancellation and mobile canvas.\n');
+  process.stdout.write('Browser smoke passed: startup, Mersenne address/scale lens, pointer hit-testing, selection graph, keyboard history export/import validation, Lucas-Lehmer worker, cancellation and mobile canvas.\n');
 } finally {
   await browser.close();
   await new Promise(resolve => server.close(resolve));
