@@ -604,7 +604,9 @@ function updateRelationshipInfo(n){
  const relationText=patterns.length?patterns.join('<br>'):twin?'Twin-prime neighbour confirmed':'No verified twin/triplet pattern centred on this number';
  const trackFormula=`n(r) = ${origin-1+4+c>=0?'':'−'}${Math.abs(origin-1+4+c).toLocaleString()} + 6r(r − 1)`;
  const residueText=`${n.toLocaleString()} ≡ ${residue} (mod 30)`;
- const lensNote=mode==='constellation-map'?'<br><span class="gold">Constellation lens:</span> linking exact-tested twin pairs and both six-span prime-triplet patterns.':' ';
+ const lensEdges=mode==='constellation-map'?getVerifiedConstellationEdges():[];
+ const twinLinks=lensEdges.filter(e=>e.kind==='twin').length,tripletLinks=lensEdges.length-twinLinks;
+ const lensNote=mode==='constellation-map'?'<br><span class="gold">Constellation lens:</span> '+twinLinks.toLocaleString()+' verified twin links · '+tripletLinks.toLocaleString()+' verified triplet links. Both six-span patterns are included.':' ';
  let html=`<div><b class="gold">Quadratic column c = ${c}</b><br><span class="muted">${trackFormula}</span></div><div style="margin-top:6px"><b class="blue">Modular family</b><br>${residueText}${[1,7,11,13,17,19,23,29].includes(residue)?' · survives the 2·3·5 wheel':' · excluded by the 2·3·5 wheel'}</div><div style="margin-top:6px"><b class="green">Exact prime relationships</b><br>${relationText}</div><div style="margin-top:6px"><b class="green">Nearby offsets</b><br>${classifications.join('<br>')||'No nearby values in range'}</div><div class="muted" style="margin-top:6px">Overlay: ${mode}. A modular survivor is only a candidate; exact tests determine primality.${lensNote}</div>`;
  document.getElementById('relationshipInfo').innerHTML=html;
 }
