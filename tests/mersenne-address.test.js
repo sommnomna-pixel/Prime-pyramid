@@ -201,11 +201,11 @@ test('quadratic track and residue primitives preserve exact integer arithmetic',
   const core = window.ppArithmeticCore;
   assert.deepEqual([1, 2, 3, 10].map(r => core.quadraticTrackValue(r, 27, 1)), [31, 43, 67, 571]);
   assert.equal(core.quadraticTrackValue(1, 27, 100), 130);
-  assert.deepEqual(core.residueSignature(31, [6, 30, 210]), [
+  assert.equal(JSON.stringify(core.residueSignature(31, [6, 30, 210])), JSON.stringify([
     { modulus: 6, residue: 1 },
     { modulus: 30, residue: 1 },
     { modulus: 210, residue: 31 }
-  ]);
-  assert.throws(() => core.sieve(50000001), RangeError);
-  assert.throws(() => core.quadraticTrackValue(0, 27, 1), RangeError);
+  ]));
+  assert.throws(() => core.sieve(50000001), /sieve limit/);
+  assert.throws(() => core.quadraticTrackValue(0, 27, 1), /quadratic track/);
 });
