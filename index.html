@@ -372,6 +372,21 @@ window.ppGeometryCore=(()=>{
   return {x:apex.x+(edge.x-apex.x)*t,y:apex.y+(edge.y-apex.y)*t,z:apex.z+(edge.z-apex.z)*t};
  }
  function slotPoint(r,slot,t){const address=slotAddress(r,slot);return {...address,point:facePoint(address.face,t,address.u)}}
+ function projectPoint(point,focus,yaw,pitch,zoom,verticalOffset,width,height){
+  const px=point.x-focus.x,py=point.y-focus.y,pz=point.z-focus.z;
+  const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  const x=px*cy-pz*sy,z=px*sy+pz*cy,y=py*cp-z*sp,z2=py*sp+z*cp;
+  const k=1/(1.75+z2*.16);
+  return {x:width/2+(x*330*k)*zoom,y:height/2+(y*275*k)*zoom+verticalOffset,z:z2};
+ }
+ function pickNearest(x,y,screenX,screenY,screenIndex,count,origin,radius=25){
+  let best=-1,bestDistance=radius*radius;
+  for(let k=0;k<count;k++){
+   const dx=screenX[k]-x,dy=screenY[k]-y,distance=dx*dx+dy*dy;
+   if(distance<bestDistance){bestDistance=distance;best=screenIndex[k]}
+  }
+  return best<0?null:origin+best;
+ }
  function writeSlotPoint(r,slot,t,xArray,yArray,zArray,index){
   const packed=slotAddressPacked(r,slot),face=Math.floor(packed),u=packed-face,b1=base[face],b2=base[(face+1)%4];
   const edgeX=b1.x+(b2.x-b1.x)*u,edgeZ=b1.z+(b2.z-b1.z)*u;
@@ -379,7 +394,7 @@ window.ppGeometryCore=(()=>{
   yArray[index]=apex.y+(1-apex.y)*t;
   zArray[index]=apex.z+(edgeZ-apex.z)*t;
  }
- return Object.freeze({apex,base,slotAddress,slotAddressPacked,facePoint,slotPoint,writeSlotPoint});
+ return Object.freeze({apex,base,slotAddress,slotAddressPacked,facePoint,slotPoint,writeSlotPoint,projectPoint,pickNearest});
 })();
 </script>
 <script>(()=>{
@@ -433,7 +448,7 @@ function factor(n){
  }
 }
 function address(n){const index=n-origin+1;if(index<1)return null;let r=Math.max(1,Math.ceil(Math.sqrt(index/6)));while(6*r*r<index)r++;while(r>1&&6*(r-1)*(r-1)>=index)r--;let start=6*(r-1)*(r-1)+1;return{r,slot:index-start+1,start:origin+start-1,end:origin+6*r*r-1}}
-function project(p){p={x:p.x-focusPoint.x,y:p.y-focusPoint.y,z:p.z-focusPoint.z};let cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);let x=p.x*cy-p.z*sy,z=p.x*sy+p.z*cy,y=p.y*cp-z*sp,z2=p.y*sp+z*cp;let k=1/(1.75+z2*.16);return{x:W/2+(x*330*k)*zoom,y:570+(y*275*k)*zoom+verticalOffset,z:z2}}
+function project(p){return window.ppGeometryCore.projectPoint(p,focusPoint,yaw,pitch,zoom,verticalOffset,W,H)}
 function facePoint(face,t,u){return window.ppGeometryCore.facePoint(face,t,u)}
 function build(){
  T=+tiersEl.value;maxN=origin+6*T*T-1;
@@ -1002,11 +1017,7 @@ function draw(){
  ctx.fillStyle='#c4e4ff';ctx.font='600 13px system-ui';ctx.textAlign='center';ctx.fillText(`PRIME NUMBER PYRAMID  /  ${T} TIERS`,W/2,27);ctx.fillStyle='#79a9cf';ctx.font='11px system-ui';ctx.fillText(`INTEGER RANGE  ${origin.toLocaleString()} — ${maxN.toLocaleString()}`,W/2,45);
 
 }
-function nearestNode(x,y){
- let best=-1,bd=1e9;
- for(let k=0;k<screenCount;k++){const dx=screenX[k]-x,dy=screenY[k]-y,d=dx*dx+dy*dy;if(d<bd){bd=d;best=screenIndex[k]}}
- return bd<625?origin+best:null;
-}
+function nearestNode(x,y){return window.ppGeometryCore.pickNearest(x,y,screenX,screenY,screenIndex,screenCount,origin,25)}
 function columnStart(c){return c<0?Math.max(1,Math.ceil((-c+3)/6)):Math.max(1,Math.ceil((c+4)/6))}
 function runDeepColumnTest(){
  const R=+document.getElementById('deepTier').value,limit=origin+6*R*R-1;
