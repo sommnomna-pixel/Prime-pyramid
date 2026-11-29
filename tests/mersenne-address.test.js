@@ -518,10 +518,10 @@ test('relationship graph links a selection to its track, prime neighbours, facto
   const result = core.analyze(31, 1, 2);
   assert.equal(result.selected.prime, true);
   assert.equal(result.column, -9);
-  assert.deepEqual(result.track.map(x => x.value), [7, 31, 67, 115]);
-  assert.deepEqual(result.primeNeighbors, { previous: 29, next: 37, gap: 8 });
+  assert.equal(JSON.stringify(result.track.map(x => x.value)), JSON.stringify([7, 31, 67, 115]));
+  assert.equal(JSON.stringify(result.primeNeighbors), JSON.stringify({ previous: 29, next: 37, gap: 8 }));
   assert.equal(JSON.stringify(result.factorization.factors), JSON.stringify([{ prime: '31', power: 1 }]));
-  assert.deepEqual(result.mersenne, { exponent: 5, expression: '2^5-1', isKnown: true });
+  assert.equal(JSON.stringify(result.mersenne), JSON.stringify({ exponent: 5, expression: '2^5-1', isKnown: true }));
   assert.ok(result.edges.some(x => x.kind === 'same-quadratic-track'));
   assert.ok(result.edges.some(x => x.kind === 'prime-factor'));
   assert.ok(result.edges.some(x => x.kind === 'previous-prime'));
