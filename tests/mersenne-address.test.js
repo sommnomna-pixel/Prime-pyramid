@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import vm from 'node:vm';
 
 function sqrtFloor(n) {
   if (n < 0n) throw new RangeError('negative square root');
@@ -111,4 +112,34 @@ test('custom origins preserve the same integer-address convention', () => {
     assert.equal(a.ring, ceilSqrt((expectedIndex + 5n) / 6n));
     assert.equal(a.slot, expectedIndex - 6n * (a.ring - 1n) ** 2n);
   }
+});
+
+
+test('isolated Lucas-Lehmer worker classifies known small Mersenne values exactly', async () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const match = html.match(/<script type="text\/prime-pyramid-worker" id="lucasLehmerWorkerSource">([\s\S]*?)<\/script>/);
+  assert.ok(match, 'expected embedded worker source for offline single-file operation');
+  const source = match[1];
+  for (const [exponent, expectedPrime] of [[2, true], [3, true], [5, true], [7, true], [11, false], [13, true], [17, true], [19, true], [23, false], [31, true]]) {
+    const messages = [];
+    const self = { postMessage: message => messages.push(message), onmessage: null };
+    vm.runInNewContext(source, { self, setTimeout, Date, BigInt, Number, String });
+    await self.onmessage({ data: { type: 'run', exponent } });
+    const result = messages.find(message => message.type === 'result');
+    assert.ok(result, `worker returned a result for p=${exponent}`);
+    assert.equal(result.prime, expectedPrime, `Lucas-Lehmer classification at p=${exponent}`);
+    assert.equal(result.iterations, exponent === 2 ? 0 : exponent - 2);
+    assert.equal(result.finalResidue === '0', expectedPrime);
+  }
+});
+
+test('Lucas-Lehmer worker rejects unsupported exponents without attempting allocation', async () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const match = html.match(/<script type="text\/prime-pyramid-worker" id="lucasLehmerWorkerSource">([\s\S]*?)<\/script>/);
+  assert.ok(match);
+  const messages = [];
+  const self = { postMessage: message => messages.push(message), onmessage: null };
+  vm.runInNewContext(match[1], { self, setTimeout, Date, BigInt, Number, String });
+  await self.onmessage({ data: { type: 'run', exponent: 5001 } });
+  assert.equal(messages[0].type, 'error');
 });
