@@ -46,3 +46,7 @@ The selected-integer inspector now uses a bounded BigInt factor core for safe in
 ## Discovery evidence and verification states
 
 Saved discoveries now carry a versioned evidence record that separates the mathematical result from the verification process. Ordinary integers are accepted only after exact safe-integer classification; an attached Pratt certificate must itself verify. Mersenne entries remain candidates until a structurally valid Lucas–Lehmer result is present; a zero final residue records a prime result from one local run and explicitly awaits independent reproduction. A non-zero in-range final residue records a composite result. Malformed residues, inconsistent iteration counts, invalid exponents, and unsupported record families are rejected or retained only as untested candidates. The register displays the evidence method and verification state separately from its human-readable status.
+
+## Four-face pyramid geometry
+
+The main renderer and native Mersenne placement now share a canonical geometry core. It maps every ring/slot to one of the four faces and computes the face-interior coordinate. The hot path writes directly into the existing typed coordinate arrays without allocating a JavaScript object for each rendered number. The reference suite checks face boundaries and coordinate agreement across every slot through ring 100. This is still the existing canvas projection, not yet a WebGL mesh or a completed interactive 3D scene.
