@@ -2076,20 +2076,15 @@ button{min-height:42px}
    const date=x.discoveredAt||x.recordedAt||'';
    const proofStatus=x.family==='integer'?(x.certificate?'<div style="color:#8ee5bb;font-size:11px;margin-top:4px">✓ Pratt proof automatically generated and checked · '+safe(x.certificateVerifiedAt||'')+'</div>':x.certificateStatus?'<div style="color:#ffd18a;font-size:11px;margin-top:4px">'+safe(x.certificateStatus)+'</div>':'<div style="color:#9eb4cc;font-size:11px;margin-top:4px">Proof certificate being prepared automatically…</div>'):'';
    const locate=x.family==='integer'&&Number.isSafeInteger(x.number)?'<button type="button" data-locate="'+safe(x.number)+'" style="margin:5px 5px 0 0;padding:5px 8px">Locate on pyramid</button>'+(x.certificate?'<button type="button" data-cert-download="'+safe(x.number)+'" style="margin:5px 5px 0 0;padding:5px 8px">Download proof</button>':'')+'<button type="button" data-proof="'+safe(x.number)+'" style="margin-top:5px;padding:5px 8px">Retry / rebuild proof</button>':'';
-   const locateExponent=x.family==='Mersenne'&&Number.isSafeInteger(Number(x.exponent))?'<button type="button" data-locate-exponent="'+safe(Number(x.exponent))+'" style="margin:5px 5px 0 0;padding:5px 8px">Locate exponent on pyramid</button>':'';
+   const locateExponent=x.family==='Mersenne'?'<button type="button" data-mersenne-info="'+safe(Number(x.exponent))+'" style="margin:5px 5px 0 0;padding:5px 8px">Why Mersenne number cannot be plotted</button>':'';
    return '<article style="padding:9px 0;border-bottom:1px solid #2b4562"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="color:#ffe09a;font-size:14px">'+value+'</b><span style="color:#9eb4cc;font-size:10px">'+safe(date?new Date(date).toLocaleString():'Date not recorded')+'</span></div><div style="color:#b9d0e8;margin-top:3px">'+safe(label)+'</div><div style="color:#91a9c3;font-size:10px;margin-top:3px">'+safe(x.method||'')+' · '+safe(x.verification||'')+'</div>'+proofStatus+locate+locateExponent+'</article>';
   }).join(''):'No saved discoveries match this search.';
-  rows.querySelectorAll('[data-locate-exponent]').forEach(button=>{
+  rows.querySelectorAll('[data-mersenne-info]').forEach(button=>{
    button.addEventListener('click',()=>{
-    const p=Number(button.getAttribute('data-locate-exponent'));
-    try{
-     if(!Number.isSafeInteger(p)||p<1)throw new Error('Invalid exponent.');
-     if(typeof window.ppLocateIntegerWindow!=='function')throw new Error('Pyramid navigation is not ready. Reload the page and try again.');
-     const result=window.ppLocateIntegerWindow(p);
-     if(!result||!result.ok)throw new Error(result&&result.reason||'Navigation did not complete.');
-     stats.textContent='Pyramid moved to exponent '+p.toLocaleString()+'. The selected pyramid number is p, not 2^p−1.';
-     button.textContent='Located · '+p.toLocaleString();
-    }catch(err){stats.textContent='Could not locate exponent: '+String(err&&err.message||err);button.textContent='Try locate again';}
+    const p=Number(button.getAttribute('data-mersenne-info'));
+    const digits=Math.floor(p*Math.LOG10E*Math.LN2)+1;
+    stats.textContent='M_'+p+' = 2^'+p+' − 1 is a '+digits+'-digit integer. The pyramid maps ordinary integers in its current numeric range; it cannot plot this enormous value or treat the exponent '+p+' as the prime itself. This entry belongs in the symbolic Mersenne candidate workbench and specialist verification workflow.';
+    button.textContent='M_'+p+' is not an ordinary pyramid location';
    },{once:true});
   });
  }
