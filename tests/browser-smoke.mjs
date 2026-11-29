@@ -25,6 +25,15 @@ try {
   const native = await page.evaluate(() => window.ppMersenneNativeSelfTest());
   assert.equal(native.passed, native.total, 'native Mersenne address self-test');
   assert.equal(native.total, 12);
+  const markerAddress = await page.evaluate(() => window.ppMersenneNativeAddress(31));
+  assert.equal(markerAddress.face, 3);
+  await page.evaluate(() => {
+    document.querySelectorAll('details').forEach(element => { element.open = true; });
+    window.ppMersenneVisual = { p: 31, bit: 0 };
+    document.getElementById('symbolicMersenneVisual').click();
+  });
+  await page.locator('#nativeMersenneCard').waitFor({ state: 'visible' });
+  assert.match(await page.locator('#nativeMersenneCard').textContent(), /MERSENNE/);
 
   const location = await page.evaluate(() => window.ppLocateIntegerWindow(31));
   assert.equal(location.ok, true, 'ordinary integer locator');
