@@ -1906,8 +1906,22 @@ button{min-height:42px}
 <section id="record-prime-lab" class="utilityFold" style="margin:10px;border:1px solid #42658b;border-radius:14px;background:linear-gradient(145deg,#0d2035,#091522);overflow:hidden">
 <details open><summary style="list-style:none;cursor:pointer;padding:14px 15px;font-size:14px;font-weight:800;color:#ffe09a">Record-prime research lab · Mersenne candidate workbench</summary><div style="padding:0 14px 15px">
 <p style="font-size:12px;color:#c5d8ed;margin:2px 0 10px">Mersenne candidates have the form <b>M<sub>p</sub> = 2<sup>p</sup> − 1</b>. A Mersenne number can only be prime when its exponent p is prime. This workbench checks that condition and runs an exact Lucas–Lehmer test for modest exponents.</p>
-<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label style="flex:1;min-width:190px;color:#dcecff;font-size:12px">Mersenne exponent p<input id="recordPrimeExponent" type="number" min="2" max="1000000000" step="1" value="127" inputmode="numeric" style="display:block;width:100%;margin-top:5px;padding:10px;border:1px solid #46617e;border-radius:8px;background:#07111e;color:#fff;font-size:16px"></label><button id="recordPrimeNearRecord" type="button" style="background:#4b3b18;border-color:#a88639;color:#ffe6a8">Load near-record size</button><button id="recordPrimeLocate" type="button" style="background:#17415a;border-color:#3c9bc1;color:#d9f5ff">Locate exponent on pyramid</button><button id="recordPrimeCheck" type="button">Check exponent</button><button id="recordPrimeExport" type="button">Export candidate packet</button><button id="recordPrimeGimpsPacket" type="button" style="background:#17415a;border-color:#3c9bc1;color:#d9f5ff">Export specialist verification pack</button></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label style="flex:1;min-width:190px;color:#dcecff;font-size:12px">Mersenne exponent p<input id="recordPrimeExponent" type="number" min="2" max="1000000000" step="1" value="127" inputmode="numeric" style="display:block;width:100%;margin-top:5px;padding:10px;border:1px solid #46617e;border-radius:8px;background:#07111e;color:#fff;font-size:16px"></label><button id="recordPrimeNearRecord" type="button" style="background:#4b3b18;border-color:#a88639;color:#ffe6a8">Load near-record size</button><button id="recordPrimeSymbolicOpen" type="button" style="background:#17415a;border-color:#3c9bc1;color:#d9f5ff">Open symbolic navigator</button><button id="recordPrimeCheck" type="button">Check exponent</button><button id="recordPrimeExport" type="button">Export candidate packet</button><button id="recordPrimeGimpsPacket" type="button" style="background:#17415a;border-color:#3c9bc1;color:#d9f5ff">Export specialist verification pack</button></div>
 <div id="recordPrimeSpecialistGuide" style="margin-top:9px;padding:10px;border:1px solid #36536e;border-radius:9px;background:#091827;color:#bcd2e9;font-size:11px;line-height:1.5"><b style="color:#ffe09a">Giant Mersenne verification pathway</b><br>For exponents above the phone's local limit, export a specialist pack and run the candidate with GIMPS Prime95/mprime or another specialist implementation. A probable-prime result is not a proof. GIMPS uses PRP proof files and/or Lucas–Lehmer verification, with independent verification before declaring a discovery. <a href="https://www.mersenne.org/download/" target="_blank" rel="noopener" style="color:#8fd7ff">GIMPS software and instructions</a> · <a href="https://www.mersenne.org/various/math.php" target="_blank" rel="noopener" style="color:#8fd7ff">How verification works</a></div>
+<section id="symbolicPrimeNavigator" style="display:none;margin-top:10px;padding:12px;border:1px solid #4b7f9f;border-radius:11px;background:linear-gradient(145deg,#0b2134,#081522);color:#dcecff">
+ <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="color:#aeeaff">Symbolic number navigator</b><button type="button" id="symbolicNavClose">Close</button></div>
+ <p style="font-size:11px;color:#b4cbe0;margin:6px 0 10px">Huge values are represented by exact mathematical descriptions and compact fingerprints, not forced into the ordinary pyramid's integer grid.</p>
+ <label style="display:block;font-size:11px;color:#bcd2e9">Mersenne exponent p
+ <input id="symbolicMersenneExponent" type="number" min="2" max="1000000000" step="1" value="127" style="display:block;box-sizing:border-box;width:100%;margin-top:4px;padding:9px;border-radius:8px;background:#07111e;border:1px solid #46617e;color:white;font-size:16px"></label>
+ <button type="button" id="symbolicMersenneGo" style="margin-top:7px">Navigate Mₚ = 2ᵖ − 1</button>
+ <div id="symbolicMersenneResult" aria-live="polite" style="margin-top:8px;padding:9px;border-radius:8px;background:#10263b;font-size:11px;line-height:1.55">Enter an exponent to create its symbolic address.</div>
+ <div style="height:1px;background:#29465b;margin:12px 0"></div>
+ <label style="display:block;font-size:11px;color:#bcd2e9">Or enter an exact decimal integer
+ <textarea id="symbolicDecimalInput" rows="2" placeholder="Paste a large integer here" style="display:block;box-sizing:border-box;width:100%;margin-top:4px;padding:9px;border-radius:8px;background:#07111e;border:1px solid #46617e;color:white;font-size:14px;resize:vertical"></textarea></label>
+ <button type="button" id="symbolicDecimalGo" style="margin-top:7px">Navigate decimal integer</button>
+ <div id="symbolicDecimalResult" aria-live="polite" style="margin-top:8px;font-size:11px;line-height:1.55;color:#bcd2e9">Decimal integers are parsed exactly. Very large inputs are not converted to ordinary pyramid positions.</div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" id="symbolicCopyAddress">Copy symbolic address</button><button type="button" id="symbolicLocateOrdinary" disabled>Locate ordinary integer on pyramid</button></div>
+</section>
 <div id="recordPrimeKnownStatus" role="status" aria-live="polite" style="margin-top:9px;padding:10px;border:1px solid #36536e;border-radius:9px;background:#0b1b2b;color:#dcecff;font-size:12px">Known-prime status will appear after checking the exponent.</div>
 <div id="recordPrimeStatus" role="status" aria-live="polite" style="margin-top:10px;padding:10px;border-radius:9px;background:#10263b;color:#dcecff;font-size:12px">Enter a prime exponent to inspect its Mersenne candidate.</div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px"><button id="recordPrimeRun" type="button" disabled>Run local Lucas–Lehmer test</button><button id="recordPrimeStop" type="button" disabled>Stop test</button></div>
@@ -2144,4 +2158,42 @@ button{min-height:42px}
 })();
 </script>
 
-</body></html>
+<script id="symbolic-prime-navigator-script">
+(()=>{
+ const $=id=>document.getElementById(id),panel=$('symbolicPrimeNavigator');
+ if(!panel)return;
+ const pInput=$('symbolicMersenneExponent'),mOut=$('symbolicMersenneResult'),dInput=$('symbolicDecimalInput'),dOut=$('symbolicDecimalResult'),ordinary=$('symbolicLocateOrdinary');
+ let addressText='',ordinaryValue=null;
+ const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const fmt=n=>Number(n).toLocaleString();
+ const primeSmall=n=>{if(n<2)return false;if(n%2===0)return n===2;for(let d=3;d*d<=n;d+=2)if(n%d===0)return false;return true};
+ function modPow(base,exp,mod){let b=BigInt(base)%BigInt(mod),e=BigInt(exp),m=BigInt(mod),v=1n;while(e>0n){if(e&1n)v=v*b%m;b=b*b%m;e>>=1n}return v.toString()}
+ function mersenne(p){
+  if(!Number.isSafeInteger(p)||p<2||p>1000000000){mOut.textContent='Enter an integer exponent from 2 to 1,000,000,000.';return}
+  const digits=Math.floor(p*Math.LOG10E*Math.LN2)+1,frac=p*Math.LOG10E-Math.floor(p*Math.LOG10E),lead=Math.floor(Math.pow(10,frac+15)).toString().padStart(16,'0').slice(0,16);
+  const mods=[3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97].map(q=>({q,r:(Number(modPow(2,p,q))-1+q)%q}));
+  const pPrime=primeSmall(p);
+  addressText='Mersenne symbolic address: M('+p+') = 2^'+p+' - 1; decimal digits='+digits+'; leading digits≈'+lead+'; exponent prime='+pPrime+'; residues '+mods.map(x=>x.q+':'+x.r).join(',');
+  ordinaryValue=null;ordinary.disabled=true;
+  mOut.innerHTML='<b style="color:#ffe09a">M<sub>'+fmt(p)+'</sub> = 2<sup>'+fmt(p)+'</sup> − 1</b><br>Symbolic address: <code>M('+fmt(p)+')</code><br>Decimal length: <b>'+fmt(digits)+' digits</b><br>Leading 16 digits (calculated from logarithms): <b>'+lead+'</b><br>Exponent p is '+(pPrime?'prime':'composite')+'. '+(pPrime?'This is eligible for a Mersenne primality test, but is not thereby prime.':'A composite exponent makes the Mersenne number composite.')+'<br><br><b>Exact residues</b> (Mₚ mod q): '+mods.map(x=>x.q+': '+x.r).join(' · ')+'<br><span style="color:#9ebbd0">This is a symbolic location, not an ordinary pyramid coordinate. Residues are fingerprints, not primality proof.</span>';
+ }
+ function decimal(){
+  const raw=dInput.value.trim().replace(/[\s,_]/g,'');
+  if(!/^\+?\d+$/.test(raw)){dOut.textContent='Enter digits only (commas, spaces and underscores are ignored).';ordinaryValue=null;ordinary.disabled=true;return}
+  const clean=raw.replace(/^\+/,'').replace(/^0+(?=\d)/,'');
+  if(clean.length>10000){dOut.textContent='Maximum supported input is 10,000 decimal digits.';ordinaryValue=null;ordinary.disabled=true;return}
+  const n=BigInt(clean),mods=[3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97];
+  const residues=mods.map(q=>q+': '+(n%BigInt(q)).toString());
+  addressText='Decimal symbolic address: N='+clean+'; digits='+clean.length+'; residues '+residues.join(',');
+  ordinaryValue=n<=BigInt(Number.MAX_SAFE_INTEGER)?Number(n):null;ordinary.disabled=!(ordinaryValue!==null&&ordinaryValue>=1);
+  dOut.innerHTML='<b style="color:#ffe09a">Exact decimal integer</b><br>Digits: <b>'+fmt(clean.length)+'</b><br>Leading digits: <b>'+safe(clean.slice(0,24))+'</b><br>Trailing digits: <b>'+safe(clean.slice(-24))+'</b><br>Residues: '+residues.join(' · ')+'<br><span style="color:#9ebbd0">'+(ordinaryValue!==null?'Within JavaScript safe-integer range; ordinary pyramid navigation is available.':'Too large for the ordinary pyramid grid. This value remains addressable symbolically.')+'</span>';
+ }
+ $('recordPrimeSymbolicOpen').addEventListener('click',()=>{panel.style.display='block';pInput.value=$('recordPrimeExponent').value||'127';mersenne(Number(pInput.value));panel.scrollIntoView({behavior:'smooth',block:'center'})});
+ $('symbolicNavClose').addEventListener('click',()=>panel.style.display='none');
+ $('symbolicMersenneGo').addEventListener('click',()=>mersenne(Number(pInput.value)));
+ $('symbolicDecimalGo').addEventListener('click',decimal);
+ $('symbolicCopyAddress').addEventListener('click',()=>{if(!addressText){mOut.textContent='Create a symbolic address first.';return}if(navigator.clipboard?.writeText)navigator.clipboard.writeText(addressText).then(()=>mOut.insertAdjacentHTML('beforeend','<br><b style="color:#8ee5bb">Address copied.</b>')).catch(()=>{mOut.textContent=addressText});else mOut.textContent=addressText});
+ ordinary.addEventListener('click',()=>{if(ordinaryValue!==null&&typeof window.ppLocateIntegerWindow==='function')window.ppLocateIntegerWindow(ordinaryValue)});
+ $('symbolicMersenneGo').addEventListener('click',()=>{ $('recordPrimeExponent').value=pInput.value; $('recordPrimeCheck').click(); });
+})();
+</script></body></html>
