@@ -1560,7 +1560,7 @@ window.ppLocateIntegerWindow=function(n){
    for(let r=0;r<p;r++){
     let hit=false;
     for(const d of offsets){
-     const n=((6*r*(r-1)+Number(A)-1+4+Number(c)+d)%p+p)%p;
+     const n=window.ppArithmeticCore.mod(window.ppArithmeticCore.quadraticPolynomialValue(r,Number(c)+d,A),p);
      if(n===0){hit=true;break;}
     }
     if(hit)roots.add(r);
