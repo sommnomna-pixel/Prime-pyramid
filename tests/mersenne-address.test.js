@@ -544,6 +544,7 @@ test('pyramid canvas exposes keyboard controls and accessible selection announce
   assert.match(canvas[0], /tabindex="0"/);
   assert.match(canvas[0], /role="application"/);
   assert.match(canvas[0], /aria-keyshortcuts=/);
+  assert.match(canvas[0], /Alt\+ArrowLeft Alt\+ArrowRight/);
   assert.match(canvas[0], /Page Up and Page Down/);
   assert.match(html, /case 'ArrowLeft'/);
   assert.match(html, /case 'PageUp'/);
