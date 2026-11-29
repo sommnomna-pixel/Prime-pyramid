@@ -82,3 +82,5 @@ The main canvas now uses that relationship graph when an ordinary integer is sel
 ## Keyboard and assistive-technology access
 
 The main canvas is keyboard-focusable and exposes its navigation shortcuts through ARIA metadata. Arrow keys rotate the view, Page Up/Page Down change the selected integer, plus/minus zoom, Home resets the camera, and Enter/Space re-announces the current selection. The selected-value and detail areas are marked as polite live regions. This is an initial accessibility foundation; screen-reader testing, full focus order, contrast audits, reduced-motion support and complete keyboard coverage remain to be done.
+
+Selection history is retained locally on the current device (up to 500 entries). Alt+Left and Alt+Right navigate backward/forward; choosing a new integer after going backward truncates the forward branch. History is not uploaded or synced.
