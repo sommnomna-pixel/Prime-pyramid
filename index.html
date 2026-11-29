@@ -300,7 +300,47 @@ function drawDiscoveryParticles(){
 let trailSteps=0,trailTests=0,trailPrimes=0,trailComposites=0;
 try{const saved=JSON.parse(localStorage.getItem('primePyramidTested')||'{}');for(const [k,v] of Object.entries(saved))testedCandidates.set(+k,v)}catch(e){}
 try{const savedHistory=JSON.parse(localStorage.getItem('primePyramidHistory')||'[]');if(Array.isArray(savedHistory))trailHistory.push(...savedHistory.slice(-100))}catch(e){}
-function rememberTest(n,isPrime){testedCandidates.set(n,isPrime?'prime':'composite');try{localStorage.setItem('primePyramidTested',JSON.stringify(Object.fromEntries(testedCandidates)))}catch(e){}}
+let adaptiveStatsOrigin=null;const adaptiveTrackStats=new Map();
+function rebuildAdaptiveTrackStats(){
+ adaptiveTrackStats.clear();
+ for(const [rawN,result] of testedCandidates){
+  const n=+rawN,a=address(n);if(!a)continue;
+  const c=a.slot-(6*a.r-3);let rec=adaptiveTrackStats.get(c);
+  if(!rec){rec={tiers:[],wins:[0],losses:[0]};adaptiveTrackStats.set(c,rec)}
+  rec.tiers.push(a.r);rec.wins.push(result==='prime'?1:0);rec.losses.push(result==='composite'?1:0);
+ }
+ for(const rec of adaptiveTrackStats.values()){
+  const rows=rec.tiers.map((tier,i)=>({tier,win:rec.wins[i+1],loss:rec.losses[i+1]})).sort((a,b)=>a.tier-b.tier);
+  rec.tiers=[];rec.wins=[0];rec.losses=[0];
+  for(const row of rows){rec.tiers.push(row.tier);rec.wins.push(rec.wins[rec.wins.length-1]+row.win);rec.losses.push(rec.losses[rec.losses.length-1]+row.loss)}
+ }
+ adaptiveStatsOrigin=origin;
+}
+function ensureAdaptiveStats(){if(adaptiveStatsOrigin!==origin)rebuildAdaptiveTrackStats()}
+function updateAdaptiveTrackStats(n,result){
+ ensureAdaptiveStats();const a=address(n);if(!a)return;
+ const c=a.slot-(6*a.r-3);let rec=adaptiveTrackStats.get(c);
+ if(!rec){rec={tiers:[],wins:[0],losses:[0]};adaptiveTrackStats.set(c,rec)}
+ let lo=0,hi=rec.tiers.length;while(lo<hi){const mid=(lo+hi)>>1;if(rec.tiers[mid]<a.r)lo=mid+1;else hi=mid}
+ const win=result==='prime'?1:0,loss=result==='composite'?1:0;
+ if(lo<rec.tiers.length&&rec.tiers[lo]===a.r){
+  const oldWin=rec.wins[lo+1]-rec.wins[lo],oldLoss=rec.losses[lo+1]-rec.losses[lo];
+  const dw=win-oldWin,dl=loss-oldLoss;
+  for(let i=lo+1;i<rec.wins.length;i++){rec.wins[i]+=dw;rec.losses[i]+=dl}
+ }else{
+  rec.tiers.splice(lo,0,a.r);rec.wins.splice(lo+1,0,0);rec.losses.splice(lo+1,0,0);
+  for(let i=lo+1;i<rec.wins.length;i++){rec.wins[i]=rec.wins[i-1]+(i===lo+1?win:rec.wins[i]-rec.wins[i-1]);rec.losses[i]=rec.losses[i-1]+(i===lo+1?loss:rec.losses[i]-rec.losses[i-1])}
+ }
+}
+function adaptiveStatsBefore(c,tier){
+ const rec=adaptiveTrackStats.get(c);if(!rec)return{wins:0,losses:0};
+ let lo=0,hi=rec.tiers.length;while(lo<hi){const mid=(lo+hi)>>1;if(rec.tiers[mid]<tier)lo=mid+1;else hi=mid}
+ return{wins:rec.wins[lo],losses:rec.losses[lo]};
+}
+function rememberTest(n,isPrime){
+ const result=isPrime?'prime':'composite';testedCandidates.set(n,result);updateAdaptiveTrackStats(n,result);
+ try{localStorage.setItem('primePyramidTested',JSON.stringify(Object.fromEntries(testedCandidates)))}catch(e){}
+}
 function updateTrailDashboard(){
  document.getElementById('metricSteps').textContent=trailSteps.toLocaleString();
  document.getElementById('metricTests').textContent=trailTests.toLocaleString();
@@ -316,25 +356,18 @@ function addTrailHistory(tier,n,result){
 }
 function candidateColumns(r){const lo=Math.max(-(6*r-3),-30),hi=Math.min(6*r-4,30),cols=[];for(let c=lo;c<=hi;c++)if(((c%6)+6)%6===1||((c%6)+6)%6===3)cols.push(c);return cols}
 function adaptiveRouteChoice(r){
- // UCB-style exploration over wheel-compatible central columns.
- // Evidence comes only from previously exact-tested terms in earlier tiers.
+ // Incremental per-column prefix statistics avoid rescanning every prior tier on every step.
+ ensureAdaptiveStats();
  let total=0;const arms=[];
  for(let c=-30;c<=30;c++){
   if(!([1,5].includes((((origin+3+c)%6)+6)%6)))continue;
   const ix=trailIndexFor(c,r);if(ix<0)continue;
   const n=origin+ix;if(n<2||candidateStage(n)!==2)continue;
-  let wins=0,losses=0;
-  for(let prior=1;prior<r;prior++){
-   const pi=trailIndexFor(c,prior);if(pi<0)continue;
-   const oldN=origin+pi,known=testedCandidates.get(oldN);
-   if(known==='prime')wins++;else if(known==='composite')losses++;
-  }
-  const count=wins+losses;total+=count;
+  const {wins,losses}=adaptiveStatsBefore(c,r),count=wins+losses;total+=count;
   arms.push({c,n,wins,losses,count});
  }
  if(!arms.length)return null;
- const log=Math.log(total+2);
- let best=null;
+ const log=Math.log(total+2);let best=null;
  for(const a of arms){
   const exploitation=(a.wins+1)/(a.count+2);
   const exploration=Math.sqrt(2*log/(a.count+1));
