@@ -1828,6 +1828,65 @@ button{min-height:42px}
 })();
 </script>
 
+
+<section id="distributedPrimeCentre" style="margin:10px;border:1px solid #39718a;border-radius:14px;background:linear-gradient(145deg,#102637,#091521);overflow:hidden">
+<details open><summary style="list-style:none;cursor:pointer;padding:14px 15px;font-size:14px;font-weight:800;color:#aeeaff">Distributed prime search · GIMPS connection centre</summary>
+<div style="padding:0 14px 15px;color:#d5e8f5;font-size:12px;line-height:1.5">
+ <p style="margin:4px 0 10px">Prime Pyramid prepares candidates and keeps research evidence. Specialist software performs distributed calculations and communicates with PrimeNet.</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+  <a href="https://www.mersenne.org/download/" target="_blank" rel="noopener" style="display:inline-block;padding:9px 12px;border:1px solid #4388a5;border-radius:8px;color:#b9efff;text-decoration:none">Get official Prime95 / MPrime</a>
+  <a href="https://www.mersenne.org/worktypes/" target="_blank" rel="noopener" style="display:inline-block;padding:9px 12px;border:1px solid #4388a5;border-radius:8px;color:#b9efff;text-decoration:none">GIMPS work types</a>
+  <a href="https://www.mersenne.org/cpus/" target="_blank" rel="noopener" style="display:inline-block;padding:9px 12px;border:1px solid #4388a5;border-radius:8px;color:#b9efff;text-decoration:none">PrimeNet computer dashboard</a>
+ </div>
+ <div style="padding:10px;border:1px solid #294e67;border-radius:9px;background:#0a1b29;margin-bottom:10px">
+  <b style="color:#ffe09a">Recommended connection</b>
+  <ol style="padding-left:19px;margin:6px 0">
+   <li>Create a free GIMPS account (optional for anonymous participation; required for personal computer tracking).</li>
+   <li>Install Prime95 on a Windows, Mac, Linux or FreeBSD computer and select “Join GIMPS”.</li>
+   <li>Enter your GIMPS user ID and give the computer a unique name.</li>
+   <li>Leave work selection on the recommended automatic setting unless you understand the specialist work types.</li>
+   <li>Prime95 requests assignments and submits results to PrimeNet itself.</li>
+  </ol>
+  <p style="margin:0;color:#9ebbd0;font-size:10px">Prime95 can run for long periods and increase electricity use. Choose resource limits deliberately. This webpage does not install software, create an account, assign work or start calculations.</p>
+ </div>
+ <b style="color:#aeeaff">Import specialist result evidence</b>
+ <p style="margin:4px 0 8px">Select a Prime95/MPrime results JSON file or a saved result report. The original file is not uploaded anywhere; it is read locally in this browser and retained as an evidence record for review.</p>
+ <input id="ppExternalResultFile" type="file" accept=".json,.txt,.log,application/json,text/plain" style="max-width:100%;color:#d5e8f5">
+ <div id="ppExternalImportStatus" role="status" aria-live="polite" style="margin-top:8px;color:#a9c9df">No external result imported yet.</div>
+ <div id="ppExternalResultRows" style="margin-top:8px;max-height:180px;overflow:auto"></div>
+</div></details></section>
+<script id="distributed-prime-centre-script">
+(()=>{
+ const file=document.getElementById('ppExternalResultFile'),status=document.getElementById('ppExternalImportStatus'),rows=document.getElementById('ppExternalResultRows');
+ if(!file||!status||!rows)return;
+ const key='primePyramidExternalEvidence';
+ const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const read=()=>{try{const a=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
+ function render(){const a=read();rows.innerHTML=a.slice().reverse().slice(0,20).map(x=>'<div style="padding:7px 0;border-bottom:1px solid #29465b"><b>'+safe(x.fileName)+'</b><div style="color:#a9c9df">'+safe(x.summary)+'</div><div style="font-size:10px;color:#809db4">'+safe(x.importedAt)+' · External result imported, not independently validated by Prime Pyramid</div></div>').join('')||''}
+ file.addEventListener('change',async()=>{
+  const f=file.files&&file.files[0];if(!f)return;
+  if(f.size>20*1024*1024){status.textContent='File exceeds the 20 MB local-import limit.';file.value='';return}
+  try{
+   const raw=await f.text();let parsed;
+   try{parsed=JSON.parse(raw)}catch(e){parsed=null}
+   const flat=parsed&&typeof parsed==='object'?JSON.stringify(parsed):raw;
+   const expMatch=flat.match(/(?:M(?:ersenne)?\s*[:=]?\s*|exponent\s*[:=]\s*)(\d{1,10})/i);
+   const exponent=expMatch?Number(expMatch[1]):null;
+   const lower=flat.toLowerCase();
+   let summary='Report imported. Result type and candidate need manual review.';
+   if(/lucas.?lehmer|ll test/.test(lower))summary='Lucas–Lehmer-related report detected. Check the exponent, final residue and assignment details.';
+   else if(/prp|probable prime/.test(lower))summary='PRP-related report detected. A PRP result alone is not a proof of primality.';
+   else if(/factor found|factor/.test(lower))summary='Factoring-related report detected. Confirm the factor and its validity independently.';
+   const evidence={fileName:f.name,fileSize:f.size,importedAt:new Date().toISOString(),exponent,summary,rawText:raw.slice(0,200000),parsed:parsed&&typeof parsed==='object'?parsed:null,reviewStatus:'unreviewed'};
+   const list=read();list.push(evidence);localStorage.setItem(key,JSON.stringify(list.slice(-100)));
+   status.textContent='Imported locally: '+f.name+'. Evidence is stored for review; no prime/discovery status has been upgraded.';
+   render();
+  }catch(e){status.textContent='Could not import this file: '+String(e&&e.message||e)+'. Existing evidence was not changed.'}
+  finally{file.value=''}
+ });
+ render();
+})();
+</script>
 <section id="record-prime-lab" class="utilityFold" style="margin:10px;border:1px solid #42658b;border-radius:14px;background:linear-gradient(145deg,#0d2035,#091522);overflow:hidden">
 <details open><summary style="list-style:none;cursor:pointer;padding:14px 15px;font-size:14px;font-weight:800;color:#ffe09a">Record-prime research lab · Mersenne candidate workbench</summary><div style="padding:0 14px 15px">
 <p style="font-size:12px;color:#c5d8ed;margin:2px 0 10px">Mersenne candidates have the form <b>M<sub>p</sub> = 2<sup>p</sup> − 1</b>. A Mersenne number can only be prime when its exponent p is prime. This workbench checks that condition and runs an exact Lucas–Lehmer test for modest exponents.</p>
