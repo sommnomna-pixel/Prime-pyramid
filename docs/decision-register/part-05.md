@@ -1,0 +1,1034 @@
+# Prime Pyramid — 5,000-decision register, part 05
+
+This part contains decisions 4001–5000. Each decision is a design commitment or acceptance requirement for the named subsystem; it is not a claim that the capability has already shipped. Implementation status must be verified separately.
+
+## 41. Accessibility and assistive technology
+
+- **D4001** — For **Accessibility and assistive technology**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D4002** — For **Accessibility and assistive technology**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D4003** — For **Accessibility and assistive technology**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D4004** — For **Accessibility and assistive technology**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D4005** — For **Accessibility and assistive technology**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D4006** — For **Accessibility and assistive technology**: Document the invariant that must remain true before and after every operation.
+- **D4007** — For **Accessibility and assistive technology**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D4008** — For **Accessibility and assistive technology**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D4009** — For **Accessibility and assistive technology**: Never infer a mathematical result from a visual pattern or colour.
+- **D4010** — For **Accessibility and assistive technology**: Separate computation from presentation so the result can be tested without a user interface.
+- **D4011** — For **Accessibility and assistive technology**: Give every public operation a stable, documented input and output contract.
+- **D4012** — For **Accessibility and assistive technology**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D4013** — For **Accessibility and assistive technology**: Validate configuration at the point it enters the subsystem.
+- **D4014** — For **Accessibility and assistive technology**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D4015** — For **Accessibility and assistive technology**: Make ordering rules explicit and independent of object iteration order.
+- **D4016** — For **Accessibility and assistive technology**: Define how the subsystem behaves when its input is empty.
+- **D4017** — For **Accessibility and assistive technology**: Define how the subsystem behaves when only one valid item exists.
+- **D4018** — For **Accessibility and assistive technology**: Preserve source precision and provenance when values move between layers.
+- **D4019** — For **Accessibility and assistive technology**: Never silently truncate a value, collection, or computation.
+- **D4020** — For **Accessibility and assistive technology**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D4021** — For **Accessibility and assistive technology**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D4022** — For **Accessibility and assistive technology**: Expose a concise explanation of why an operation succeeded or failed.
+- **D4023** — For **Accessibility and assistive technology**: Return structured errors that can be handled without parsing human-readable messages.
+- **D4024** — For **Accessibility and assistive technology**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D4025** — For **Accessibility and assistive technology**: Keep recovery paths available after a recoverable error.
+- **D4026** — For **Accessibility and assistive technology**: Make expensive operations cancellable when cancellation is meaningful.
+- **D4027** — For **Accessibility and assistive technology**: Do not publish partial output as a completed result.
+- **D4028** — For **Accessibility and assistive technology**: Mark provisional results and show what remains to be verified.
+- **D4029** — For **Accessibility and assistive technology**: Attach a version to persistent records whose interpretation may change.
+- **D4030** — For **Accessibility and assistive technology**: Validate imported or externally supplied records against a schema before use.
+- **D4031** — For **Accessibility and assistive technology**: Keep derived values reproducible from their canonical inputs.
+- **D4032** — For **Accessibility and assistive technology**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D4033** — For **Accessibility and assistive technology**: Cache only when the cache key includes every input that affects the result.
+- **D4034** — For **Accessibility and assistive technology**: Invalidate cached results whenever a dependency changes.
+- **D4035** — For **Accessibility and assistive technology**: Bound cache size and define an eviction policy.
+- **D4036** — For **Accessibility and assistive technology**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D4037** — For **Accessibility and assistive technology**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D4038** — For **Accessibility and assistive technology**: Keep long-running work off the main interaction thread.
+- **D4039** — For **Accessibility and assistive technology**: Report progress in units that correspond to actual completed work.
+- **D4040** — For **Accessibility and assistive technology**: Make progress monotonic unless a restart is explicitly announced.
+- **D4041** — For **Accessibility and assistive technology**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D4042** — For **Accessibility and assistive technology**: Validate checkpoint integrity before resuming a task.
+- **D4043** — For **Accessibility and assistive technology**: Ensure cancellation leaves persistent state consistent.
+- **D4044** — For **Accessibility and assistive technology**: Use deterministic seeds for any algorithm that includes randomness.
+- **D4045** — For **Accessibility and assistive technology**: Record algorithm name and version when results depend on implementation details.
+- **D4046** — For **Accessibility and assistive technology**: Cross-check critical calculations with an independent implementation or identity.
+- **D4047** — For **Accessibility and assistive technology**: Include known-answer test vectors for canonical cases.
+- **D4048** — For **Accessibility and assistive technology**: Add regression tests for every discovered defect.
+- **D4049** — For **Accessibility and assistive technology**: Use property-based tests for invariants that span broad input ranges.
+- **D4050** — For **Accessibility and assistive technology**: Test exact boundary cases rather than relying only on random examples.
+- **D4051** — For **Accessibility and assistive technology**: Test invalid inputs as deliberately as valid inputs.
+- **D4052** — For **Accessibility and assistive technology**: Test non-default configuration and origin settings.
+- **D4053** — For **Accessibility and assistive technology**: Test very large inputs without converting them to unsafe numeric types.
+- **D4054** — For **Accessibility and assistive technology**: Test the smallest supported runtime and the current supported runtime.
+- **D4055** — For **Accessibility and assistive technology**: Keep test fixtures independent from production implementation details.
+- **D4056** — For **Accessibility and assistive technology**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D4057** — For **Accessibility and assistive technology**: Make the test command reproducible in local development and continuous integration.
+- **D4058** — For **Accessibility and assistive technology**: Keep the subsystem usable when optional network services are unavailable.
+- **D4059** — For **Accessibility and assistive technology**: Do not require an account or external service for core offline mathematics.
+- **D4060** — For **Accessibility and assistive technology**: Treat network responses as untrusted data and validate them before use.
+- **D4061** — For **Accessibility and assistive technology**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D4062** — For **Accessibility and assistive technology**: Never retry a non-idempotent action without an idempotency strategy.
+- **D4063** — For **Accessibility and assistive technology**: Do not send private user research or saved work to external services by default.
+- **D4064** — For **Accessibility and assistive technology**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D4065** — For **Accessibility and assistive technology**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D4066** — For **Accessibility and assistive technology**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D4067** — For **Accessibility and assistive technology**: Use least-privilege permissions for any connected service.
+- **D4068** — For **Accessibility and assistive technology**: Escape untrusted text before inserting it into a document or user interface.
+- **D4069** — For **Accessibility and assistive technology**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D4070** — For **Accessibility and assistive technology**: Keep data retention and cleanup rules explicit.
+- **D4071** — For **Accessibility and assistive technology**: Use accessible names for interactive controls.
+- **D4072** — For **Accessibility and assistive technology**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D4073** — For **Accessibility and assistive technology**: Show keyboard focus clearly without relying on colour alone.
+- **D4074** — For **Accessibility and assistive technology**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D4075** — For **Accessibility and assistive technology**: Respect reduced-motion preferences for nonessential animation.
+- **D4076** — For **Accessibility and assistive technology**: Maintain readable contrast across the supported themes.
+- **D4077** — For **Accessibility and assistive technology**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D4078** — For **Accessibility and assistive technology**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D4079** — For **Accessibility and assistive technology**: Keep controls large enough for reliable touch interaction.
+- **D4080** — For **Accessibility and assistive technology**: Do not let overlays permanently obscure essential navigation or status.
+- **D4081** — For **Accessibility and assistive technology**: Preserve user context when opening and closing detail panels.
+- **D4082** — For **Accessibility and assistive technology**: Keep selection state separate from hover state.
+- **D4083** — For **Accessibility and assistive technology**: Keep focus state separate from mathematical classification.
+- **D4084** — For **Accessibility and assistive technology**: Make hit regions forgiving without changing the true underlying geometry.
+- **D4085** — For **Accessibility and assistive technology**: Ensure zoom and camera changes do not change mathematical identity.
+- **D4086** — For **Accessibility and assistive technology**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D4087** — For **Accessibility and assistive technology**: Keep visual effects subordinate to the information they explain.
+- **D4088** — For **Accessibility and assistive technology**: Use animation only when it communicates a meaningful state transition.
+- **D4089** — For **Accessibility and assistive technology**: Provide a static or reduced-motion representation of animated information.
+- **D4090** — For **Accessibility and assistive technology**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D4091** — For **Accessibility and assistive technology**: Keep visual legends and scales consistent across related views.
+- **D4092** — For **Accessibility and assistive technology**: Make every visual encoding traceable to a documented data field.
+- **D4093** — For **Accessibility and assistive technology**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D4094** — For **Accessibility and assistive technology**: Keep saved records independent from transient interface state.
+- **D4095** — For **Accessibility and assistive technology**: Make export formats documented, versioned, and round-trip testable.
+- **D4096** — For **Accessibility and assistive technology**: Include enough metadata in exports to reproduce the displayed result.
+- **D4097** — For **Accessibility and assistive technology**: Do not silently overwrite a user's saved work.
+- **D4098** — For **Accessibility and assistive technology**: Provide explicit conflict handling when two versions of a record differ.
+- **D4099** — For **Accessibility and assistive technology**: Keep reference data separate from user-created data.
+- **D4100** — For **Accessibility and assistive technology**: Record the source and retrieval date for external reference datasets.
+
+## 42. Keyboard and pointer interaction
+
+- **D4101** — For **Keyboard and pointer interaction**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D4102** — For **Keyboard and pointer interaction**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D4103** — For **Keyboard and pointer interaction**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D4104** — For **Keyboard and pointer interaction**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D4105** — For **Keyboard and pointer interaction**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D4106** — For **Keyboard and pointer interaction**: Document the invariant that must remain true before and after every operation.
+- **D4107** — For **Keyboard and pointer interaction**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D4108** — For **Keyboard and pointer interaction**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D4109** — For **Keyboard and pointer interaction**: Never infer a mathematical result from a visual pattern or colour.
+- **D4110** — For **Keyboard and pointer interaction**: Separate computation from presentation so the result can be tested without a user interface.
+- **D4111** — For **Keyboard and pointer interaction**: Give every public operation a stable, documented input and output contract.
+- **D4112** — For **Keyboard and pointer interaction**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D4113** — For **Keyboard and pointer interaction**: Validate configuration at the point it enters the subsystem.
+- **D4114** — For **Keyboard and pointer interaction**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D4115** — For **Keyboard and pointer interaction**: Make ordering rules explicit and independent of object iteration order.
+- **D4116** — For **Keyboard and pointer interaction**: Define how the subsystem behaves when its input is empty.
+- **D4117** — For **Keyboard and pointer interaction**: Define how the subsystem behaves when only one valid item exists.
+- **D4118** — For **Keyboard and pointer interaction**: Preserve source precision and provenance when values move between layers.
+- **D4119** — For **Keyboard and pointer interaction**: Never silently truncate a value, collection, or computation.
+- **D4120** — For **Keyboard and pointer interaction**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D4121** — For **Keyboard and pointer interaction**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D4122** — For **Keyboard and pointer interaction**: Expose a concise explanation of why an operation succeeded or failed.
+- **D4123** — For **Keyboard and pointer interaction**: Return structured errors that can be handled without parsing human-readable messages.
+- **D4124** — For **Keyboard and pointer interaction**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D4125** — For **Keyboard and pointer interaction**: Keep recovery paths available after a recoverable error.
+- **D4126** — For **Keyboard and pointer interaction**: Make expensive operations cancellable when cancellation is meaningful.
+- **D4127** — For **Keyboard and pointer interaction**: Do not publish partial output as a completed result.
+- **D4128** — For **Keyboard and pointer interaction**: Mark provisional results and show what remains to be verified.
+- **D4129** — For **Keyboard and pointer interaction**: Attach a version to persistent records whose interpretation may change.
+- **D4130** — For **Keyboard and pointer interaction**: Validate imported or externally supplied records against a schema before use.
+- **D4131** — For **Keyboard and pointer interaction**: Keep derived values reproducible from their canonical inputs.
+- **D4132** — For **Keyboard and pointer interaction**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D4133** — For **Keyboard and pointer interaction**: Cache only when the cache key includes every input that affects the result.
+- **D4134** — For **Keyboard and pointer interaction**: Invalidate cached results whenever a dependency changes.
+- **D4135** — For **Keyboard and pointer interaction**: Bound cache size and define an eviction policy.
+- **D4136** — For **Keyboard and pointer interaction**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D4137** — For **Keyboard and pointer interaction**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D4138** — For **Keyboard and pointer interaction**: Keep long-running work off the main interaction thread.
+- **D4139** — For **Keyboard and pointer interaction**: Report progress in units that correspond to actual completed work.
+- **D4140** — For **Keyboard and pointer interaction**: Make progress monotonic unless a restart is explicitly announced.
+- **D4141** — For **Keyboard and pointer interaction**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D4142** — For **Keyboard and pointer interaction**: Validate checkpoint integrity before resuming a task.
+- **D4143** — For **Keyboard and pointer interaction**: Ensure cancellation leaves persistent state consistent.
+- **D4144** — For **Keyboard and pointer interaction**: Use deterministic seeds for any algorithm that includes randomness.
+- **D4145** — For **Keyboard and pointer interaction**: Record algorithm name and version when results depend on implementation details.
+- **D4146** — For **Keyboard and pointer interaction**: Cross-check critical calculations with an independent implementation or identity.
+- **D4147** — For **Keyboard and pointer interaction**: Include known-answer test vectors for canonical cases.
+- **D4148** — For **Keyboard and pointer interaction**: Add regression tests for every discovered defect.
+- **D4149** — For **Keyboard and pointer interaction**: Use property-based tests for invariants that span broad input ranges.
+- **D4150** — For **Keyboard and pointer interaction**: Test exact boundary cases rather than relying only on random examples.
+- **D4151** — For **Keyboard and pointer interaction**: Test invalid inputs as deliberately as valid inputs.
+- **D4152** — For **Keyboard and pointer interaction**: Test non-default configuration and origin settings.
+- **D4153** — For **Keyboard and pointer interaction**: Test very large inputs without converting them to unsafe numeric types.
+- **D4154** — For **Keyboard and pointer interaction**: Test the smallest supported runtime and the current supported runtime.
+- **D4155** — For **Keyboard and pointer interaction**: Keep test fixtures independent from production implementation details.
+- **D4156** — For **Keyboard and pointer interaction**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D4157** — For **Keyboard and pointer interaction**: Make the test command reproducible in local development and continuous integration.
+- **D4158** — For **Keyboard and pointer interaction**: Keep the subsystem usable when optional network services are unavailable.
+- **D4159** — For **Keyboard and pointer interaction**: Do not require an account or external service for core offline mathematics.
+- **D4160** — For **Keyboard and pointer interaction**: Treat network responses as untrusted data and validate them before use.
+- **D4161** — For **Keyboard and pointer interaction**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D4162** — For **Keyboard and pointer interaction**: Never retry a non-idempotent action without an idempotency strategy.
+- **D4163** — For **Keyboard and pointer interaction**: Do not send private user research or saved work to external services by default.
+- **D4164** — For **Keyboard and pointer interaction**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D4165** — For **Keyboard and pointer interaction**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D4166** — For **Keyboard and pointer interaction**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D4167** — For **Keyboard and pointer interaction**: Use least-privilege permissions for any connected service.
+- **D4168** — For **Keyboard and pointer interaction**: Escape untrusted text before inserting it into a document or user interface.
+- **D4169** — For **Keyboard and pointer interaction**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D4170** — For **Keyboard and pointer interaction**: Keep data retention and cleanup rules explicit.
+- **D4171** — For **Keyboard and pointer interaction**: Use accessible names for interactive controls.
+- **D4172** — For **Keyboard and pointer interaction**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D4173** — For **Keyboard and pointer interaction**: Show keyboard focus clearly without relying on colour alone.
+- **D4174** — For **Keyboard and pointer interaction**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D4175** — For **Keyboard and pointer interaction**: Respect reduced-motion preferences for nonessential animation.
+- **D4176** — For **Keyboard and pointer interaction**: Maintain readable contrast across the supported themes.
+- **D4177** — For **Keyboard and pointer interaction**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D4178** — For **Keyboard and pointer interaction**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D4179** — For **Keyboard and pointer interaction**: Keep controls large enough for reliable touch interaction.
+- **D4180** — For **Keyboard and pointer interaction**: Do not let overlays permanently obscure essential navigation or status.
+- **D4181** — For **Keyboard and pointer interaction**: Preserve user context when opening and closing detail panels.
+- **D4182** — For **Keyboard and pointer interaction**: Keep selection state separate from hover state.
+- **D4183** — For **Keyboard and pointer interaction**: Keep focus state separate from mathematical classification.
+- **D4184** — For **Keyboard and pointer interaction**: Make hit regions forgiving without changing the true underlying geometry.
+- **D4185** — For **Keyboard and pointer interaction**: Ensure zoom and camera changes do not change mathematical identity.
+- **D4186** — For **Keyboard and pointer interaction**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D4187** — For **Keyboard and pointer interaction**: Keep visual effects subordinate to the information they explain.
+- **D4188** — For **Keyboard and pointer interaction**: Use animation only when it communicates a meaningful state transition.
+- **D4189** — For **Keyboard and pointer interaction**: Provide a static or reduced-motion representation of animated information.
+- **D4190** — For **Keyboard and pointer interaction**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D4191** — For **Keyboard and pointer interaction**: Keep visual legends and scales consistent across related views.
+- **D4192** — For **Keyboard and pointer interaction**: Make every visual encoding traceable to a documented data field.
+- **D4193** — For **Keyboard and pointer interaction**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D4194** — For **Keyboard and pointer interaction**: Keep saved records independent from transient interface state.
+- **D4195** — For **Keyboard and pointer interaction**: Make export formats documented, versioned, and round-trip testable.
+- **D4196** — For **Keyboard and pointer interaction**: Include enough metadata in exports to reproduce the displayed result.
+- **D4197** — For **Keyboard and pointer interaction**: Do not silently overwrite a user's saved work.
+- **D4198** — For **Keyboard and pointer interaction**: Provide explicit conflict handling when two versions of a record differ.
+- **D4199** — For **Keyboard and pointer interaction**: Keep reference data separate from user-created data.
+- **D4200** — For **Keyboard and pointer interaction**: Record the source and retrieval date for external reference datasets.
+
+## 43. Responsive mobile and tablet layout
+
+- **D4201** — For **Responsive mobile and tablet layout**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D4202** — For **Responsive mobile and tablet layout**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D4203** — For **Responsive mobile and tablet layout**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D4204** — For **Responsive mobile and tablet layout**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D4205** — For **Responsive mobile and tablet layout**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D4206** — For **Responsive mobile and tablet layout**: Document the invariant that must remain true before and after every operation.
+- **D4207** — For **Responsive mobile and tablet layout**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D4208** — For **Responsive mobile and tablet layout**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D4209** — For **Responsive mobile and tablet layout**: Never infer a mathematical result from a visual pattern or colour.
+- **D4210** — For **Responsive mobile and tablet layout**: Separate computation from presentation so the result can be tested without a user interface.
+- **D4211** — For **Responsive mobile and tablet layout**: Give every public operation a stable, documented input and output contract.
+- **D4212** — For **Responsive mobile and tablet layout**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D4213** — For **Responsive mobile and tablet layout**: Validate configuration at the point it enters the subsystem.
+- **D4214** — For **Responsive mobile and tablet layout**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D4215** — For **Responsive mobile and tablet layout**: Make ordering rules explicit and independent of object iteration order.
+- **D4216** — For **Responsive mobile and tablet layout**: Define how the subsystem behaves when its input is empty.
+- **D4217** — For **Responsive mobile and tablet layout**: Define how the subsystem behaves when only one valid item exists.
+- **D4218** — For **Responsive mobile and tablet layout**: Preserve source precision and provenance when values move between layers.
+- **D4219** — For **Responsive mobile and tablet layout**: Never silently truncate a value, collection, or computation.
+- **D4220** — For **Responsive mobile and tablet layout**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D4221** — For **Responsive mobile and tablet layout**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D4222** — For **Responsive mobile and tablet layout**: Expose a concise explanation of why an operation succeeded or failed.
+- **D4223** — For **Responsive mobile and tablet layout**: Return structured errors that can be handled without parsing human-readable messages.
+- **D4224** — For **Responsive mobile and tablet layout**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D4225** — For **Responsive mobile and tablet layout**: Keep recovery paths available after a recoverable error.
+- **D4226** — For **Responsive mobile and tablet layout**: Make expensive operations cancellable when cancellation is meaningful.
+- **D4227** — For **Responsive mobile and tablet layout**: Do not publish partial output as a completed result.
+- **D4228** — For **Responsive mobile and tablet layout**: Mark provisional results and show what remains to be verified.
+- **D4229** — For **Responsive mobile and tablet layout**: Attach a version to persistent records whose interpretation may change.
+- **D4230** — For **Responsive mobile and tablet layout**: Validate imported or externally supplied records against a schema before use.
+- **D4231** — For **Responsive mobile and tablet layout**: Keep derived values reproducible from their canonical inputs.
+- **D4232** — For **Responsive mobile and tablet layout**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D4233** — For **Responsive mobile and tablet layout**: Cache only when the cache key includes every input that affects the result.
+- **D4234** — For **Responsive mobile and tablet layout**: Invalidate cached results whenever a dependency changes.
+- **D4235** — For **Responsive mobile and tablet layout**: Bound cache size and define an eviction policy.
+- **D4236** — For **Responsive mobile and tablet layout**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D4237** — For **Responsive mobile and tablet layout**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D4238** — For **Responsive mobile and tablet layout**: Keep long-running work off the main interaction thread.
+- **D4239** — For **Responsive mobile and tablet layout**: Report progress in units that correspond to actual completed work.
+- **D4240** — For **Responsive mobile and tablet layout**: Make progress monotonic unless a restart is explicitly announced.
+- **D4241** — For **Responsive mobile and tablet layout**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D4242** — For **Responsive mobile and tablet layout**: Validate checkpoint integrity before resuming a task.
+- **D4243** — For **Responsive mobile and tablet layout**: Ensure cancellation leaves persistent state consistent.
+- **D4244** — For **Responsive mobile and tablet layout**: Use deterministic seeds for any algorithm that includes randomness.
+- **D4245** — For **Responsive mobile and tablet layout**: Record algorithm name and version when results depend on implementation details.
+- **D4246** — For **Responsive mobile and tablet layout**: Cross-check critical calculations with an independent implementation or identity.
+- **D4247** — For **Responsive mobile and tablet layout**: Include known-answer test vectors for canonical cases.
+- **D4248** — For **Responsive mobile and tablet layout**: Add regression tests for every discovered defect.
+- **D4249** — For **Responsive mobile and tablet layout**: Use property-based tests for invariants that span broad input ranges.
+- **D4250** — For **Responsive mobile and tablet layout**: Test exact boundary cases rather than relying only on random examples.
+- **D4251** — For **Responsive mobile and tablet layout**: Test invalid inputs as deliberately as valid inputs.
+- **D4252** — For **Responsive mobile and tablet layout**: Test non-default configuration and origin settings.
+- **D4253** — For **Responsive mobile and tablet layout**: Test very large inputs without converting them to unsafe numeric types.
+- **D4254** — For **Responsive mobile and tablet layout**: Test the smallest supported runtime and the current supported runtime.
+- **D4255** — For **Responsive mobile and tablet layout**: Keep test fixtures independent from production implementation details.
+- **D4256** — For **Responsive mobile and tablet layout**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D4257** — For **Responsive mobile and tablet layout**: Make the test command reproducible in local development and continuous integration.
+- **D4258** — For **Responsive mobile and tablet layout**: Keep the subsystem usable when optional network services are unavailable.
+- **D4259** — For **Responsive mobile and tablet layout**: Do not require an account or external service for core offline mathematics.
+- **D4260** — For **Responsive mobile and tablet layout**: Treat network responses as untrusted data and validate them before use.
+- **D4261** — For **Responsive mobile and tablet layout**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D4262** — For **Responsive mobile and tablet layout**: Never retry a non-idempotent action without an idempotency strategy.
+- **D4263** — For **Responsive mobile and tablet layout**: Do not send private user research or saved work to external services by default.
+- **D4264** — For **Responsive mobile and tablet layout**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D4265** — For **Responsive mobile and tablet layout**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D4266** — For **Responsive mobile and tablet layout**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D4267** — For **Responsive mobile and tablet layout**: Use least-privilege permissions for any connected service.
+- **D4268** — For **Responsive mobile and tablet layout**: Escape untrusted text before inserting it into a document or user interface.
+- **D4269** — For **Responsive mobile and tablet layout**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D4270** — For **Responsive mobile and tablet layout**: Keep data retention and cleanup rules explicit.
+- **D4271** — For **Responsive mobile and tablet layout**: Use accessible names for interactive controls.
+- **D4272** — For **Responsive mobile and tablet layout**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D4273** — For **Responsive mobile and tablet layout**: Show keyboard focus clearly without relying on colour alone.
+- **D4274** — For **Responsive mobile and tablet layout**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D4275** — For **Responsive mobile and tablet layout**: Respect reduced-motion preferences for nonessential animation.
+- **D4276** — For **Responsive mobile and tablet layout**: Maintain readable contrast across the supported themes.
+- **D4277** — For **Responsive mobile and tablet layout**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D4278** — For **Responsive mobile and tablet layout**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D4279** — For **Responsive mobile and tablet layout**: Keep controls large enough for reliable touch interaction.
+- **D4280** — For **Responsive mobile and tablet layout**: Do not let overlays permanently obscure essential navigation or status.
+- **D4281** — For **Responsive mobile and tablet layout**: Preserve user context when opening and closing detail panels.
+- **D4282** — For **Responsive mobile and tablet layout**: Keep selection state separate from hover state.
+- **D4283** — For **Responsive mobile and tablet layout**: Keep focus state separate from mathematical classification.
+- **D4284** — For **Responsive mobile and tablet layout**: Make hit regions forgiving without changing the true underlying geometry.
+- **D4285** — For **Responsive mobile and tablet layout**: Ensure zoom and camera changes do not change mathematical identity.
+- **D4286** — For **Responsive mobile and tablet layout**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D4287** — For **Responsive mobile and tablet layout**: Keep visual effects subordinate to the information they explain.
+- **D4288** — For **Responsive mobile and tablet layout**: Use animation only when it communicates a meaningful state transition.
+- **D4289** — For **Responsive mobile and tablet layout**: Provide a static or reduced-motion representation of animated information.
+- **D4290** — For **Responsive mobile and tablet layout**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D4291** — For **Responsive mobile and tablet layout**: Keep visual legends and scales consistent across related views.
+- **D4292** — For **Responsive mobile and tablet layout**: Make every visual encoding traceable to a documented data field.
+- **D4293** — For **Responsive mobile and tablet layout**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D4294** — For **Responsive mobile and tablet layout**: Keep saved records independent from transient interface state.
+- **D4295** — For **Responsive mobile and tablet layout**: Make export formats documented, versioned, and round-trip testable.
+- **D4296** — For **Responsive mobile and tablet layout**: Include enough metadata in exports to reproduce the displayed result.
+- **D4297** — For **Responsive mobile and tablet layout**: Do not silently overwrite a user's saved work.
+- **D4298** — For **Responsive mobile and tablet layout**: Provide explicit conflict handling when two versions of a record differ.
+- **D4299** — For **Responsive mobile and tablet layout**: Keep reference data separate from user-created data.
+- **D4300** — For **Responsive mobile and tablet layout**: Record the source and retrieval date for external reference datasets.
+
+## 44. Visual design system and information hierarchy
+
+- **D4301** — For **Visual design system and information hierarchy**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D4302** — For **Visual design system and information hierarchy**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D4303** — For **Visual design system and information hierarchy**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D4304** — For **Visual design system and information hierarchy**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D4305** — For **Visual design system and information hierarchy**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D4306** — For **Visual design system and information hierarchy**: Document the invariant that must remain true before and after every operation.
+- **D4307** — For **Visual design system and information hierarchy**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D4308** — For **Visual design system and information hierarchy**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D4309** — For **Visual design system and information hierarchy**: Never infer a mathematical result from a visual pattern or colour.
+- **D4310** — For **Visual design system and information hierarchy**: Separate computation from presentation so the result can be tested without a user interface.
+- **D4311** — For **Visual design system and information hierarchy**: Give every public operation a stable, documented input and output contract.
+- **D4312** — For **Visual design system and information hierarchy**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D4313** — For **Visual design system and information hierarchy**: Validate configuration at the point it enters the subsystem.
+- **D4314** — For **Visual design system and information hierarchy**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D4315** — For **Visual design system and information hierarchy**: Make ordering rules explicit and independent of object iteration order.
+- **D4316** — For **Visual design system and information hierarchy**: Define how the subsystem behaves when its input is empty.
+- **D4317** — For **Visual design system and information hierarchy**: Define how the subsystem behaves when only one valid item exists.
+- **D4318** — For **Visual design system and information hierarchy**: Preserve source precision and provenance when values move between layers.
+- **D4319** — For **Visual design system and information hierarchy**: Never silently truncate a value, collection, or computation.
+- **D4320** — For **Visual design system and information hierarchy**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D4321** — For **Visual design system and information hierarchy**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D4322** — For **Visual design system and information hierarchy**: Expose a concise explanation of why an operation succeeded or failed.
+- **D4323** — For **Visual design system and information hierarchy**: Return structured errors that can be handled without parsing human-readable messages.
+- **D4324** — For **Visual design system and information hierarchy**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D4325** — For **Visual design system and information hierarchy**: Keep recovery paths available after a recoverable error.
+- **D4326** — For **Visual design system and information hierarchy**: Make expensive operations cancellable when cancellation is meaningful.
+- **D4327** — For **Visual design system and information hierarchy**: Do not publish partial output as a completed result.
+- **D4328** — For **Visual design system and information hierarchy**: Mark provisional results and show what remains to be verified.
+- **D4329** — For **Visual design system and information hierarchy**: Attach a version to persistent records whose interpretation may change.
+- **D4330** — For **Visual design system and information hierarchy**: Validate imported or externally supplied records against a schema before use.
+- **D4331** — For **Visual design system and information hierarchy**: Keep derived values reproducible from their canonical inputs.
+- **D4332** — For **Visual design system and information hierarchy**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D4333** — For **Visual design system and information hierarchy**: Cache only when the cache key includes every input that affects the result.
+- **D4334** — For **Visual design system and information hierarchy**: Invalidate cached results whenever a dependency changes.
+- **D4335** — For **Visual design system and information hierarchy**: Bound cache size and define an eviction policy.
+- **D4336** — For **Visual design system and information hierarchy**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D4337** — For **Visual design system and information hierarchy**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D4338** — For **Visual design system and information hierarchy**: Keep long-running work off the main interaction thread.
+- **D4339** — For **Visual design system and information hierarchy**: Report progress in units that correspond to actual completed work.
+- **D4340** — For **Visual design system and information hierarchy**: Make progress monotonic unless a restart is explicitly announced.
+- **D4341** — For **Visual design system and information hierarchy**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D4342** — For **Visual design system and information hierarchy**: Validate checkpoint integrity before resuming a task.
+- **D4343** — For **Visual design system and information hierarchy**: Ensure cancellation leaves persistent state consistent.
+- **D4344** — For **Visual design system and information hierarchy**: Use deterministic seeds for any algorithm that includes randomness.
+- **D4345** — For **Visual design system and information hierarchy**: Record algorithm name and version when results depend on implementation details.
+- **D4346** — For **Visual design system and information hierarchy**: Cross-check critical calculations with an independent implementation or identity.
+- **D4347** — For **Visual design system and information hierarchy**: Include known-answer test vectors for canonical cases.
+- **D4348** — For **Visual design system and information hierarchy**: Add regression tests for every discovered defect.
+- **D4349** — For **Visual design system and information hierarchy**: Use property-based tests for invariants that span broad input ranges.
+- **D4350** — For **Visual design system and information hierarchy**: Test exact boundary cases rather than relying only on random examples.
+- **D4351** — For **Visual design system and information hierarchy**: Test invalid inputs as deliberately as valid inputs.
+- **D4352** — For **Visual design system and information hierarchy**: Test non-default configuration and origin settings.
+- **D4353** — For **Visual design system and information hierarchy**: Test very large inputs without converting them to unsafe numeric types.
+- **D4354** — For **Visual design system and information hierarchy**: Test the smallest supported runtime and the current supported runtime.
+- **D4355** — For **Visual design system and information hierarchy**: Keep test fixtures independent from production implementation details.
+- **D4356** — For **Visual design system and information hierarchy**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D4357** — For **Visual design system and information hierarchy**: Make the test command reproducible in local development and continuous integration.
+- **D4358** — For **Visual design system and information hierarchy**: Keep the subsystem usable when optional network services are unavailable.
+- **D4359** — For **Visual design system and information hierarchy**: Do not require an account or external service for core offline mathematics.
+- **D4360** — For **Visual design system and information hierarchy**: Treat network responses as untrusted data and validate them before use.
+- **D4361** — For **Visual design system and information hierarchy**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D4362** — For **Visual design system and information hierarchy**: Never retry a non-idempotent action without an idempotency strategy.
+- **D4363** — For **Visual design system and information hierarchy**: Do not send private user research or saved work to external services by default.
+- **D4364** — For **Visual design system and information hierarchy**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D4365** — For **Visual design system and information hierarchy**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D4366** — For **Visual design system and information hierarchy**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D4367** — For **Visual design system and information hierarchy**: Use least-privilege permissions for any connected service.
+- **D4368** — For **Visual design system and information hierarchy**: Escape untrusted text before inserting it into a document or user interface.
+- **D4369** — For **Visual design system and information hierarchy**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D4370** — For **Visual design system and information hierarchy**: Keep data retention and cleanup rules explicit.
+- **D4371** — For **Visual design system and information hierarchy**: Use accessible names for interactive controls.
+- **D4372** — For **Visual design system and information hierarchy**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D4373** — For **Visual design system and information hierarchy**: Show keyboard focus clearly without relying on colour alone.
+- **D4374** — For **Visual design system and information hierarchy**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D4375** — For **Visual design system and information hierarchy**: Respect reduced-motion preferences for nonessential animation.
+- **D4376** — For **Visual design system and information hierarchy**: Maintain readable contrast across the supported themes.
+- **D4377** — For **Visual design system and information hierarchy**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D4378** — For **Visual design system and information hierarchy**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D4379** — For **Visual design system and information hierarchy**: Keep controls large enough for reliable touch interaction.
+- **D4380** — For **Visual design system and information hierarchy**: Do not let overlays permanently obscure essential navigation or status.
+- **D4381** — For **Visual design system and information hierarchy**: Preserve user context when opening and closing detail panels.
+- **D4382** — For **Visual design system and information hierarchy**: Keep selection state separate from hover state.
+- **D4383** — For **Visual design system and information hierarchy**: Keep focus state separate from mathematical classification.
+- **D4384** — For **Visual design system and information hierarchy**: Make hit regions forgiving without changing the true underlying geometry.
+- **D4385** — For **Visual design system and information hierarchy**: Ensure zoom and camera changes do not change mathematical identity.
+- **D4386** — For **Visual design system and information hierarchy**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D4387** — For **Visual design system and information hierarchy**: Keep visual effects subordinate to the information they explain.
+- **D4388** — For **Visual design system and information hierarchy**: Use animation only when it communicates a meaningful state transition.
+- **D4389** — For **Visual design system and information hierarchy**: Provide a static or reduced-motion representation of animated information.
+- **D4390** — For **Visual design system and information hierarchy**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D4391** — For **Visual design system and information hierarchy**: Keep visual legends and scales consistent across related views.
+- **D4392** — For **Visual design system and information hierarchy**: Make every visual encoding traceable to a documented data field.
+- **D4393** — For **Visual design system and information hierarchy**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D4394** — For **Visual design system and information hierarchy**: Keep saved records independent from transient interface state.
+- **D4395** — For **Visual design system and information hierarchy**: Make export formats documented, versioned, and round-trip testable.
+- **D4396** — For **Visual design system and information hierarchy**: Include enough metadata in exports to reproduce the displayed result.
+- **D4397** — For **Visual design system and information hierarchy**: Do not silently overwrite a user's saved work.
+- **D4398** — For **Visual design system and information hierarchy**: Provide explicit conflict handling when two versions of a record differ.
+- **D4399** — For **Visual design system and information hierarchy**: Keep reference data separate from user-created data.
+- **D4400** — For **Visual design system and information hierarchy**: Record the source and retrieval date for external reference datasets.
+
+## 45. Error messages and recovery flows
+
+- **D4401** — For **Error messages and recovery flows**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D4402** — For **Error messages and recovery flows**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D4403** — For **Error messages and recovery flows**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D4404** — For **Error messages and recovery flows**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D4405** — For **Error messages and recovery flows**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D4406** — For **Error messages and recovery flows**: Document the invariant that must remain true before and after every operation.
+- **D4407** — For **Error messages and recovery flows**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D4408** — For **Error messages and recovery flows**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D4409** — For **Error messages and recovery flows**: Never infer a mathematical result from a visual pattern or colour.
+- **D4410** — For **Error messages and recovery flows**: Separate computation from presentation so the result can be tested without a user interface.
+- **D4411** — For **Error messages and recovery flows**: Give every public operation a stable, documented input and output contract.
+- **D4412** — For **Error messages and recovery flows**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D4413** — For **Error messages and recovery flows**: Validate configuration at the point it enters the subsystem.
+- **D4414** — For **Error messages and recovery flows**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D4415** — For **Error messages and recovery flows**: Make ordering rules explicit and independent of object iteration order.
+- **D4416** — For **Error messages and recovery flows**: Define how the subsystem behaves when its input is empty.
+- **D4417** — For **Error messages and recovery flows**: Define how the subsystem behaves when only one valid item exists.
+- **D4418** — For **Error messages and recovery flows**: Preserve source precision and provenance when values move between layers.
+- **D4419** — For **Error messages and recovery flows**: Never silently truncate a value, collection, or computation.
+- **D4420** — For **Error messages and recovery flows**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D4421** — For **Error messages and recovery flows**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D4422** — For **Error messages and recovery flows**: Expose a concise explanation of why an operation succeeded or failed.
+- **D4423** — For **Error messages and recovery flows**: Return structured errors that can be handled without parsing human-readable messages.
+- **D4424** — For **Error messages and recovery flows**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D4425** — For **Error messages and recovery flows**: Keep recovery paths available after a recoverable error.
+- **D4426** — For **Error messages and recovery flows**: Make expensive operations cancellable when cancellation is meaningful.
+- **D4427** — For **Error messages and recovery flows**: Do not publish partial output as a completed result.
+- **D4428** — For **Error messages and recovery flows**: Mark provisional results and show what remains to be verified.
+- **D4429** — For **Error messages and recovery flows**: Attach a version to persistent records whose interpretation may change.
+- **D4430** — For **Error messages and recovery flows**: Validate imported or externally supplied records against a schema before use.
+- **D4431** — For **Error messages and recovery flows**: Keep derived values reproducible from their canonical inputs.
+- **D4432** — For **Error messages and recovery flows**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D4433** — For **Error messages and recovery flows**: Cache only when the cache key includes every input that affects the result.
+- **D4434** — For **Error messages and recovery flows**: Invalidate cached results whenever a dependency changes.
+- **D4435** — For **Error messages and recovery flows**: Bound cache size and define an eviction policy.
+- **D4436** — For **Error messages and recovery flows**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D4437** — For **Error messages and recovery flows**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D4438** — For **Error messages and recovery flows**: Keep long-running work off the main interaction thread.
+- **D4439** — For **Error messages and recovery flows**: Report progress in units that correspond to actual completed work.
+- **D4440** — For **Error messages and recovery flows**: Make progress monotonic unless a restart is explicitly announced.
+- **D4441** — For **Error messages and recovery flows**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D4442** — For **Error messages and recovery flows**: Validate checkpoint integrity before resuming a task.
+- **D4443** — For **Error messages and recovery flows**: Ensure cancellation leaves persistent state consistent.
+- **D4444** — For **Error messages and recovery flows**: Use deterministic seeds for any algorithm that includes randomness.
+- **D4445** — For **Error messages and recovery flows**: Record algorithm name and version when results depend on implementation details.
+- **D4446** — For **Error messages and recovery flows**: Cross-check critical calculations with an independent implementation or identity.
+- **D4447** — For **Error messages and recovery flows**: Include known-answer test vectors for canonical cases.
+- **D4448** — For **Error messages and recovery flows**: Add regression tests for every discovered defect.
+- **D4449** — For **Error messages and recovery flows**: Use property-based tests for invariants that span broad input ranges.
+- **D4450** — For **Error messages and recovery flows**: Test exact boundary cases rather than relying only on random examples.
+- **D4451** — For **Error messages and recovery flows**: Test invalid inputs as deliberately as valid inputs.
+- **D4452** — For **Error messages and recovery flows**: Test non-default configuration and origin settings.
+- **D4453** — For **Error messages and recovery flows**: Test very large inputs without converting them to unsafe numeric types.
+- **D4454** — For **Error messages and recovery flows**: Test the smallest supported runtime and the current supported runtime.
+- **D4455** — For **Error messages and recovery flows**: Keep test fixtures independent from production implementation details.
+- **D4456** — For **Error messages and recovery flows**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D4457** — For **Error messages and recovery flows**: Make the test command reproducible in local development and continuous integration.
+- **D4458** — For **Error messages and recovery flows**: Keep the subsystem usable when optional network services are unavailable.
+- **D4459** — For **Error messages and recovery flows**: Do not require an account or external service for core offline mathematics.
+- **D4460** — For **Error messages and recovery flows**: Treat network responses as untrusted data and validate them before use.
+- **D4461** — For **Error messages and recovery flows**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D4462** — For **Error messages and recovery flows**: Never retry a non-idempotent action without an idempotency strategy.
+- **D4463** — For **Error messages and recovery flows**: Do not send private user research or saved work to external services by default.
+- **D4464** — For **Error messages and recovery flows**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D4465** — For **Error messages and recovery flows**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D4466** — For **Error messages and recovery flows**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D4467** — For **Error messages and recovery flows**: Use least-privilege permissions for any connected service.
+- **D4468** — For **Error messages and recovery flows**: Escape untrusted text before inserting it into a document or user interface.
+- **D4469** — For **Error messages and recovery flows**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D4470** — For **Error messages and recovery flows**: Keep data retention and cleanup rules explicit.
+- **D4471** — For **Error messages and recovery flows**: Use accessible names for interactive controls.
+- **D4472** — For **Error messages and recovery flows**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D4473** — For **Error messages and recovery flows**: Show keyboard focus clearly without relying on colour alone.
+- **D4474** — For **Error messages and recovery flows**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D4475** — For **Error messages and recovery flows**: Respect reduced-motion preferences for nonessential animation.
+- **D4476** — For **Error messages and recovery flows**: Maintain readable contrast across the supported themes.
+- **D4477** — For **Error messages and recovery flows**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D4478** — For **Error messages and recovery flows**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D4479** — For **Error messages and recovery flows**: Keep controls large enough for reliable touch interaction.
+- **D4480** — For **Error messages and recovery flows**: Do not let overlays permanently obscure essential navigation or status.
+- **D4481** — For **Error messages and recovery flows**: Preserve user context when opening and closing detail panels.
+- **D4482** — For **Error messages and recovery flows**: Keep selection state separate from hover state.
+- **D4483** — For **Error messages and recovery flows**: Keep focus state separate from mathematical classification.
+- **D4484** — For **Error messages and recovery flows**: Make hit regions forgiving without changing the true underlying geometry.
+- **D4485** — For **Error messages and recovery flows**: Ensure zoom and camera changes do not change mathematical identity.
+- **D4486** — For **Error messages and recovery flows**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D4487** — For **Error messages and recovery flows**: Keep visual effects subordinate to the information they explain.
+- **D4488** — For **Error messages and recovery flows**: Use animation only when it communicates a meaningful state transition.
+- **D4489** — For **Error messages and recovery flows**: Provide a static or reduced-motion representation of animated information.
+- **D4490** — For **Error messages and recovery flows**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D4491** — For **Error messages and recovery flows**: Keep visual legends and scales consistent across related views.
+- **D4492** — For **Error messages and recovery flows**: Make every visual encoding traceable to a documented data field.
+- **D4493** — For **Error messages and recovery flows**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D4494** — For **Error messages and recovery flows**: Keep saved records independent from transient interface state.
+- **D4495** — For **Error messages and recovery flows**: Make export formats documented, versioned, and round-trip testable.
+- **D4496** — For **Error messages and recovery flows**: Include enough metadata in exports to reproduce the displayed result.
+- **D4497** — For **Error messages and recovery flows**: Do not silently overwrite a user's saved work.
+- **D4498** — For **Error messages and recovery flows**: Provide explicit conflict handling when two versions of a record differ.
+- **D4499** — For **Error messages and recovery flows**: Keep reference data separate from user-created data.
+- **D4500** — For **Error messages and recovery flows**: Record the source and retrieval date for external reference datasets.
+
+## 46. Settings, preferences and personalisation
+
+- **D4501** — For **Settings, preferences and personalisation**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D4502** — For **Settings, preferences and personalisation**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D4503** — For **Settings, preferences and personalisation**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D4504** — For **Settings, preferences and personalisation**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D4505** — For **Settings, preferences and personalisation**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D4506** — For **Settings, preferences and personalisation**: Document the invariant that must remain true before and after every operation.
+- **D4507** — For **Settings, preferences and personalisation**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D4508** — For **Settings, preferences and personalisation**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D4509** — For **Settings, preferences and personalisation**: Never infer a mathematical result from a visual pattern or colour.
+- **D4510** — For **Settings, preferences and personalisation**: Separate computation from presentation so the result can be tested without a user interface.
+- **D4511** — For **Settings, preferences and personalisation**: Give every public operation a stable, documented input and output contract.
+- **D4512** — For **Settings, preferences and personalisation**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D4513** — For **Settings, preferences and personalisation**: Validate configuration at the point it enters the subsystem.
+- **D4514** — For **Settings, preferences and personalisation**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D4515** — For **Settings, preferences and personalisation**: Make ordering rules explicit and independent of object iteration order.
+- **D4516** — For **Settings, preferences and personalisation**: Define how the subsystem behaves when its input is empty.
+- **D4517** — For **Settings, preferences and personalisation**: Define how the subsystem behaves when only one valid item exists.
+- **D4518** — For **Settings, preferences and personalisation**: Preserve source precision and provenance when values move between layers.
+- **D4519** — For **Settings, preferences and personalisation**: Never silently truncate a value, collection, or computation.
+- **D4520** — For **Settings, preferences and personalisation**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D4521** — For **Settings, preferences and personalisation**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D4522** — For **Settings, preferences and personalisation**: Expose a concise explanation of why an operation succeeded or failed.
+- **D4523** — For **Settings, preferences and personalisation**: Return structured errors that can be handled without parsing human-readable messages.
+- **D4524** — For **Settings, preferences and personalisation**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D4525** — For **Settings, preferences and personalisation**: Keep recovery paths available after a recoverable error.
+- **D4526** — For **Settings, preferences and personalisation**: Make expensive operations cancellable when cancellation is meaningful.
+- **D4527** — For **Settings, preferences and personalisation**: Do not publish partial output as a completed result.
+- **D4528** — For **Settings, preferences and personalisation**: Mark provisional results and show what remains to be verified.
+- **D4529** — For **Settings, preferences and personalisation**: Attach a version to persistent records whose interpretation may change.
+- **D4530** — For **Settings, preferences and personalisation**: Validate imported or externally supplied records against a schema before use.
+- **D4531** — For **Settings, preferences and personalisation**: Keep derived values reproducible from their canonical inputs.
+- **D4532** — For **Settings, preferences and personalisation**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D4533** — For **Settings, preferences and personalisation**: Cache only when the cache key includes every input that affects the result.
+- **D4534** — For **Settings, preferences and personalisation**: Invalidate cached results whenever a dependency changes.
+- **D4535** — For **Settings, preferences and personalisation**: Bound cache size and define an eviction policy.
+- **D4536** — For **Settings, preferences and personalisation**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D4537** — For **Settings, preferences and personalisation**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D4538** — For **Settings, preferences and personalisation**: Keep long-running work off the main interaction thread.
+- **D4539** — For **Settings, preferences and personalisation**: Report progress in units that correspond to actual completed work.
+- **D4540** — For **Settings, preferences and personalisation**: Make progress monotonic unless a restart is explicitly announced.
+- **D4541** — For **Settings, preferences and personalisation**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D4542** — For **Settings, preferences and personalisation**: Validate checkpoint integrity before resuming a task.
+- **D4543** — For **Settings, preferences and personalisation**: Ensure cancellation leaves persistent state consistent.
+- **D4544** — For **Settings, preferences and personalisation**: Use deterministic seeds for any algorithm that includes randomness.
+- **D4545** — For **Settings, preferences and personalisation**: Record algorithm name and version when results depend on implementation details.
+- **D4546** — For **Settings, preferences and personalisation**: Cross-check critical calculations with an independent implementation or identity.
+- **D4547** — For **Settings, preferences and personalisation**: Include known-answer test vectors for canonical cases.
+- **D4548** — For **Settings, preferences and personalisation**: Add regression tests for every discovered defect.
+- **D4549** — For **Settings, preferences and personalisation**: Use property-based tests for invariants that span broad input ranges.
+- **D4550** — For **Settings, preferences and personalisation**: Test exact boundary cases rather than relying only on random examples.
+- **D4551** — For **Settings, preferences and personalisation**: Test invalid inputs as deliberately as valid inputs.
+- **D4552** — For **Settings, preferences and personalisation**: Test non-default configuration and origin settings.
+- **D4553** — For **Settings, preferences and personalisation**: Test very large inputs without converting them to unsafe numeric types.
+- **D4554** — For **Settings, preferences and personalisation**: Test the smallest supported runtime and the current supported runtime.
+- **D4555** — For **Settings, preferences and personalisation**: Keep test fixtures independent from production implementation details.
+- **D4556** — For **Settings, preferences and personalisation**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D4557** — For **Settings, preferences and personalisation**: Make the test command reproducible in local development and continuous integration.
+- **D4558** — For **Settings, preferences and personalisation**: Keep the subsystem usable when optional network services are unavailable.
+- **D4559** — For **Settings, preferences and personalisation**: Do not require an account or external service for core offline mathematics.
+- **D4560** — For **Settings, preferences and personalisation**: Treat network responses as untrusted data and validate them before use.
+- **D4561** — For **Settings, preferences and personalisation**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D4562** — For **Settings, preferences and personalisation**: Never retry a non-idempotent action without an idempotency strategy.
+- **D4563** — For **Settings, preferences and personalisation**: Do not send private user research or saved work to external services by default.
+- **D4564** — For **Settings, preferences and personalisation**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D4565** — For **Settings, preferences and personalisation**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D4566** — For **Settings, preferences and personalisation**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D4567** — For **Settings, preferences and personalisation**: Use least-privilege permissions for any connected service.
+- **D4568** — For **Settings, preferences and personalisation**: Escape untrusted text before inserting it into a document or user interface.
+- **D4569** — For **Settings, preferences and personalisation**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D4570** — For **Settings, preferences and personalisation**: Keep data retention and cleanup rules explicit.
+- **D4571** — For **Settings, preferences and personalisation**: Use accessible names for interactive controls.
+- **D4572** — For **Settings, preferences and personalisation**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D4573** — For **Settings, preferences and personalisation**: Show keyboard focus clearly without relying on colour alone.
+- **D4574** — For **Settings, preferences and personalisation**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D4575** — For **Settings, preferences and personalisation**: Respect reduced-motion preferences for nonessential animation.
+- **D4576** — For **Settings, preferences and personalisation**: Maintain readable contrast across the supported themes.
+- **D4577** — For **Settings, preferences and personalisation**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D4578** — For **Settings, preferences and personalisation**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D4579** — For **Settings, preferences and personalisation**: Keep controls large enough for reliable touch interaction.
+- **D4580** — For **Settings, preferences and personalisation**: Do not let overlays permanently obscure essential navigation or status.
+- **D4581** — For **Settings, preferences and personalisation**: Preserve user context when opening and closing detail panels.
+- **D4582** — For **Settings, preferences and personalisation**: Keep selection state separate from hover state.
+- **D4583** — For **Settings, preferences and personalisation**: Keep focus state separate from mathematical classification.
+- **D4584** — For **Settings, preferences and personalisation**: Make hit regions forgiving without changing the true underlying geometry.
+- **D4585** — For **Settings, preferences and personalisation**: Ensure zoom and camera changes do not change mathematical identity.
+- **D4586** — For **Settings, preferences and personalisation**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D4587** — For **Settings, preferences and personalisation**: Keep visual effects subordinate to the information they explain.
+- **D4588** — For **Settings, preferences and personalisation**: Use animation only when it communicates a meaningful state transition.
+- **D4589** — For **Settings, preferences and personalisation**: Provide a static or reduced-motion representation of animated information.
+- **D4590** — For **Settings, preferences and personalisation**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D4591** — For **Settings, preferences and personalisation**: Keep visual legends and scales consistent across related views.
+- **D4592** — For **Settings, preferences and personalisation**: Make every visual encoding traceable to a documented data field.
+- **D4593** — For **Settings, preferences and personalisation**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D4594** — For **Settings, preferences and personalisation**: Keep saved records independent from transient interface state.
+- **D4595** — For **Settings, preferences and personalisation**: Make export formats documented, versioned, and round-trip testable.
+- **D4596** — For **Settings, preferences and personalisation**: Include enough metadata in exports to reproduce the displayed result.
+- **D4597** — For **Settings, preferences and personalisation**: Do not silently overwrite a user's saved work.
+- **D4598** — For **Settings, preferences and personalisation**: Provide explicit conflict handling when two versions of a record differ.
+- **D4599** — For **Settings, preferences and personalisation**: Keep reference data separate from user-created data.
+- **D4600** — For **Settings, preferences and personalisation**: Record the source and retrieval date for external reference datasets.
+
+## 47. Privacy, security and local data boundaries
+
+- **D4601** — For **Privacy, security and local data boundaries**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D4602** — For **Privacy, security and local data boundaries**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D4603** — For **Privacy, security and local data boundaries**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D4604** — For **Privacy, security and local data boundaries**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D4605** — For **Privacy, security and local data boundaries**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D4606** — For **Privacy, security and local data boundaries**: Document the invariant that must remain true before and after every operation.
+- **D4607** — For **Privacy, security and local data boundaries**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D4608** — For **Privacy, security and local data boundaries**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D4609** — For **Privacy, security and local data boundaries**: Never infer a mathematical result from a visual pattern or colour.
+- **D4610** — For **Privacy, security and local data boundaries**: Separate computation from presentation so the result can be tested without a user interface.
+- **D4611** — For **Privacy, security and local data boundaries**: Give every public operation a stable, documented input and output contract.
+- **D4612** — For **Privacy, security and local data boundaries**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D4613** — For **Privacy, security and local data boundaries**: Validate configuration at the point it enters the subsystem.
+- **D4614** — For **Privacy, security and local data boundaries**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D4615** — For **Privacy, security and local data boundaries**: Make ordering rules explicit and independent of object iteration order.
+- **D4616** — For **Privacy, security and local data boundaries**: Define how the subsystem behaves when its input is empty.
+- **D4617** — For **Privacy, security and local data boundaries**: Define how the subsystem behaves when only one valid item exists.
+- **D4618** — For **Privacy, security and local data boundaries**: Preserve source precision and provenance when values move between layers.
+- **D4619** — For **Privacy, security and local data boundaries**: Never silently truncate a value, collection, or computation.
+- **D4620** — For **Privacy, security and local data boundaries**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D4621** — For **Privacy, security and local data boundaries**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D4622** — For **Privacy, security and local data boundaries**: Expose a concise explanation of why an operation succeeded or failed.
+- **D4623** — For **Privacy, security and local data boundaries**: Return structured errors that can be handled without parsing human-readable messages.
+- **D4624** — For **Privacy, security and local data boundaries**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D4625** — For **Privacy, security and local data boundaries**: Keep recovery paths available after a recoverable error.
+- **D4626** — For **Privacy, security and local data boundaries**: Make expensive operations cancellable when cancellation is meaningful.
+- **D4627** — For **Privacy, security and local data boundaries**: Do not publish partial output as a completed result.
+- **D4628** — For **Privacy, security and local data boundaries**: Mark provisional results and show what remains to be verified.
+- **D4629** — For **Privacy, security and local data boundaries**: Attach a version to persistent records whose interpretation may change.
+- **D4630** — For **Privacy, security and local data boundaries**: Validate imported or externally supplied records against a schema before use.
+- **D4631** — For **Privacy, security and local data boundaries**: Keep derived values reproducible from their canonical inputs.
+- **D4632** — For **Privacy, security and local data boundaries**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D4633** — For **Privacy, security and local data boundaries**: Cache only when the cache key includes every input that affects the result.
+- **D4634** — For **Privacy, security and local data boundaries**: Invalidate cached results whenever a dependency changes.
+- **D4635** — For **Privacy, security and local data boundaries**: Bound cache size and define an eviction policy.
+- **D4636** — For **Privacy, security and local data boundaries**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D4637** — For **Privacy, security and local data boundaries**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D4638** — For **Privacy, security and local data boundaries**: Keep long-running work off the main interaction thread.
+- **D4639** — For **Privacy, security and local data boundaries**: Report progress in units that correspond to actual completed work.
+- **D4640** — For **Privacy, security and local data boundaries**: Make progress monotonic unless a restart is explicitly announced.
+- **D4641** — For **Privacy, security and local data boundaries**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D4642** — For **Privacy, security and local data boundaries**: Validate checkpoint integrity before resuming a task.
+- **D4643** — For **Privacy, security and local data boundaries**: Ensure cancellation leaves persistent state consistent.
+- **D4644** — For **Privacy, security and local data boundaries**: Use deterministic seeds for any algorithm that includes randomness.
+- **D4645** — For **Privacy, security and local data boundaries**: Record algorithm name and version when results depend on implementation details.
+- **D4646** — For **Privacy, security and local data boundaries**: Cross-check critical calculations with an independent implementation or identity.
+- **D4647** — For **Privacy, security and local data boundaries**: Include known-answer test vectors for canonical cases.
+- **D4648** — For **Privacy, security and local data boundaries**: Add regression tests for every discovered defect.
+- **D4649** — For **Privacy, security and local data boundaries**: Use property-based tests for invariants that span broad input ranges.
+- **D4650** — For **Privacy, security and local data boundaries**: Test exact boundary cases rather than relying only on random examples.
+- **D4651** — For **Privacy, security and local data boundaries**: Test invalid inputs as deliberately as valid inputs.
+- **D4652** — For **Privacy, security and local data boundaries**: Test non-default configuration and origin settings.
+- **D4653** — For **Privacy, security and local data boundaries**: Test very large inputs without converting them to unsafe numeric types.
+- **D4654** — For **Privacy, security and local data boundaries**: Test the smallest supported runtime and the current supported runtime.
+- **D4655** — For **Privacy, security and local data boundaries**: Keep test fixtures independent from production implementation details.
+- **D4656** — For **Privacy, security and local data boundaries**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D4657** — For **Privacy, security and local data boundaries**: Make the test command reproducible in local development and continuous integration.
+- **D4658** — For **Privacy, security and local data boundaries**: Keep the subsystem usable when optional network services are unavailable.
+- **D4659** — For **Privacy, security and local data boundaries**: Do not require an account or external service for core offline mathematics.
+- **D4660** — For **Privacy, security and local data boundaries**: Treat network responses as untrusted data and validate them before use.
+- **D4661** — For **Privacy, security and local data boundaries**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D4662** — For **Privacy, security and local data boundaries**: Never retry a non-idempotent action without an idempotency strategy.
+- **D4663** — For **Privacy, security and local data boundaries**: Do not send private user research or saved work to external services by default.
+- **D4664** — For **Privacy, security and local data boundaries**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D4665** — For **Privacy, security and local data boundaries**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D4666** — For **Privacy, security and local data boundaries**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D4667** — For **Privacy, security and local data boundaries**: Use least-privilege permissions for any connected service.
+- **D4668** — For **Privacy, security and local data boundaries**: Escape untrusted text before inserting it into a document or user interface.
+- **D4669** — For **Privacy, security and local data boundaries**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D4670** — For **Privacy, security and local data boundaries**: Keep data retention and cleanup rules explicit.
+- **D4671** — For **Privacy, security and local data boundaries**: Use accessible names for interactive controls.
+- **D4672** — For **Privacy, security and local data boundaries**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D4673** — For **Privacy, security and local data boundaries**: Show keyboard focus clearly without relying on colour alone.
+- **D4674** — For **Privacy, security and local data boundaries**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D4675** — For **Privacy, security and local data boundaries**: Respect reduced-motion preferences for nonessential animation.
+- **D4676** — For **Privacy, security and local data boundaries**: Maintain readable contrast across the supported themes.
+- **D4677** — For **Privacy, security and local data boundaries**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D4678** — For **Privacy, security and local data boundaries**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D4679** — For **Privacy, security and local data boundaries**: Keep controls large enough for reliable touch interaction.
+- **D4680** — For **Privacy, security and local data boundaries**: Do not let overlays permanently obscure essential navigation or status.
+- **D4681** — For **Privacy, security and local data boundaries**: Preserve user context when opening and closing detail panels.
+- **D4682** — For **Privacy, security and local data boundaries**: Keep selection state separate from hover state.
+- **D4683** — For **Privacy, security and local data boundaries**: Keep focus state separate from mathematical classification.
+- **D4684** — For **Privacy, security and local data boundaries**: Make hit regions forgiving without changing the true underlying geometry.
+- **D4685** — For **Privacy, security and local data boundaries**: Ensure zoom and camera changes do not change mathematical identity.
+- **D4686** — For **Privacy, security and local data boundaries**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D4687** — For **Privacy, security and local data boundaries**: Keep visual effects subordinate to the information they explain.
+- **D4688** — For **Privacy, security and local data boundaries**: Use animation only when it communicates a meaningful state transition.
+- **D4689** — For **Privacy, security and local data boundaries**: Provide a static or reduced-motion representation of animated information.
+- **D4690** — For **Privacy, security and local data boundaries**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D4691** — For **Privacy, security and local data boundaries**: Keep visual legends and scales consistent across related views.
+- **D4692** — For **Privacy, security and local data boundaries**: Make every visual encoding traceable to a documented data field.
+- **D4693** — For **Privacy, security and local data boundaries**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D4694** — For **Privacy, security and local data boundaries**: Keep saved records independent from transient interface state.
+- **D4695** — For **Privacy, security and local data boundaries**: Make export formats documented, versioned, and round-trip testable.
+- **D4696** — For **Privacy, security and local data boundaries**: Include enough metadata in exports to reproduce the displayed result.
+- **D4697** — For **Privacy, security and local data boundaries**: Do not silently overwrite a user's saved work.
+- **D4698** — For **Privacy, security and local data boundaries**: Provide explicit conflict handling when two versions of a record differ.
+- **D4699** — For **Privacy, security and local data boundaries**: Keep reference data separate from user-created data.
+- **D4700** — For **Privacy, security and local data boundaries**: Record the source and retrieval date for external reference datasets.
+
+## 48. Automated unit and property testing
+
+- **D4701** — For **Automated unit and property testing**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D4702** — For **Automated unit and property testing**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D4703** — For **Automated unit and property testing**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D4704** — For **Automated unit and property testing**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D4705** — For **Automated unit and property testing**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D4706** — For **Automated unit and property testing**: Document the invariant that must remain true before and after every operation.
+- **D4707** — For **Automated unit and property testing**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D4708** — For **Automated unit and property testing**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D4709** — For **Automated unit and property testing**: Never infer a mathematical result from a visual pattern or colour.
+- **D4710** — For **Automated unit and property testing**: Separate computation from presentation so the result can be tested without a user interface.
+- **D4711** — For **Automated unit and property testing**: Give every public operation a stable, documented input and output contract.
+- **D4712** — For **Automated unit and property testing**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D4713** — For **Automated unit and property testing**: Validate configuration at the point it enters the subsystem.
+- **D4714** — For **Automated unit and property testing**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D4715** — For **Automated unit and property testing**: Make ordering rules explicit and independent of object iteration order.
+- **D4716** — For **Automated unit and property testing**: Define how the subsystem behaves when its input is empty.
+- **D4717** — For **Automated unit and property testing**: Define how the subsystem behaves when only one valid item exists.
+- **D4718** — For **Automated unit and property testing**: Preserve source precision and provenance when values move between layers.
+- **D4719** — For **Automated unit and property testing**: Never silently truncate a value, collection, or computation.
+- **D4720** — For **Automated unit and property testing**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D4721** — For **Automated unit and property testing**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D4722** — For **Automated unit and property testing**: Expose a concise explanation of why an operation succeeded or failed.
+- **D4723** — For **Automated unit and property testing**: Return structured errors that can be handled without parsing human-readable messages.
+- **D4724** — For **Automated unit and property testing**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D4725** — For **Automated unit and property testing**: Keep recovery paths available after a recoverable error.
+- **D4726** — For **Automated unit and property testing**: Make expensive operations cancellable when cancellation is meaningful.
+- **D4727** — For **Automated unit and property testing**: Do not publish partial output as a completed result.
+- **D4728** — For **Automated unit and property testing**: Mark provisional results and show what remains to be verified.
+- **D4729** — For **Automated unit and property testing**: Attach a version to persistent records whose interpretation may change.
+- **D4730** — For **Automated unit and property testing**: Validate imported or externally supplied records against a schema before use.
+- **D4731** — For **Automated unit and property testing**: Keep derived values reproducible from their canonical inputs.
+- **D4732** — For **Automated unit and property testing**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D4733** — For **Automated unit and property testing**: Cache only when the cache key includes every input that affects the result.
+- **D4734** — For **Automated unit and property testing**: Invalidate cached results whenever a dependency changes.
+- **D4735** — For **Automated unit and property testing**: Bound cache size and define an eviction policy.
+- **D4736** — For **Automated unit and property testing**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D4737** — For **Automated unit and property testing**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D4738** — For **Automated unit and property testing**: Keep long-running work off the main interaction thread.
+- **D4739** — For **Automated unit and property testing**: Report progress in units that correspond to actual completed work.
+- **D4740** — For **Automated unit and property testing**: Make progress monotonic unless a restart is explicitly announced.
+- **D4741** — For **Automated unit and property testing**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D4742** — For **Automated unit and property testing**: Validate checkpoint integrity before resuming a task.
+- **D4743** — For **Automated unit and property testing**: Ensure cancellation leaves persistent state consistent.
+- **D4744** — For **Automated unit and property testing**: Use deterministic seeds for any algorithm that includes randomness.
+- **D4745** — For **Automated unit and property testing**: Record algorithm name and version when results depend on implementation details.
+- **D4746** — For **Automated unit and property testing**: Cross-check critical calculations with an independent implementation or identity.
+- **D4747** — For **Automated unit and property testing**: Include known-answer test vectors for canonical cases.
+- **D4748** — For **Automated unit and property testing**: Add regression tests for every discovered defect.
+- **D4749** — For **Automated unit and property testing**: Use property-based tests for invariants that span broad input ranges.
+- **D4750** — For **Automated unit and property testing**: Test exact boundary cases rather than relying only on random examples.
+- **D4751** — For **Automated unit and property testing**: Test invalid inputs as deliberately as valid inputs.
+- **D4752** — For **Automated unit and property testing**: Test non-default configuration and origin settings.
+- **D4753** — For **Automated unit and property testing**: Test very large inputs without converting them to unsafe numeric types.
+- **D4754** — For **Automated unit and property testing**: Test the smallest supported runtime and the current supported runtime.
+- **D4755** — For **Automated unit and property testing**: Keep test fixtures independent from production implementation details.
+- **D4756** — For **Automated unit and property testing**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D4757** — For **Automated unit and property testing**: Make the test command reproducible in local development and continuous integration.
+- **D4758** — For **Automated unit and property testing**: Keep the subsystem usable when optional network services are unavailable.
+- **D4759** — For **Automated unit and property testing**: Do not require an account or external service for core offline mathematics.
+- **D4760** — For **Automated unit and property testing**: Treat network responses as untrusted data and validate them before use.
+- **D4761** — For **Automated unit and property testing**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D4762** — For **Automated unit and property testing**: Never retry a non-idempotent action without an idempotency strategy.
+- **D4763** — For **Automated unit and property testing**: Do not send private user research or saved work to external services by default.
+- **D4764** — For **Automated unit and property testing**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D4765** — For **Automated unit and property testing**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D4766** — For **Automated unit and property testing**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D4767** — For **Automated unit and property testing**: Use least-privilege permissions for any connected service.
+- **D4768** — For **Automated unit and property testing**: Escape untrusted text before inserting it into a document or user interface.
+- **D4769** — For **Automated unit and property testing**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D4770** — For **Automated unit and property testing**: Keep data retention and cleanup rules explicit.
+- **D4771** — For **Automated unit and property testing**: Use accessible names for interactive controls.
+- **D4772** — For **Automated unit and property testing**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D4773** — For **Automated unit and property testing**: Show keyboard focus clearly without relying on colour alone.
+- **D4774** — For **Automated unit and property testing**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D4775** — For **Automated unit and property testing**: Respect reduced-motion preferences for nonessential animation.
+- **D4776** — For **Automated unit and property testing**: Maintain readable contrast across the supported themes.
+- **D4777** — For **Automated unit and property testing**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D4778** — For **Automated unit and property testing**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D4779** — For **Automated unit and property testing**: Keep controls large enough for reliable touch interaction.
+- **D4780** — For **Automated unit and property testing**: Do not let overlays permanently obscure essential navigation or status.
+- **D4781** — For **Automated unit and property testing**: Preserve user context when opening and closing detail panels.
+- **D4782** — For **Automated unit and property testing**: Keep selection state separate from hover state.
+- **D4783** — For **Automated unit and property testing**: Keep focus state separate from mathematical classification.
+- **D4784** — For **Automated unit and property testing**: Make hit regions forgiving without changing the true underlying geometry.
+- **D4785** — For **Automated unit and property testing**: Ensure zoom and camera changes do not change mathematical identity.
+- **D4786** — For **Automated unit and property testing**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D4787** — For **Automated unit and property testing**: Keep visual effects subordinate to the information they explain.
+- **D4788** — For **Automated unit and property testing**: Use animation only when it communicates a meaningful state transition.
+- **D4789** — For **Automated unit and property testing**: Provide a static or reduced-motion representation of animated information.
+- **D4790** — For **Automated unit and property testing**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D4791** — For **Automated unit and property testing**: Keep visual legends and scales consistent across related views.
+- **D4792** — For **Automated unit and property testing**: Make every visual encoding traceable to a documented data field.
+- **D4793** — For **Automated unit and property testing**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D4794** — For **Automated unit and property testing**: Keep saved records independent from transient interface state.
+- **D4795** — For **Automated unit and property testing**: Make export formats documented, versioned, and round-trip testable.
+- **D4796** — For **Automated unit and property testing**: Include enough metadata in exports to reproduce the displayed result.
+- **D4797** — For **Automated unit and property testing**: Do not silently overwrite a user's saved work.
+- **D4798** — For **Automated unit and property testing**: Provide explicit conflict handling when two versions of a record differ.
+- **D4799** — For **Automated unit and property testing**: Keep reference data separate from user-created data.
+- **D4800** — For **Automated unit and property testing**: Record the source and retrieval date for external reference datasets.
+
+## 49. Browser integration and end-to-end testing
+
+- **D4801** — For **Browser integration and end-to-end testing**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D4802** — For **Browser integration and end-to-end testing**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D4803** — For **Browser integration and end-to-end testing**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D4804** — For **Browser integration and end-to-end testing**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D4805** — For **Browser integration and end-to-end testing**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D4806** — For **Browser integration and end-to-end testing**: Document the invariant that must remain true before and after every operation.
+- **D4807** — For **Browser integration and end-to-end testing**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D4808** — For **Browser integration and end-to-end testing**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D4809** — For **Browser integration and end-to-end testing**: Never infer a mathematical result from a visual pattern or colour.
+- **D4810** — For **Browser integration and end-to-end testing**: Separate computation from presentation so the result can be tested without a user interface.
+- **D4811** — For **Browser integration and end-to-end testing**: Give every public operation a stable, documented input and output contract.
+- **D4812** — For **Browser integration and end-to-end testing**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D4813** — For **Browser integration and end-to-end testing**: Validate configuration at the point it enters the subsystem.
+- **D4814** — For **Browser integration and end-to-end testing**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D4815** — For **Browser integration and end-to-end testing**: Make ordering rules explicit and independent of object iteration order.
+- **D4816** — For **Browser integration and end-to-end testing**: Define how the subsystem behaves when its input is empty.
+- **D4817** — For **Browser integration and end-to-end testing**: Define how the subsystem behaves when only one valid item exists.
+- **D4818** — For **Browser integration and end-to-end testing**: Preserve source precision and provenance when values move between layers.
+- **D4819** — For **Browser integration and end-to-end testing**: Never silently truncate a value, collection, or computation.
+- **D4820** — For **Browser integration and end-to-end testing**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D4821** — For **Browser integration and end-to-end testing**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D4822** — For **Browser integration and end-to-end testing**: Expose a concise explanation of why an operation succeeded or failed.
+- **D4823** — For **Browser integration and end-to-end testing**: Return structured errors that can be handled without parsing human-readable messages.
+- **D4824** — For **Browser integration and end-to-end testing**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D4825** — For **Browser integration and end-to-end testing**: Keep recovery paths available after a recoverable error.
+- **D4826** — For **Browser integration and end-to-end testing**: Make expensive operations cancellable when cancellation is meaningful.
+- **D4827** — For **Browser integration and end-to-end testing**: Do not publish partial output as a completed result.
+- **D4828** — For **Browser integration and end-to-end testing**: Mark provisional results and show what remains to be verified.
+- **D4829** — For **Browser integration and end-to-end testing**: Attach a version to persistent records whose interpretation may change.
+- **D4830** — For **Browser integration and end-to-end testing**: Validate imported or externally supplied records against a schema before use.
+- **D4831** — For **Browser integration and end-to-end testing**: Keep derived values reproducible from their canonical inputs.
+- **D4832** — For **Browser integration and end-to-end testing**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D4833** — For **Browser integration and end-to-end testing**: Cache only when the cache key includes every input that affects the result.
+- **D4834** — For **Browser integration and end-to-end testing**: Invalidate cached results whenever a dependency changes.
+- **D4835** — For **Browser integration and end-to-end testing**: Bound cache size and define an eviction policy.
+- **D4836** — For **Browser integration and end-to-end testing**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D4837** — For **Browser integration and end-to-end testing**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D4838** — For **Browser integration and end-to-end testing**: Keep long-running work off the main interaction thread.
+- **D4839** — For **Browser integration and end-to-end testing**: Report progress in units that correspond to actual completed work.
+- **D4840** — For **Browser integration and end-to-end testing**: Make progress monotonic unless a restart is explicitly announced.
+- **D4841** — For **Browser integration and end-to-end testing**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D4842** — For **Browser integration and end-to-end testing**: Validate checkpoint integrity before resuming a task.
+- **D4843** — For **Browser integration and end-to-end testing**: Ensure cancellation leaves persistent state consistent.
+- **D4844** — For **Browser integration and end-to-end testing**: Use deterministic seeds for any algorithm that includes randomness.
+- **D4845** — For **Browser integration and end-to-end testing**: Record algorithm name and version when results depend on implementation details.
+- **D4846** — For **Browser integration and end-to-end testing**: Cross-check critical calculations with an independent implementation or identity.
+- **D4847** — For **Browser integration and end-to-end testing**: Include known-answer test vectors for canonical cases.
+- **D4848** — For **Browser integration and end-to-end testing**: Add regression tests for every discovered defect.
+- **D4849** — For **Browser integration and end-to-end testing**: Use property-based tests for invariants that span broad input ranges.
+- **D4850** — For **Browser integration and end-to-end testing**: Test exact boundary cases rather than relying only on random examples.
+- **D4851** — For **Browser integration and end-to-end testing**: Test invalid inputs as deliberately as valid inputs.
+- **D4852** — For **Browser integration and end-to-end testing**: Test non-default configuration and origin settings.
+- **D4853** — For **Browser integration and end-to-end testing**: Test very large inputs without converting them to unsafe numeric types.
+- **D4854** — For **Browser integration and end-to-end testing**: Test the smallest supported runtime and the current supported runtime.
+- **D4855** — For **Browser integration and end-to-end testing**: Keep test fixtures independent from production implementation details.
+- **D4856** — For **Browser integration and end-to-end testing**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D4857** — For **Browser integration and end-to-end testing**: Make the test command reproducible in local development and continuous integration.
+- **D4858** — For **Browser integration and end-to-end testing**: Keep the subsystem usable when optional network services are unavailable.
+- **D4859** — For **Browser integration and end-to-end testing**: Do not require an account or external service for core offline mathematics.
+- **D4860** — For **Browser integration and end-to-end testing**: Treat network responses as untrusted data and validate them before use.
+- **D4861** — For **Browser integration and end-to-end testing**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D4862** — For **Browser integration and end-to-end testing**: Never retry a non-idempotent action without an idempotency strategy.
+- **D4863** — For **Browser integration and end-to-end testing**: Do not send private user research or saved work to external services by default.
+- **D4864** — For **Browser integration and end-to-end testing**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D4865** — For **Browser integration and end-to-end testing**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D4866** — For **Browser integration and end-to-end testing**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D4867** — For **Browser integration and end-to-end testing**: Use least-privilege permissions for any connected service.
+- **D4868** — For **Browser integration and end-to-end testing**: Escape untrusted text before inserting it into a document or user interface.
+- **D4869** — For **Browser integration and end-to-end testing**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D4870** — For **Browser integration and end-to-end testing**: Keep data retention and cleanup rules explicit.
+- **D4871** — For **Browser integration and end-to-end testing**: Use accessible names for interactive controls.
+- **D4872** — For **Browser integration and end-to-end testing**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D4873** — For **Browser integration and end-to-end testing**: Show keyboard focus clearly without relying on colour alone.
+- **D4874** — For **Browser integration and end-to-end testing**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D4875** — For **Browser integration and end-to-end testing**: Respect reduced-motion preferences for nonessential animation.
+- **D4876** — For **Browser integration and end-to-end testing**: Maintain readable contrast across the supported themes.
+- **D4877** — For **Browser integration and end-to-end testing**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D4878** — For **Browser integration and end-to-end testing**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D4879** — For **Browser integration and end-to-end testing**: Keep controls large enough for reliable touch interaction.
+- **D4880** — For **Browser integration and end-to-end testing**: Do not let overlays permanently obscure essential navigation or status.
+- **D4881** — For **Browser integration and end-to-end testing**: Preserve user context when opening and closing detail panels.
+- **D4882** — For **Browser integration and end-to-end testing**: Keep selection state separate from hover state.
+- **D4883** — For **Browser integration and end-to-end testing**: Keep focus state separate from mathematical classification.
+- **D4884** — For **Browser integration and end-to-end testing**: Make hit regions forgiving without changing the true underlying geometry.
+- **D4885** — For **Browser integration and end-to-end testing**: Ensure zoom and camera changes do not change mathematical identity.
+- **D4886** — For **Browser integration and end-to-end testing**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D4887** — For **Browser integration and end-to-end testing**: Keep visual effects subordinate to the information they explain.
+- **D4888** — For **Browser integration and end-to-end testing**: Use animation only when it communicates a meaningful state transition.
+- **D4889** — For **Browser integration and end-to-end testing**: Provide a static or reduced-motion representation of animated information.
+- **D4890** — For **Browser integration and end-to-end testing**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D4891** — For **Browser integration and end-to-end testing**: Keep visual legends and scales consistent across related views.
+- **D4892** — For **Browser integration and end-to-end testing**: Make every visual encoding traceable to a documented data field.
+- **D4893** — For **Browser integration and end-to-end testing**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D4894** — For **Browser integration and end-to-end testing**: Keep saved records independent from transient interface state.
+- **D4895** — For **Browser integration and end-to-end testing**: Make export formats documented, versioned, and round-trip testable.
+- **D4896** — For **Browser integration and end-to-end testing**: Include enough metadata in exports to reproduce the displayed result.
+- **D4897** — For **Browser integration and end-to-end testing**: Do not silently overwrite a user's saved work.
+- **D4898** — For **Browser integration and end-to-end testing**: Provide explicit conflict handling when two versions of a record differ.
+- **D4899** — For **Browser integration and end-to-end testing**: Keep reference data separate from user-created data.
+- **D4900** — For **Browser integration and end-to-end testing**: Record the source and retrieval date for external reference datasets.
+
+## 50. Release engineering, documentation and governance
+
+- **D4901** — For **Release engineering, documentation and governance**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D4902** — For **Release engineering, documentation and governance**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D4903** — For **Release engineering, documentation and governance**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D4904** — For **Release engineering, documentation and governance**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D4905** — For **Release engineering, documentation and governance**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D4906** — For **Release engineering, documentation and governance**: Document the invariant that must remain true before and after every operation.
+- **D4907** — For **Release engineering, documentation and governance**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D4908** — For **Release engineering, documentation and governance**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D4909** — For **Release engineering, documentation and governance**: Never infer a mathematical result from a visual pattern or colour.
+- **D4910** — For **Release engineering, documentation and governance**: Separate computation from presentation so the result can be tested without a user interface.
+- **D4911** — For **Release engineering, documentation and governance**: Give every public operation a stable, documented input and output contract.
+- **D4912** — For **Release engineering, documentation and governance**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D4913** — For **Release engineering, documentation and governance**: Validate configuration at the point it enters the subsystem.
+- **D4914** — For **Release engineering, documentation and governance**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D4915** — For **Release engineering, documentation and governance**: Make ordering rules explicit and independent of object iteration order.
+- **D4916** — For **Release engineering, documentation and governance**: Define how the subsystem behaves when its input is empty.
+- **D4917** — For **Release engineering, documentation and governance**: Define how the subsystem behaves when only one valid item exists.
+- **D4918** — For **Release engineering, documentation and governance**: Preserve source precision and provenance when values move between layers.
+- **D4919** — For **Release engineering, documentation and governance**: Never silently truncate a value, collection, or computation.
+- **D4920** — For **Release engineering, documentation and governance**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D4921** — For **Release engineering, documentation and governance**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D4922** — For **Release engineering, documentation and governance**: Expose a concise explanation of why an operation succeeded or failed.
+- **D4923** — For **Release engineering, documentation and governance**: Return structured errors that can be handled without parsing human-readable messages.
+- **D4924** — For **Release engineering, documentation and governance**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D4925** — For **Release engineering, documentation and governance**: Keep recovery paths available after a recoverable error.
+- **D4926** — For **Release engineering, documentation and governance**: Make expensive operations cancellable when cancellation is meaningful.
+- **D4927** — For **Release engineering, documentation and governance**: Do not publish partial output as a completed result.
+- **D4928** — For **Release engineering, documentation and governance**: Mark provisional results and show what remains to be verified.
+- **D4929** — For **Release engineering, documentation and governance**: Attach a version to persistent records whose interpretation may change.
+- **D4930** — For **Release engineering, documentation and governance**: Validate imported or externally supplied records against a schema before use.
+- **D4931** — For **Release engineering, documentation and governance**: Keep derived values reproducible from their canonical inputs.
+- **D4932** — For **Release engineering, documentation and governance**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D4933** — For **Release engineering, documentation and governance**: Cache only when the cache key includes every input that affects the result.
+- **D4934** — For **Release engineering, documentation and governance**: Invalidate cached results whenever a dependency changes.
+- **D4935** — For **Release engineering, documentation and governance**: Bound cache size and define an eviction policy.
+- **D4936** — For **Release engineering, documentation and governance**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D4937** — For **Release engineering, documentation and governance**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D4938** — For **Release engineering, documentation and governance**: Keep long-running work off the main interaction thread.
+- **D4939** — For **Release engineering, documentation and governance**: Report progress in units that correspond to actual completed work.
+- **D4940** — For **Release engineering, documentation and governance**: Make progress monotonic unless a restart is explicitly announced.
+- **D4941** — For **Release engineering, documentation and governance**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D4942** — For **Release engineering, documentation and governance**: Validate checkpoint integrity before resuming a task.
+- **D4943** — For **Release engineering, documentation and governance**: Ensure cancellation leaves persistent state consistent.
+- **D4944** — For **Release engineering, documentation and governance**: Use deterministic seeds for any algorithm that includes randomness.
+- **D4945** — For **Release engineering, documentation and governance**: Record algorithm name and version when results depend on implementation details.
+- **D4946** — For **Release engineering, documentation and governance**: Cross-check critical calculations with an independent implementation or identity.
+- **D4947** — For **Release engineering, documentation and governance**: Include known-answer test vectors for canonical cases.
+- **D4948** — For **Release engineering, documentation and governance**: Add regression tests for every discovered defect.
+- **D4949** — For **Release engineering, documentation and governance**: Use property-based tests for invariants that span broad input ranges.
+- **D4950** — For **Release engineering, documentation and governance**: Test exact boundary cases rather than relying only on random examples.
+- **D4951** — For **Release engineering, documentation and governance**: Test invalid inputs as deliberately as valid inputs.
+- **D4952** — For **Release engineering, documentation and governance**: Test non-default configuration and origin settings.
+- **D4953** — For **Release engineering, documentation and governance**: Test very large inputs without converting them to unsafe numeric types.
+- **D4954** — For **Release engineering, documentation and governance**: Test the smallest supported runtime and the current supported runtime.
+- **D4955** — For **Release engineering, documentation and governance**: Keep test fixtures independent from production implementation details.
+- **D4956** — For **Release engineering, documentation and governance**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D4957** — For **Release engineering, documentation and governance**: Make the test command reproducible in local development and continuous integration.
+- **D4958** — For **Release engineering, documentation and governance**: Keep the subsystem usable when optional network services are unavailable.
+- **D4959** — For **Release engineering, documentation and governance**: Do not require an account or external service for core offline mathematics.
+- **D4960** — For **Release engineering, documentation and governance**: Treat network responses as untrusted data and validate them before use.
+- **D4961** — For **Release engineering, documentation and governance**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D4962** — For **Release engineering, documentation and governance**: Never retry a non-idempotent action without an idempotency strategy.
+- **D4963** — For **Release engineering, documentation and governance**: Do not send private user research or saved work to external services by default.
+- **D4964** — For **Release engineering, documentation and governance**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D4965** — For **Release engineering, documentation and governance**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D4966** — For **Release engineering, documentation and governance**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D4967** — For **Release engineering, documentation and governance**: Use least-privilege permissions for any connected service.
+- **D4968** — For **Release engineering, documentation and governance**: Escape untrusted text before inserting it into a document or user interface.
+- **D4969** — For **Release engineering, documentation and governance**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D4970** — For **Release engineering, documentation and governance**: Keep data retention and cleanup rules explicit.
+- **D4971** — For **Release engineering, documentation and governance**: Use accessible names for interactive controls.
+- **D4972** — For **Release engineering, documentation and governance**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D4973** — For **Release engineering, documentation and governance**: Show keyboard focus clearly without relying on colour alone.
+- **D4974** — For **Release engineering, documentation and governance**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D4975** — For **Release engineering, documentation and governance**: Respect reduced-motion preferences for nonessential animation.
+- **D4976** — For **Release engineering, documentation and governance**: Maintain readable contrast across the supported themes.
+- **D4977** — For **Release engineering, documentation and governance**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D4978** — For **Release engineering, documentation and governance**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D4979** — For **Release engineering, documentation and governance**: Keep controls large enough for reliable touch interaction.
+- **D4980** — For **Release engineering, documentation and governance**: Do not let overlays permanently obscure essential navigation or status.
+- **D4981** — For **Release engineering, documentation and governance**: Preserve user context when opening and closing detail panels.
+- **D4982** — For **Release engineering, documentation and governance**: Keep selection state separate from hover state.
+- **D4983** — For **Release engineering, documentation and governance**: Keep focus state separate from mathematical classification.
+- **D4984** — For **Release engineering, documentation and governance**: Make hit regions forgiving without changing the true underlying geometry.
+- **D4985** — For **Release engineering, documentation and governance**: Ensure zoom and camera changes do not change mathematical identity.
+- **D4986** — For **Release engineering, documentation and governance**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D4987** — For **Release engineering, documentation and governance**: Keep visual effects subordinate to the information they explain.
+- **D4988** — For **Release engineering, documentation and governance**: Use animation only when it communicates a meaningful state transition.
+- **D4989** — For **Release engineering, documentation and governance**: Provide a static or reduced-motion representation of animated information.
+- **D4990** — For **Release engineering, documentation and governance**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D4991** — For **Release engineering, documentation and governance**: Keep visual legends and scales consistent across related views.
+- **D4992** — For **Release engineering, documentation and governance**: Make every visual encoding traceable to a documented data field.
+- **D4993** — For **Release engineering, documentation and governance**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D4994** — For **Release engineering, documentation and governance**: Keep saved records independent from transient interface state.
+- **D4995** — For **Release engineering, documentation and governance**: Make export formats documented, versioned, and round-trip testable.
+- **D4996** — For **Release engineering, documentation and governance**: Include enough metadata in exports to reproduce the displayed result.
+- **D4997** — For **Release engineering, documentation and governance**: Do not silently overwrite a user's saved work.
+- **D4998** — For **Release engineering, documentation and governance**: Provide explicit conflict handling when two versions of a record differ.
+- **D4999** — For **Release engineering, documentation and governance**: Keep reference data separate from user-created data.
+- **D5000** — For **Release engineering, documentation and governance**: Record the source and retrieval date for external reference datasets.
+
