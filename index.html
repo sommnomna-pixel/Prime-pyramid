@@ -86,7 +86,7 @@ button,input,select{min-height:40px}
 <label>Relationship overlay<select id="relationshipMode"><option value="off">Off</option><option value="quadratic" selected>Quadratic column</option><option value="residue">Same residue mod 30</option><option value="twin">Twin-prime neighbours ±2</option><option value="constellation">Constellation offsets +2, +6</option><option value="constellation-map">Prime constellation lens · verified links</option><option value="all">All relationships</option></select></label>
 <label>Track overlay<select id="track"><option value="all">All numbers</option><option value="column">Selected vertical column</option><option value="6:1">Prime candidates · mod 6 = 1</option><option value="6:5">Prime candidates · mod 6 = 5</option><option value="30:1">Wheel 30 · remainder 1</option><option value="30:7">Wheel 30 · remainder 7</option><option value="30:11">Wheel 30 · remainder 11</option><option value="30:13">Wheel 30 · remainder 13</option><option value="30:17">Wheel 30 · remainder 17</option><option value="30:19">Wheel 30 · remainder 19</option><option value="30:23">Wheel 30 · remainder 23</option><option value="30:29">Wheel 30 · remainder 29</option></select></label>
 <button id="searchMode" aria-pressed="false">Search mode: OFF</button>
-<label>Trail strategy <select id="trailStrategy"><option value="column">Fixed quadratic column</option><option value="prime-rich">Prime-rich route</option><option value="twin">Twin-prime route (+2)</option><option value="triplet">Prime triplet route (+2, +6)</option><option value="alignment">Multi-track prime alignment</option><option value="discovered-pair">Discovered relationship pair</option><option value="discovered-triple">Discovered relationship triple</option><option value="adaptive">Adaptive learning search</option></select></label>
+<label>Trail strategy <select id="trailStrategy"><option value="column">Fixed quadratic column</option><option value="prime-rich">Prime-rich route</option><option value="twin">Twin-prime route (+2)</option><option value="triplet">Prime triplet route (+2, +6)</option><option value="alignment">Multi-track prime alignment</option><option value="discovered-pair">Discovered relationship pair</option><option value="discovered-triple">Discovered relationship triple</option><option value="adaptive">Adaptive learning search</option><option value="constellation-hunt">Verified constellation explorer</option></select></label>
 <label>Trail column <input id="trailColumn" type="number" value="27" step="1" style="width:72px"></label>
 <label>Autopilot speed <select id="trailSpeed"><option value="1400">Slow</option><option value="850" selected>Normal</option><option value="450">Fast</option></select></label>
 <button id="trailStart">Follow trail</button><button id="trailStop" disabled>Stop</button><label class="soundControl" title="Subtle synthesized chimes for selections and confirmed discoveries"><input id="soundEnabled" type="checkbox" checked style="accent-color:#ffd166"> Ethereal sound</label><label>Sound level<input id="soundVolume" type="range" min="0" max="100" value="28" style="width:82px"></label>
@@ -261,6 +261,7 @@ function build(){
 let searchMode=false;const searchScoreCache=new Map();let trailTimer=null,trailRunId=0,trailTier=1,trailColumn=27,trailStrategy='column';
 const testedCandidates=new Map();
 const trailPath=[],trailHistory=[],discoveryParticles=[];let meteorFlight=null;const meteorSparks=[];
+let constellationTrailVisited=new Set(),constellationTrailLog=[],constellationTrailLast=null;
 function burstDiscovery(x,y){
  const count=34;
  for(let i=0;i<count;i++){const a=Math.PI*2*i/count+(Math.random()-.5)*.16,speed=0.7+Math.random()*3.1;
@@ -399,6 +400,17 @@ function adaptiveRouteChoice(r){
  return best;
 }
 function routeChoice(r,strategy,baseCol){
+ if(strategy==='constellation-hunt'){
+  const floor=origin+6*(r-1)*(r-1),edges=getVerifiedConstellationEdges();
+  for(const edge of edges){
+   const key=[edge.kind,edge.a,edge.b,edge.c||0].join(':');
+   if(constellationTrailVisited.has(key)||edge.a<Math.max(floor,selected))continue;
+   const a=address(edge.a);if(!a||a.r<r)continue;
+   const c=a.slot-(6*a.r-3);
+   return {c,offsets:[0],ns:edge.c?[edge.a,edge.b,edge.c]:[edge.a,edge.b],score:edge.c?3:2,tier:a.r,edgeKey:key,edgeKind:edge.kind,anchor:edge.a};
+  }
+  return null;
+ }
  if(strategy==='adaptive')return adaptiveRouteChoice(r);
  if(strategy==='discovered-triple'){
   if(!discoveredTriple)return null;
@@ -892,6 +904,7 @@ function startTrail(){
  document.getElementById('trailColumn').value=trailColumn;
  trailStrategy=document.getElementById('trailStrategy').value;
  trailTier=Math.max(1,address(selected)?.r||1);
+ if(trailStrategy==='constellation-hunt'){constellationTrailVisited=new Set();constellationTrailLast=null;constellationTrailLog=[];}
  const first=routeChoice(trailTier,trailStrategy,trailColumn);
  if(!first){trailSetStatus(`No eligible ${trailStrategy} route at tier ${trailTier}. Try another starting tier or column.`);return}
  searchMode=true;const sb=document.getElementById('searchMode');sb.textContent='Search mode: ON';sb.setAttribute('aria-pressed','true');sb.style.background='#123e55';document.getElementById('searchLegend').style.display='block';
@@ -904,8 +917,9 @@ function startTrail(){
   // viewport; absolute tier arithmetic and exact primality tests continue.
 
   const choice=routeChoice(trailTier,trailStrategy,trailColumn);
-  if(!choice){trailSetStatus(`Tier ${trailTier}: no qualifying location on this route. Advancing…`);trailTier++;trailTimer=setTimeout(advance,delay());return}
-  const pt=trailPoint(choice.c,trailTier);
+  if(!choice){if(trailStrategy==='constellation-hunt'){const message='Constellation explorer finished: no further verified twin/triplet links remain ahead in the currently loaded range. Expand the pyramid range or add more exact-tested primes to continue.';stopTrail(message);return}trailSetStatus(`Tier ${trailTier}: no qualifying location on this route. Advancing…`);trailTier++;trailTimer=setTimeout(advance,delay());return}
+  const routeTier=choice.tier||trailTier;
+  const pt=trailPoint(choice.c,routeTier);
   if(!pt){trailTier++;trailTimer=setTimeout(advance,delay());return}
   focusPoint={x:pt.x,y:pt.y,z:pt.z};document.getElementById('viewMode').value='location';
   selectedCol=choice.c;
@@ -919,7 +933,16 @@ function startTrail(){
   const previous=trailPath.length?trailPath[trailPath.length-1]:{x:pt.x,y:pt.y,z:pt.z};
   meteorFlight={from:{...previous},to:{x:pt.x,y:pt.y,z:pt.z},start:performance.now(),duration:Math.max(260,delay()*.92)};
   trailPath.push({x:pt.x,y:pt.y,z:pt.z});
-  if(trailStrategy==='alignment'&&choice.ns.length>1){for(const n of choice.ns.slice(1)){const a=address(n),c=(a.slot-1)-(6*a.r-3),q=trailPoint(c,a.r);if(q)trailPath.push({x:q.x,y:q.y,z:q.z})}}
+  if((trailStrategy==='alignment'||trailStrategy==='constellation-hunt')&&choice.ns.length>1){for(const n of choice.ns.slice(1)){const a=address(n),c=(a.slot-1)-(6*a.r-3),q=trailPoint(c,a.r);if(q)trailPath.push({x:q.x,y:q.y,z:q.z})}}
+  if(trailStrategy==='constellation-hunt'){
+   constellationTrailVisited.add(choice.edgeKey);
+   const gap=constellationTrailLast===null?null:choice.anchor-constellationTrailLast;
+   constellationTrailLog.push({kind:choice.edgeKind,anchor:choice.anchor,members:choice.ns.slice(),gap,tier:routeTier,at:new Date().toISOString()});
+   if(constellationTrailLog.length>500)constellationTrailLog.splice(0,constellationTrailLog.length-500);
+   try{localStorage.setItem('primePyramidConstellationTrail',JSON.stringify(constellationTrailLog))}catch(e){}
+   window.ppConstellationTrailSummary={visited:constellationTrailVisited.size,log:constellationTrailLog.slice(),lastGap:gap};
+   constellationTrailLast=choice.anchor;
+  }
   if(trailPath.length>1200)trailPath.splice(0,trailPath.length-1200);
   selected=pt.n;document.getElementById('find').value=pt.n;
   // Lightweight selection update: avoid running the full analytical report at every autopilot tick.
@@ -939,8 +962,10 @@ function startTrail(){
   }
   playEthereal(found.length?'prime':'select');
   const detail=results.map(x=>`${x.n.toLocaleString()}: ${x.result}`).join(' · ');
-  trailSetStatus(`Tier ${trailTier.toLocaleString()} · ${trailStrategy} · column ${choice.c} · rolling view ${pt.virtualTier}/${T} · ${detail}${found.length?' — PRIME FOUND':''}${relationship?' · '+relationship.toUpperCase()+' DISCOVERED':''}. ${trailTests.toLocaleString()} new exact tests this run; ${testedCandidates.size.toLocaleString()} cached results retained.`);
-  draw();trailTier++;trailTimer=setTimeout(advance,delay());
+  const lastConstellation=constellationTrailLog[constellationTrailLog.length-1];
+  const constellationNote=trailStrategy==='constellation-hunt'?` · VERIFIED ${choice.edgeKind.toUpperCase()} · ${constellationTrailLog.length} links visited · ${lastConstellation.gap===null?'first link':`anchor gap ${lastConstellation.gap.toLocaleString()}`}`:'';
+  trailSetStatus(`Tier ${routeTier.toLocaleString()} · ${trailStrategy} · column ${choice.c} · rolling view ${pt.virtualTier}/${T} · ${detail}${found.length?' — PRIME FOUND':''}${relationship?' · '+relationship.toUpperCase()+' DISCOVERED':''}${constellationNote}. ${trailTests.toLocaleString()} new exact tests this run; ${testedCandidates.size.toLocaleString()} cached results retained.`);
+  draw();trailTier=trailStrategy==='constellation-hunt'?routeTier:routeTier+1;trailTimer=setTimeout(advance,delay());
  };
  trailSetStatus(`Autopilot engaged · ${trailStrategy} route · starting at tier ${trailTier}.`);
  advance();
@@ -1741,7 +1766,7 @@ button{min-height:42px}
  btn.title='Search ahead for a suitable starting position for the selected autopilot strategy';
  let note=document.getElementById('trailStartHelp');
  if(!note){note=document.createElement('div');note.id='trailStartHelp';note.style.cssText='flex:1 1 100%;padding:9px 11px;border:1px solid #365474;border-radius:10px;background:#0a192a;color:#bcd2e9;font-size:12px;line-height:1.45';btn.insertAdjacentElement('afterend',note)}
- note.textContent='Choose a trail strategy, then tap Find a good starting point. The app checks the next 90 tiers and moves to a suggested launch position.';
+ note.textContent='Choose a trail strategy, then tap Find a good starting point. The app checks the next 90 tiers and moves to a suggested launch position. Verified constellation explorer follows exact-tested twin/triplet links and records distances between successive anchors.';
  btn.addEventListener('click',()=>{
   if(typeof window.ppFindStartPoint!=='function'){note.textContent='The starting-point helper did not load. Reload the page and try again.';return}
   if(start.disabled){note.textContent='Stop the current autopilot before choosing a new starting point.';return}
