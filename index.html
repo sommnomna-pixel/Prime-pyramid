@@ -541,6 +541,44 @@ window.ppMersenneAddressCore=(()=>{
  return Object.freeze({address,bitLength,scientific,MAX_EXPONENT});
 })();
 </script>
+<script id="prime-constellation-core">
+/* Exact finite prime-pair/triplet enumeration over supplied verified-prime data. */
+window.ppConstellationCore=(()=>{
+ 'use strict';
+ function normalise(values,min=1,max=Number.MAX_SAFE_INTEGER){
+  if(!Array.isArray(values)||!Number.isSafeInteger(min)||!Number.isSafeInteger(max)||min<1||max<min)throw new TypeError('invalid constellation input');
+  const set=new Set();
+  for(const value of values){if(!Number.isSafeInteger(value)||value<1)throw new TypeError('prime values must be positive safe integers');if(value>=min&&value<=max)set.add(value)}
+  return [...set].sort((a,b)=>a-b);
+ }
+ function enumerate(values,min=1,max=Number.MAX_SAFE_INTEGER){
+  const verified=new Set(normalise(values,min,max)),ordered=[...verified],edges=[];
+  for(const p of ordered){
+   if(p+2<=max&&verified.has(p+2))edges.push({a:p,b:p+2,kind:'twin'});
+   if(p+6<=max&&verified.has(p+2)&&verified.has(p+6))edges.push({a:p,b:p+2,c:p+6,kind:'tripletA'});
+   if(p+6<=max&&verified.has(p+4)&&verified.has(p+6))edges.push({a:p,b:p+4,c:p+6,kind:'tripletB'});
+  }
+  return edges;
+ }
+ function classify(selected,knownValues=[]){
+  const all=new Set(normalise(knownValues));
+  for(const p of normalise(selected))all.add(p);
+  let twin=false,tripletA=false,tripletB=false;
+  for(const n of selected){
+   if(all.has(n+2)||all.has(n-2))twin=true;
+   if(all.has(n+2)&&all.has(n+6))tripletA=true;
+   if(all.has(n+4)&&all.has(n+6))tripletB=true;
+   if(all.has(n-4)&&all.has(n-6))tripletA=true;
+   if(all.has(n-2)&&all.has(n-6))tripletB=true;
+  }
+  if(tripletA&&tripletB)return 'prime triplets (both patterns)';
+  if(tripletA)return 'prime triplet (+2, +6)';
+  if(tripletB)return 'prime triplet (+4, +6)';
+  return twin?'twin-prime pair':null;
+ }
+ return Object.freeze({normalise,enumerate,classify});
+})();
+</script>
 <script id="prime-relationship-core">
 /* Typed relationship graph data for selection, cross-highlighting and the future 3D inspector. */
 window.ppRelationshipCore=(()=>{
@@ -675,20 +713,8 @@ function burstDiscovery(x,y){
  if(discoveryParticles.length>260)discoveryParticles.splice(0,discoveryParticles.length-260);
 }
 function classifyPrimeRelationship(primes){
- const all=new Set([...testedCandidates].filter(([,v])=>v==='prime').map(([n])=>n));
- for(const p of primes)all.add(p);
- let twin=false,tripletA=false,tripletB=false;
- for(const n of primes){
-  if(all.has(n+2)||all.has(n-2))twin=true;
-  if(all.has(n+2)&&all.has(n+6))tripletA=true;
-  if(all.has(n+4)&&all.has(n+6))tripletB=true;
-  if(all.has(n-4)&&all.has(n-6))tripletA=true;
-  if(all.has(n-2)&&all.has(n-6))tripletB=true;
- }
- if(tripletA&&tripletB)return 'prime triplets (both patterns)';
- if(tripletA)return 'prime triplet (+2, +6)';
- if(tripletB)return 'prime triplet (+4, +6)';
- return twin?'twin-prime pair':null;
+ const known=[...testedCandidates].filter(([,v])=>v==='prime').map(([n])=>n);
+ return window.ppConstellationCore.classify(primes,known);
 }
 let constellationCacheKey='',constellationCacheEdges=[];
 function getVerifiedConstellationEdges(){
@@ -697,12 +723,7 @@ function getVerifiedConstellationEdges(){
  const verified=new Set();
  if(primeFlags){for(const p of primes)if(p>=origin&&p<=maxN)verified.add(p)}
  for(const [n,result] of testedCandidates)if(result==='prime'&&n>=origin&&n<=maxN)verified.add(n);
- const ordered=[...verified].sort((a,b)=>a-b),edges=[];
- for(const p of ordered){
-  if(p+2<=maxN&&verified.has(p+2))edges.push({a:p,b:p+2,kind:'twin'});
-  if(p+6<=maxN&&verified.has(p+2)&&verified.has(p+6))edges.push({a:p,b:p+2,c:p+6,kind:'tripletA'});
-  if(p+6<=maxN&&verified.has(p+4)&&verified.has(p+6))edges.push({a:p,b:p+4,c:p+6,kind:'tripletB'});
- }
+ const edges=window.ppConstellationCore.enumerate([...verified],origin,maxN);
  constellationCacheKey=key;constellationCacheEdges=edges;return edges;
 }
 function burstRelationship(x,y,kind){
