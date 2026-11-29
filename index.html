@@ -1631,23 +1631,10 @@ window.ppLocateIntegerWindow=function(n){
    $('rlOutput').textContent='Please enter a valid integer origin, column and unique integer offsets.';return;
   }
   const primes=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97];
-  const k=offsets.length, rows=[];let singular=1,admissible=true;
-  for(const p of primes){
-   const roots=new Set();
-   for(let r=0;r<p;r++){
-    let hit=false;
-    for(const d of offsets){
-     const n=window.ppArithmeticCore.mod(window.ppArithmeticCore.quadraticPolynomialValue(r,Number(c)+d,A),p);
-     if(n===0){hit=true;break;}
-    }
-    if(hit)roots.add(r);
-   }
-   const rho=roots.size, localAllowed=p-rho;
-   const factor=localAllowed===0?0:(1-rho/p)/Math.pow(1-1/p,k);
-   if(localAllowed===0)admissible=false;
-   singular*=factor;
-   rows.push(`p=${String(p).padStart(2)}  forbidden tier residues ρ=${String(rho).padStart(2)}  allowed=${String(localAllowed).padStart(2)}  local factor=${factor.toFixed(6)}`);
-  }
+  const k=offsets.length;
+  const residueProfile=window.ppArithmeticCore.quadraticResidueProfile(c,A,primes,offsets);
+  const singular=residueProfile.singularProduct,admissible=residueProfile.admissible;
+  const rows=residueProfile.records.map(record=>`p=${String(record.modulus).padStart(2)}  forbidden tier residues ρ=${String(record.roots.length).padStart(2)}  allowed=${String(record.allowed).padStart(2)}  local factor=${record.localFactor.toFixed(6)}`);
   const originResidue=((A%30)+30)%30;
   const profile={
    version:'2.3',origin:A,column:c,offsets,primeCount:k,smallPrimeCutoff:97,
