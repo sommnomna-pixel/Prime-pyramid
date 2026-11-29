@@ -514,7 +514,7 @@ test('relationship graph links a selection to its track, prime neighbours, facto
   const window = {};
   const context = { window, Number, BigInt, Math, Object, String, Set, Map, Array };
   for (const id of ids) {
-    const match = html.match(new RegExp('<script id="' + id + '">([\\s\\S]*?)<\\/script>'));
+    const match = html.match(new RegExp('<script id="' + id + '">([\s\S]*?)<\/script>'));
     assert.ok(match, `expected ${id}`);
     vm.runInNewContext(match[1], context);
   }
