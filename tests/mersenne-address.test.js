@@ -241,7 +241,8 @@ test('production Pratt certificates verify recursively and reject tampering', ()
     assert.equal(certificate.n, prime.toString());
     assert.equal(core.verifyPrattCertificate(certificate), true, `valid Pratt certificate for ${prime}`);
     const altered = JSON.parse(JSON.stringify(certificate));
-    if (altered.factors.length) altered.factors[0].power += 1;\n    else altered.n = '3';
+    if (altered.factors.length) altered.factors[0].power += 1;
+    else altered.n = '3';
     assert.equal(core.verifyPrattCertificate(altered), false, `tampered Pratt certificate for ${prime}`);
   }
   assert.throws(() => core.buildPrattCertificate(15n), /witness/);
