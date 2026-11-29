@@ -129,7 +129,7 @@ test('isolated Lucas-Lehmer worker classifies known small Mersenne values exactl
     assert.ok(result, `worker returned a result for p=${exponent}`);
     assert.equal(result.prime, expectedPrime, `Lucas-Lehmer classification at p=${exponent}`);
     assert.equal(result.iterations, exponent === 2 ? 0 : exponent - 2);
-    assert.equal(result.finalResidue === '0', expectedPrime);
+    assert.equal(result.finalResidue === '0', expectedPrime);\n    assert.equal(result.independentFinalResidue, result.finalResidue);\n    assert.equal(result.reductionCrossCheck, 'bit-fold');
   }
 });
 
@@ -328,16 +328,16 @@ test('discovery evidence schema separates candidates, local results and invalid 
   const candidate = normalize({ family: 'Mersenne', exponent: 7 });
   assert.equal(candidate.mathematicalStatus, 'candidate');
   const prime = normalize({ family: 'Mersenne', exponent: 7, lucasLehmer: {
-    iterations: 5, finalResidue: '0', modulusExpression: '2^7-1'
+    iterations: 5, finalResidue: '0', independentFinalResidue: '0', reductionCrossCheck: 'bit-fold', modulusExpression: '2^7-1'
   } });
   assert.equal(prime.mathematicalStatus, 'prime');
-  assert.equal(prime.verificationState, 'single-local-run-awaiting-independent-reproduction');
+  assert.equal(prime.verificationState, 'dual-reduction-single-worker-awaiting-independent-reproduction');\n  const mismatch = normalize({ family: 'Mersenne', exponent: 7, lucasLehmer: { iterations: 5, finalResidue: '0', independentFinalResidue: '1', reductionCrossCheck: 'bit-fold', modulusExpression: '2^7-1' } });\n  assert.equal(mismatch.mathematicalStatus, 'candidate');
   const composite = normalize({ family: 'Mersenne', exponent: 11, lucasLehmer: {
-    iterations: 9, finalResidue: '1736', modulusExpression: '2^11-1'
+    iterations: 9, finalResidue: '1736', independentFinalResidue: '1736', reductionCrossCheck: 'bit-fold', modulusExpression: '2^11-1'
   } });
   assert.equal(composite.mathematicalStatus, 'composite');
   const malformed = normalize({ family: 'Mersenne', exponent: 7, lucasLehmer: {
-    iterations: 5, finalResidue: '999999', modulusExpression: '2^7-1'
+    iterations: 5, finalResidue: '999999', independentFinalResidue: '999999', reductionCrossCheck: 'bit-fold', modulusExpression: '2^7-1'
   } });
   assert.equal(malformed.mathematicalStatus, 'candidate');
   assert.equal(normalize({ family: 'Mersenne', exponent: 9 }), null);
