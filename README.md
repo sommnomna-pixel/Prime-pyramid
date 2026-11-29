@@ -38,3 +38,7 @@ The shared arithmetic core now owns normalized modular reduction, the wheel-30 r
 ## Ordinary-integer proof certificates
 
 The local Pratt certificate generator/verifier is now a shared mathematical core. A certificate recursively proves the prime factors of n − 1, records a witness for each distinct prime factor, checks the complete factor product, and validates the modular witness conditions. The verifier rejects duplicate or unordered factors, missing/mismatched witnesses, incomplete factorisations, invalid witness ranges, malformed inputs, and tampered certificates. The existing UI limit of 10,000,000,000 still applies; certificate generation can fail to find a witness within its bounded search and will report that no certificate was produced.
+
+## Composite factorisation and cofactor verification
+
+The selected-integer inspector now uses a bounded BigInt factor core for safe integers. It combines deterministic 64-bit Miller–Rabin factor checks with Pollard-rho splitting, sorts and groups prime factors, and verifies that every reported factor is prime and that their product exactly reconstructs the input. Pollard-rho has finite work and recursion limits; if it cannot finish, the UI reports an unresolved cofactor rather than claiming a complete factorisation. Arbitrary-precision inputs at or above 2^64 are not supported by this core.
