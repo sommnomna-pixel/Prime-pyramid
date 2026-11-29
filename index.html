@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07101d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Prime Pyramid — Research Backup Edition v2.7</title>
+<title>Prime Pyramid — Compact Research Edition v2.9</title>
 <style>
 :root{color-scheme:dark;--bg:#07101d;--panel:#101d30;--line:#29415f;--text:#eaf2ff;--muted:#9bb0ca;--gold:#ffd166;--blue:#48a9ff;--green:#73e0b0;--red:#ff8585}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#17375d 0,#07101d 48%,#040912 100%);color:var(--text);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
@@ -874,15 +874,19 @@ document.getElementById('reset').onclick=()=>{yaw=-.55;pitch=.12;verticalOffset=
 })();</script>
 
 <style>
-#iphoneResearch{position:fixed;z-index:99999;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-height:48vh;overflow:auto;background:rgba(9,16,32,.94);color:#eef5ff;border:1px solid rgba(115,190,255,.45);border-radius:16px;padding:12px;font:14px -apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 8px 32px #0008;backdrop-filter:blur(12px)}
-#iphoneResearch h3{font-size:16px;margin:0 0 8px}
-#iphoneResearch .irrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:7px 0}
-#iphoneResearch button,#iphoneResearch input{font:inherit;border-radius:9px;border:1px solid #6b91b8;padding:9px;background:#172943;color:#fff}
+#iphoneResearch{position:fixed;z-index:99999;left:9px;right:9px;bottom:calc(9px + env(safe-area-inset-bottom));max-height:34vh;overflow:auto;background:rgba(9,16,32,.97);color:#eef5ff;border:1px solid rgba(115,190,255,.45);border-radius:13px;padding:9px 11px;font:13px -apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 6px 22px #0008;backdrop-filter:blur(12px)}
+#iphoneResearch h3{font-size:14px;margin:0 0 5px}
+#iphoneResearch .irrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:5px 0}
+#iphoneResearch button,#iphoneResearch input{font:inherit;border-radius:8px;border:1px solid #6b91b8;padding:7px 8px;background:#172943;color:#fff;min-height:34px}
 #iphoneResearch button{font-weight:600}
+#irShow{display:none;position:fixed;z-index:99999;bottom:calc(10px + env(safe-area-inset-bottom));left:10px;background:#17375a;color:#dff3ff;border:1px solid #6b91b8;border-radius:999px;padding:6px 10px;min-height:30px;font:600 11px -apple-system,sans-serif;box-shadow:0 3px 12px #0007;opacity:.88}
+#iphoneResearch.compact .irrow:not(:first-of-type){display:none!important}
+#iphoneResearch.compact{max-height:none;width:auto;right:auto;max-width:210px;padding:7px 9px}
+#iphoneResearch.compact #irMinimise{display:none}
 #iphoneResearch button.primary{background:#1769aa}
 #iphoneResearch small{color:#b8c9dc}
 #irStatus{font-variant-numeric:tabular-nums}
-@media(min-width:700px){#iphoneResearch{left:auto;width:340px;max-height:70vh}}
+@media(min-width:700px){#iphoneResearch{left:auto;width:320px;max-height:55vh}}
 </style>
 <div id="iphoneResearch">
  <div class="irrow" style="justify-content:space-between"><h3>Prime Pyramid · iPhone Research</h3><button id="irHide" aria-label="Minimise">−</button></div>
@@ -964,11 +968,11 @@ document.getElementById('reset').onclick=()=>{yaw=-.55;pitch=.12;verticalOffset=
   const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
   a.href=u;a.download='prime-pyramid-iphone-research.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
  });
- $('irHide').addEventListener('click',()=>{$('iphoneResearch').style.display='none';$('irShow').style.display='block';});
- $('irMinimise').addEventListener('click',()=>{$('iphoneResearch').style.maxHeight='62px';$('iphoneResearch').querySelectorAll('.irrow:not(:first-of-type)').forEach(x=>x.style.display='none');});
- const show=document.createElement('button');show.id='irShow';show.textContent='Prime Pyramid Research';
- show.style='display:none;position:fixed;z-index:99999;bottom:calc(12px + env(safe-area-inset-bottom));left:12px;background:#1769aa;color:white;border:0;border-radius:12px;padding:12px;font:600 14px -apple-system,sans-serif';
- show.onclick=()=>{$('iphoneResearch').style.display='block';$('iphoneResearch').style.maxHeight='42vh';$('iphoneResearch').querySelectorAll('.irrow').forEach(x=>x.style.display='flex');show.style.display='none';};
+ $('irHide').addEventListener('click',()=>{$('iphoneResearch').classList.add('compact');$('irShow').style.display='block';});
+ $('irMinimise').addEventListener('click',()=>{$('iphoneResearch').classList.add('compact');$('irShow').style.display='block';});
+ const show=document.createElement('button');show.id='irShow';show.type='button';show.textContent='Research ▴';
+ show.setAttribute('aria-label','Open Prime Pyramid Research controls');
+ show.onclick=()=>{$('iphoneResearch').classList.remove('compact');show.style.display='none';};
  document.body.appendChild(show);
  load();update();
 })();
@@ -1246,21 +1250,118 @@ document.getElementById('reset').onclick=()=>{yaw=-.55;pitch=.12;verticalOffset=
 
 
 <section id="ppBackup" style="margin:12px;padding:14px;border:1px solid #55779b;border-radius:14px;background:linear-gradient(145deg,#101f32,#081321);color:#e8f2ff">
-<h2 style="margin:0 0 8px;color:#ffe09a">Research Backup &amp; Transfer</h2>
-<p style="margin:0 0 10px;color:#b8cce2;font-size:13px;line-height:1.45">Export or import a complete Prime Pyramid research backup. Includes saved tested-number classifications, discovery history, segmented-sieve progress, track-lab results and residue-lab results.</p>
-<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-<button id="ppBackupExport" type="button">Export complete research backup</button>
-<label for="ppBackupImportFile" style="display:inline-block;padding:10px 12px;border:1px solid #52749a;border-radius:9px;background:#142b43;color:#e8f2ff;cursor:pointer">Import backup file</label>
-<input id="ppBackupImportFile" type="file" accept="application/json,.json" style="display:none">
-</div>
-<p id="ppBackupStatus" style="margin:10px 0 0;color:#9fc0df;font-size:12px">Export a backup from the old copy, then import it here.</p>
+  <h2 style="margin:0 0 8px;color:#ffe09a">Research Backup &amp; Transfer</h2>
+  <p style="margin:0 0 10px;color:#b8cce2;font-size:13px;line-height:1.45">
+    Export the saved Prime Pyramid browser research from this copy, then import that backup into the hosted version. This includes saved tested-number classifications, discovery history, segmented-sieve progress, track-lab results and residue-lab results.
+  </p>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+    <button id="ppBackupExport" type="button">Export complete research backup</button>
+    <label for="ppBackupImportFile" style="display:inline-block;padding:10px 12px;border:1px solid #52749a;border-radius:9px;background:#142b43;color:#e8f2ff;cursor:pointer">Import backup file</label>
+    <input id="ppBackupImportFile" type="file" accept="application/json,.json" style="display:none">
+  </div>
+  <p id="ppBackupStatus" style="margin:10px 0 0;color:#9fc0df;font-size:12px">Ready. Export a backup before switching to another browser or website address.</p>
 </section>
 <script>
-(()=>{const KEYS=['primePyramidTested','primePyramidHistory','primePyramidIphoneResearchV2','primePyramidTrackLabV22','primePyramidResidueLabV23'];const status=document.getElementById('ppBackupStatus'),exportButton=document.getElementById('ppBackupExport'),importInput=document.getElementById('ppBackupImportFile');
-function collect(){const data={};for(const key of KEYS){const raw=localStorage.getItem(key);if(raw!==null){try{data[key]=JSON.parse(raw)}catch(e){data[key]={_raw:raw}}}}return data;}
-exportButton.addEventListener('click',()=>{try{const storage=collect(),bundle={format:'prime-pyramid-research-backup',formatVersion:1,createdAt:new Date().toISOString(),source:'Prime Pyramid',storage};const blob=new Blob([JSON.stringify(bundle,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='prime-pyramid-research-backup.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);status.textContent='Backup created. Saved categories: '+Object.keys(storage).length+' of '+KEYS.length+'.';}catch(e){status.textContent='Backup failed: '+e.message;}});
-importInput.addEventListener('change',async()=>{const file=importInput.files&&importInput.files[0];if(!file)return;try{const bundle=JSON.parse(await file.text());if(bundle.format!=='prime-pyramid-research-backup'||bundle.formatVersion!==1||!bundle.storage||typeof bundle.storage!=='object')throw new Error('Unsupported Prime Pyramid backup.');const allowed=KEYS.filter(k=>Object.prototype.hasOwnProperty.call(bundle.storage,k));if(!allowed.length)throw new Error('No recognised research records found.');if(!confirm('Import '+allowed.length+' research categories? Existing records with the same keys will be replaced. Export this hosted copy first if it already contains research.'))return;for(const key of allowed){const value=bundle.storage[key],raw=value&&typeof value==='object'&&Object.prototype.hasOwnProperty.call(value,'_raw')?String(value._raw):JSON.stringify(value);localStorage.setItem(key,raw);}status.textContent='Imported '+allowed.length+' categories. Reload this page to refresh the research panels.';alert('Backup imported. Reload the page to refresh all panels.');}catch(e){status.textContent='Import failed: '+e.message;}finally{importInput.value='';}});
+(()=>{
+ const KNOWN_KEYS=[
+  'primePyramidTested',
+  'primePyramidHistory',
+  'primePyramidIphoneResearchV2',
+  'primePyramidTrackLabV22',
+  'primePyramidResidueLabV23'
+ ];
+ const status=document.getElementById('ppBackupStatus');
+ const exportButton=document.getElementById('ppBackupExport');
+ const importInput=document.getElementById('ppBackupImportFile');
+ function collect(){
+  const data={};
+  // Capture every key for this app's origin, not just the initially known list.
+  for(let i=0;i<localStorage.length;i++){
+   const key=localStorage.key(i);
+   if(key===null)continue;
+   const raw=localStorage.getItem(key);
+   if(raw!==null){
+    try{data[key]=JSON.parse(raw)}catch(e){data[key]={_raw:raw}}
+   }
+  }
+  return data;
+ }
+ exportButton.addEventListener('click',()=>{
+  try{
+   const storage=collect();
+   const bundle={
+    format:'prime-pyramid-research-backup',
+    formatVersion:1,
+    createdAt:new Date().toISOString(),
+    source:'Prime Pyramid Brave Local v2.7',
+    storage
+   };
+   const blob=new Blob([JSON.stringify(bundle,null,2)],{type:'application/json'});
+   const url=URL.createObjectURL(blob);
+   const a=document.createElement('a');
+   a.href=url;a.download='prime-pyramid-research-backup.json';
+   document.body.appendChild(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),1500);
+   const found=Object.keys(storage);
+   status.textContent='Backup created. Captured '+found.length+' saved browser records (all localStorage keys for this site). '+(found.length?'Included: '+found.join(', '):'No saved records were found.')+' Keep this JSON file safe.';
+  }catch(e){status.textContent='Backup failed: '+e.message;}
+ });
+ importInput.addEventListener('change',async()=>{
+  const file=importInput.files&&importInput.files[0];
+  if(!file)return;
+  try{
+   const bundle=JSON.parse(await file.text());
+   if(bundle.format!=='prime-pyramid-research-backup'||bundle.formatVersion!==1||!bundle.storage||typeof bundle.storage!=='object')
+    throw new Error('This is not a supported Prime Pyramid backup.');
+   const allowed=Object.keys(bundle.storage);
+   if(!allowed.length)throw new Error('The backup contains no saved browser records.');
+   const preview=allowed.join(', ');
+   if(!confirm('Import '+allowed.length+' saved research categories? Existing records with the same keys will be replaced.\\n\\n'+preview+'\\n\\nExport a backup of this hosted copy first if it already contains research.'))return;
+   for(const key of allowed){
+    const value=bundle.storage[key];
+    const raw=value&&typeof value==='object'&&Object.prototype.hasOwnProperty.call(value,'_raw')?String(value._raw):JSON.stringify(value);
+    localStorage.setItem(key,raw);
+   }
+   status.textContent='Imported '+allowed.length+' research categories. Reload this page to refresh the research panels.';
+   alert('Research backup imported. Reload the page to refresh all panels.');
+  }catch(e){status.textContent='Import failed: '+e.message;}
+  finally{importInput.value='';}
+ });
 })();
 </script>
 
+
+<style id="compact-explanations">
+.explainFold{margin:8px 10px;border:1px solid #304968;border-radius:10px;background:#0b1728;color:#c9d9eb}
+.explainFold>summary{cursor:pointer;padding:9px 11px;color:#dcecff;font-weight:650;font-size:12px;list-style:none}
+.explainFold>summary::-webkit-details-marker{display:none}
+.explainFold>summary:before{content:"＋";display:inline-block;width:18px;color:#ffd77a}
+.explainFold[open]>summary:before{content:"－"}
+.explainFold .foldBody{padding:0 11px 10px;color:#aebfd4;font-size:12px;line-height:1.5}
+.explainFold .foldBody p{margin:6px 0}
+</style>
+<script>
+(()=>{
+ const root=document.querySelector('main');
+ if(!root)return;
+ // Long explanatory paragraphs are folded individually; controls, charts and result panels stay visible.
+ const paras=[...root.querySelectorAll('p')].filter(p=>p.textContent.trim().length>190&&!p.closest('#iphoneResearch'));
+ for(const p of paras){
+  if(p.closest('details'))continue;
+  const d=document.createElement('details');d.className='explainFold';
+  const summary=document.createElement('summary');summary.textContent='Mathematical notes & terminology';
+  const body=document.createElement('div');body.className='foldBody';
+  p.parentNode.insertBefore(d,p);body.appendChild(p);d.append(summary,body);
+ }
+ // Fold standalone long methodology/help text containers, while leaving interactive lab forms alone.
+ for(const el of [...root.querySelectorAll('.foot,.tlmuted,.help,.methodology')]){
+  if(el.closest('details')||el.closest('#iphoneResearch'))continue;
+  if(el.textContent.trim().length<180)continue;
+  const d=document.createElement('details');d.className='explainFold';
+  const summary=document.createElement('summary');summary.textContent='More about the mathematics';
+  const body=document.createElement('div');body.className='foldBody';
+  el.parentNode.insertBefore(d,el);body.appendChild(el);d.append(summary,body);
+ }
+})();
+</script>
 </body></html>
