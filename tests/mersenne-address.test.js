@@ -161,3 +161,51 @@ test('production deterministic primality core classifies safe integers exactly',
   assert.equal(isPrime(Number.MAX_SAFE_INTEGER + 1), false, 'unsafe integers are rejected');
   assert.equal(window.ppPrimeClassificationCore.algorithm, 'Deterministic Miller-Rabin');
 });
+
+
+test('production sieve exactly matches the production primality classifier', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const primeMatch = html.match(/<script id="prime-classification-core">([\s\S]*?)<\/script>/);
+  const arithmeticMatch = html.match(/<script id="prime-arithmetic-core">([\s\S]*?)<\/script>/);
+  assert.ok(primeMatch && arithmeticMatch, 'expected production math cores');
+  const window = {};
+  vm.runInNewContext(primeMatch[1], { window, Number, BigInt, Object, String });
+  vm.runInNewContext(arithmeticMatch[1], { window, Number, BigInt, Object, String });
+  const flags = window.ppArithmeticCore.sieve(10000);
+  for (let n = 0; n <= 10000; n++) {
+    assert.equal(Boolean(flags[n]), window.ppPrimeClassificationCore.isPrime(n), `sieve/classifier mismatch at n=${n}`);
+  }
+});
+
+test('wheel-30 residues are complete and reject every multiple of 2, 3 or 5', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const match = html.match(/<script id="prime-arithmetic-core">([\s\S]*?)<\/script>/);
+  assert.ok(match);
+  const window = {};
+  vm.runInNewContext(match[1], { window, Number, BigInt, Object, String });
+  const core = window.ppArithmeticCore;
+  assert.deepEqual(Array.from(core.wheel30), [1, 7, 11, 13, 17, 19, 23, 29]);
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+  for (let n = 2; n <= 5000; n++) {
+    const expected = n === 2 || n === 3 || n === 5 || gcd(n, 30) === 1;
+    assert.equal(core.passesWheel30(n), expected, `wheel-30 filter at n=${n}`);
+  }
+});
+
+test('quadratic track and residue primitives preserve exact integer arithmetic', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const match = html.match(/<script id="prime-arithmetic-core">([\s\S]*?)<\/script>/);
+  assert.ok(match);
+  const window = {};
+  vm.runInNewContext(match[1], { window, Number, BigInt, Object, String });
+  const core = window.ppArithmeticCore;
+  assert.deepEqual([1, 2, 3, 10].map(r => core.quadraticTrackValue(r, 27, 1)), [31, 43, 67, 571]);
+  assert.equal(core.quadraticTrackValue(1, 27, 100), 130);
+  assert.deepEqual(core.residueSignature(31, [6, 30, 210]), [
+    { modulus: 6, residue: 1 },
+    { modulus: 30, residue: 1 },
+    { modulus: 210, residue: 31 }
+  ]);
+  assert.throws(() => core.sieve(50000001), RangeError);
+  assert.throws(() => core.quadraticTrackValue(0, 27, 1), RangeError);
+});
