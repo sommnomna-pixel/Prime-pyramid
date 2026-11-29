@@ -54,7 +54,7 @@ try {
   const pointer = await page.evaluate(() => {
     window.ppMersenneVisual = null;
     window.ppPyramidAPI.draw();
-    window.ppLocateIntegerWindow(32);
+    window.ppPyramidAPI.selectInteger(32);
     const point = window.ppPyramidAPI.getScreenPoint(31);
     if (!point) throw new Error('integer 31 is not present in the rendered hit-test set');
     const rect = document.getElementById('pyramid').getBoundingClientRect();
