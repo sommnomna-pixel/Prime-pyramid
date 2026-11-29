@@ -2201,7 +2201,7 @@ button{min-height:42px}
  $('symbolicMersenneGo').addEventListener('click',()=>{
   try{
    const raw=pInput.value.trim(),p=Number(raw);
-   if(!/^\\d+$/.test(raw)||!Number.isSafeInteger(p)||p<2||p>1000000000){mOut.textContent='Enter a whole-number exponent from 2 to 1,000,000,000.';return}
+   if(!/^\d+$/.test(raw)||!Number.isSafeInteger(p)||p<2||p>1000000000){mOut.textContent='Enter a whole-number exponent from 2 to 1,000,000,000.';return}
    $('recordPrimeExponent').value=String(p);
    mersenne(p);
    mOut.scrollIntoView({behavior:'smooth',block:'nearest'});
