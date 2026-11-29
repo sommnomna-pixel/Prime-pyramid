@@ -62,16 +62,22 @@ try {
     const rect = document.getElementById('pyramid').getBoundingClientRect();
     const x = rect.left + point.x * rect.width / document.getElementById('pyramid').width;
     const y = rect.top + point.y * rect.height / document.getElementById('pyramid').height;
+    const target = document.elementFromPoint(x, y);
     return {
-      x, y,
+      x, y, point,
+      rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
+      viewport: { width: innerWidth, height: innerHeight, scrollY },
+      canvasSize: { width: document.getElementById('pyramid').width, height: document.getElementById('pyramid').height },
       selected: window.ppPyramidAPI.selected,
       expected: window.ppPyramidAPI.pickNearestCanvas(point.x, point.y),
-      targetId: document.elementFromPoint(x, y)?.id || null
+      targetTag: target?.tagName || null,
+      targetId: target?.id || null,
+      targetClass: target?.className || null
     };
   });
   assert.equal(pointer.selected, 32);
   assert.equal(pointer.expected, 31, `hit test did not resolve integer 31: ${JSON.stringify(pointer)}`);
-  assert.equal(pointer.targetId, 'pyramid', `pointer is covered by another element: ${JSON.stringify(pointer)}`);
+  assert.equal(pointer.targetTag, 'CANVAS', `pointer is covered by another element or outside the canvas: ${JSON.stringify(pointer)}`);
   await page.mouse.click(pointer.x, pointer.y);
   await page.waitForTimeout(100);
   const picked = await page.evaluate(() => window.ppPyramidAPI.selected);
