@@ -632,7 +632,7 @@ test('constellation core enumerates only supplied twin pairs and prime triplet p
 
 test('large Mersenne exponents retain exact BigInt address invariants at one million bits', { timeout: 30000 }, () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  const match = html.match(/<script id="prime-mersenne-address-core">([\\s\\S]*?)<\\/script>/);
+  const match = html.match(/<script id="prime-mersenne-address-core">([\s\S]*?)<\/script>/);
   assert.ok(match);
   const window = {};
   vm.runInNewContext(match[1], { window, Number, BigInt, Math, Object, RangeError });
