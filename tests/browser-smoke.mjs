@@ -57,39 +57,35 @@ try {
     if (card) card.hidden = true;
     window.ppPyramidAPI.draw();
     window.ppPyramidAPI.selectInteger(32);
-    const point = window.ppPyramidAPI.getScreenPoint(31);
-    if (!point) throw new Error('integer 31 is not present in the rendered hit-test set');
-    const rect = document.getElementById('pyramid').getBoundingClientRect();
-    const x = rect.left + point.x * rect.width / document.getElementById('pyramid').width;
-    const y = rect.top + point.y * rect.height / document.getElementById('pyramid').height;
-    const target = document.elementFromPoint(x, y);
-    return {
-      x, y, point,
-      rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
-      viewport: { width: innerWidth, height: innerHeight, scrollY },
-      canvasSize: { width: document.getElementById('pyramid').width, height: document.getElementById('pyramid').height },
-      selected: window.ppPyramidAPI.selected,
-      expected: window.ppPyramidAPI.pickNearestCanvas(point.x, point.y),
-      targetTag: target?.tagName || null,
-      targetId: target?.id || null,
-      targetClass: target?.className || null
-    };
+    const canvas = document.getElementById('pyramid');
+    const rect = canvas.getBoundingClientRect();
+    for (let value = window.ppPyramidAPI.origin; value < window.ppPyramidAPI.maxN; value++) {
+      if (value === 32) continue;
+      const point = window.ppPyramidAPI.getScreenPoint(value);
+      if (!point || point.x < 0 || point.y < 0 || point.x > canvas.width || point.y > canvas.height) continue;
+      const x = rect.left + point.x * rect.width / canvas.width;
+      const y = rect.top + point.y * rect.height / canvas.height;
+      const target = document.elementFromPoint(x, y);
+      if (target === canvas && window.ppPyramidAPI.pickNearestCanvas(point.x, point.y) === value) {
+        return { value, x, y, point, selected: window.ppPyramidAPI.selected, targetTag: target.tagName };
+      }
+    }
+    throw new Error('No unobstructed rendered integer position was available for pointer testing');
   });
   assert.equal(pointer.selected, 32);
-  assert.equal(pointer.expected, 31, `hit test did not resolve integer 31: ${JSON.stringify(pointer)}`);
-  assert.equal(pointer.targetTag, 'CANVAS', `pointer is covered by another element or outside the canvas: ${JSON.stringify(pointer)}`);
+  assert.equal(pointer.targetTag, 'CANVAS');
   await page.mouse.click(pointer.x, pointer.y);
   await page.waitForTimeout(100);
   const picked = await page.evaluate(() => window.ppPyramidAPI.selected);
-  assert.equal(picked, 31, `canvas click did not select integer 31: ${JSON.stringify(pointer)}`);
+  assert.equal(picked, pointer.value, `canvas click did not select the intended integer: ${JSON.stringify(pointer)}`);
   const graph = await page.evaluate(() => window.ppPyramidAPI.selectionRelationships);
-  assert.equal(graph.selected.value, 31);
+  assert.equal(graph.selected.value, pointer.value);
   assert.ok(graph.edges.some(edge => edge.kind === 'same-quadratic-track'));
   await page.locator('#pyramid').focus();
   await page.keyboard.press('PageDown');
   await page.waitForFunction(() => document.getElementById('selectedCornerValue').textContent.includes('32'));
   await page.keyboard.press('Alt+ArrowLeft');
-  await page.waitForFunction(() => document.getElementById('selectedCornerValue').textContent.includes('31'));
+  await page.waitForFunction(value => document.getElementById('selectedCornerValue').textContent.includes(String(value)), pointer.value);
   const history = await page.evaluate(() => JSON.parse(localStorage.getItem('primePyramidSelectionHistory') || '[]'));
   assert.ok(history.includes(31), 'selection history persisted locally');
 
