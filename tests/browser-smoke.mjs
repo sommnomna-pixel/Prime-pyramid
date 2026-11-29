@@ -52,6 +52,8 @@ try {
   const location = await page.evaluate(() => window.ppLocateIntegerWindow(31));
   assert.equal(location.ok, true, 'ordinary integer locator');
   const pointer = await page.evaluate(() => {
+    window.ppMersenneVisual = null;
+    window.ppPyramidAPI.draw();
     window.ppLocateIntegerWindow(32);
     const point = window.ppPyramidAPI.project(window.ppPyramidAPI.getPoint(31 - window.ppPyramidAPI.origin));
     const rect = document.getElementById('pyramid').getBoundingClientRect();
@@ -64,6 +66,9 @@ try {
   assert.equal(pointer.selected, 32);
   await page.mouse.click(pointer.x, pointer.y);
   await page.waitForFunction(() => document.getElementById('selectedCornerValue').textContent.includes('31'));
+  const graph = await page.evaluate(() => window.ppPyramidAPI.selectionRelationships);
+  assert.equal(graph.selected.value, 31);
+  assert.ok(graph.edges.some(edge => edge.kind === 'same-quadratic-track'));
   await page.locator('#pyramid').focus();
   await page.keyboard.press('PageDown');
   await page.waitForFunction(() => document.getElementById('selectedCornerValue').textContent.includes('32'));
