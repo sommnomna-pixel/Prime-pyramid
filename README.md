@@ -16,3 +16,13 @@ The scale-lens marker is a navigation/visualisation aid, not a claim that a fini
 ## Automated validation
 
 Run `node --test tests/mersenne-address.test.js` with Node.js 22 or later to execute the Mersenne address regression suite and syntax-check every inline JavaScript block in `index.html`. GitHub Actions runs this suite for pull requests and pushes to the project branches. These tests validate the address arithmetic and script syntax; they do not replace interactive browser testing of the canvas, pointer handling, or rendering performance.
+
+## Lucas–Lehmer computation
+
+The supported local Lucas–Lehmer test (exponent p ≤ 5,000) runs in an isolated Web Worker when the browser permits Blob workers. The worker reports progress and can be terminated with Stop; the main interface is not occupied by the modular-squaring loop. The single-file offline edition embeds the worker source in the HTML document. If the browser blocks workers in its current preview/security context, the app reports that no result was obtained rather than presenting a failed test as a composite result.
+
+The worker regression suite checks known small Mersenne primes and composites, including the p = 2 special case, and rejects exponents outside its supported range. A successful local run is still a single implementation/device result: it is not an independent proof audit, a live GIMPS register check, or a claim of a new discovery.
+
+## Large-exponent address performance
+
+The native Mersenne address calculation now seeds integer square root from the known exponent scale and computes bit lengths with BigInt comparisons. It avoids converting the full Mersenne value, ring, or slot into enormous binary strings merely to count bits. This reduces avoidable temporary string allocation; it does not remove the fundamental memory cost of constructing a huge BigInt or establish that the current upper exponent cap is practical on every device.
