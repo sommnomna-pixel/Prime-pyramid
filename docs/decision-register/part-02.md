@@ -1,0 +1,1034 @@
+# Prime Pyramid — 5,000-decision register, part 02
+
+This part contains decisions 1001–2000. Each decision is a design commitment or acceptance requirement for the named subsystem; it is not a claim that the capability has already shipped. Implementation status must be verified separately.
+
+## 11. Quadratic tracks and polynomial sequences
+
+- **D1001** — For **Quadratic tracks and polynomial sequences**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D1002** — For **Quadratic tracks and polynomial sequences**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D1003** — For **Quadratic tracks and polynomial sequences**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D1004** — For **Quadratic tracks and polynomial sequences**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D1005** — For **Quadratic tracks and polynomial sequences**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D1006** — For **Quadratic tracks and polynomial sequences**: Document the invariant that must remain true before and after every operation.
+- **D1007** — For **Quadratic tracks and polynomial sequences**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D1008** — For **Quadratic tracks and polynomial sequences**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D1009** — For **Quadratic tracks and polynomial sequences**: Never infer a mathematical result from a visual pattern or colour.
+- **D1010** — For **Quadratic tracks and polynomial sequences**: Separate computation from presentation so the result can be tested without a user interface.
+- **D1011** — For **Quadratic tracks and polynomial sequences**: Give every public operation a stable, documented input and output contract.
+- **D1012** — For **Quadratic tracks and polynomial sequences**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D1013** — For **Quadratic tracks and polynomial sequences**: Validate configuration at the point it enters the subsystem.
+- **D1014** — For **Quadratic tracks and polynomial sequences**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D1015** — For **Quadratic tracks and polynomial sequences**: Make ordering rules explicit and independent of object iteration order.
+- **D1016** — For **Quadratic tracks and polynomial sequences**: Define how the subsystem behaves when its input is empty.
+- **D1017** — For **Quadratic tracks and polynomial sequences**: Define how the subsystem behaves when only one valid item exists.
+- **D1018** — For **Quadratic tracks and polynomial sequences**: Preserve source precision and provenance when values move between layers.
+- **D1019** — For **Quadratic tracks and polynomial sequences**: Never silently truncate a value, collection, or computation.
+- **D1020** — For **Quadratic tracks and polynomial sequences**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D1021** — For **Quadratic tracks and polynomial sequences**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D1022** — For **Quadratic tracks and polynomial sequences**: Expose a concise explanation of why an operation succeeded or failed.
+- **D1023** — For **Quadratic tracks and polynomial sequences**: Return structured errors that can be handled without parsing human-readable messages.
+- **D1024** — For **Quadratic tracks and polynomial sequences**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D1025** — For **Quadratic tracks and polynomial sequences**: Keep recovery paths available after a recoverable error.
+- **D1026** — For **Quadratic tracks and polynomial sequences**: Make expensive operations cancellable when cancellation is meaningful.
+- **D1027** — For **Quadratic tracks and polynomial sequences**: Do not publish partial output as a completed result.
+- **D1028** — For **Quadratic tracks and polynomial sequences**: Mark provisional results and show what remains to be verified.
+- **D1029** — For **Quadratic tracks and polynomial sequences**: Attach a version to persistent records whose interpretation may change.
+- **D1030** — For **Quadratic tracks and polynomial sequences**: Validate imported or externally supplied records against a schema before use.
+- **D1031** — For **Quadratic tracks and polynomial sequences**: Keep derived values reproducible from their canonical inputs.
+- **D1032** — For **Quadratic tracks and polynomial sequences**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D1033** — For **Quadratic tracks and polynomial sequences**: Cache only when the cache key includes every input that affects the result.
+- **D1034** — For **Quadratic tracks and polynomial sequences**: Invalidate cached results whenever a dependency changes.
+- **D1035** — For **Quadratic tracks and polynomial sequences**: Bound cache size and define an eviction policy.
+- **D1036** — For **Quadratic tracks and polynomial sequences**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D1037** — For **Quadratic tracks and polynomial sequences**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D1038** — For **Quadratic tracks and polynomial sequences**: Keep long-running work off the main interaction thread.
+- **D1039** — For **Quadratic tracks and polynomial sequences**: Report progress in units that correspond to actual completed work.
+- **D1040** — For **Quadratic tracks and polynomial sequences**: Make progress monotonic unless a restart is explicitly announced.
+- **D1041** — For **Quadratic tracks and polynomial sequences**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D1042** — For **Quadratic tracks and polynomial sequences**: Validate checkpoint integrity before resuming a task.
+- **D1043** — For **Quadratic tracks and polynomial sequences**: Ensure cancellation leaves persistent state consistent.
+- **D1044** — For **Quadratic tracks and polynomial sequences**: Use deterministic seeds for any algorithm that includes randomness.
+- **D1045** — For **Quadratic tracks and polynomial sequences**: Record algorithm name and version when results depend on implementation details.
+- **D1046** — For **Quadratic tracks and polynomial sequences**: Cross-check critical calculations with an independent implementation or identity.
+- **D1047** — For **Quadratic tracks and polynomial sequences**: Include known-answer test vectors for canonical cases.
+- **D1048** — For **Quadratic tracks and polynomial sequences**: Add regression tests for every discovered defect.
+- **D1049** — For **Quadratic tracks and polynomial sequences**: Use property-based tests for invariants that span broad input ranges.
+- **D1050** — For **Quadratic tracks and polynomial sequences**: Test exact boundary cases rather than relying only on random examples.
+- **D1051** — For **Quadratic tracks and polynomial sequences**: Test invalid inputs as deliberately as valid inputs.
+- **D1052** — For **Quadratic tracks and polynomial sequences**: Test non-default configuration and origin settings.
+- **D1053** — For **Quadratic tracks and polynomial sequences**: Test very large inputs without converting them to unsafe numeric types.
+- **D1054** — For **Quadratic tracks and polynomial sequences**: Test the smallest supported runtime and the current supported runtime.
+- **D1055** — For **Quadratic tracks and polynomial sequences**: Keep test fixtures independent from production implementation details.
+- **D1056** — For **Quadratic tracks and polynomial sequences**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D1057** — For **Quadratic tracks and polynomial sequences**: Make the test command reproducible in local development and continuous integration.
+- **D1058** — For **Quadratic tracks and polynomial sequences**: Keep the subsystem usable when optional network services are unavailable.
+- **D1059** — For **Quadratic tracks and polynomial sequences**: Do not require an account or external service for core offline mathematics.
+- **D1060** — For **Quadratic tracks and polynomial sequences**: Treat network responses as untrusted data and validate them before use.
+- **D1061** — For **Quadratic tracks and polynomial sequences**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D1062** — For **Quadratic tracks and polynomial sequences**: Never retry a non-idempotent action without an idempotency strategy.
+- **D1063** — For **Quadratic tracks and polynomial sequences**: Do not send private user research or saved work to external services by default.
+- **D1064** — For **Quadratic tracks and polynomial sequences**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D1065** — For **Quadratic tracks and polynomial sequences**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D1066** — For **Quadratic tracks and polynomial sequences**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D1067** — For **Quadratic tracks and polynomial sequences**: Use least-privilege permissions for any connected service.
+- **D1068** — For **Quadratic tracks and polynomial sequences**: Escape untrusted text before inserting it into a document or user interface.
+- **D1069** — For **Quadratic tracks and polynomial sequences**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D1070** — For **Quadratic tracks and polynomial sequences**: Keep data retention and cleanup rules explicit.
+- **D1071** — For **Quadratic tracks and polynomial sequences**: Use accessible names for interactive controls.
+- **D1072** — For **Quadratic tracks and polynomial sequences**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D1073** — For **Quadratic tracks and polynomial sequences**: Show keyboard focus clearly without relying on colour alone.
+- **D1074** — For **Quadratic tracks and polynomial sequences**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D1075** — For **Quadratic tracks and polynomial sequences**: Respect reduced-motion preferences for nonessential animation.
+- **D1076** — For **Quadratic tracks and polynomial sequences**: Maintain readable contrast across the supported themes.
+- **D1077** — For **Quadratic tracks and polynomial sequences**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D1078** — For **Quadratic tracks and polynomial sequences**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D1079** — For **Quadratic tracks and polynomial sequences**: Keep controls large enough for reliable touch interaction.
+- **D1080** — For **Quadratic tracks and polynomial sequences**: Do not let overlays permanently obscure essential navigation or status.
+- **D1081** — For **Quadratic tracks and polynomial sequences**: Preserve user context when opening and closing detail panels.
+- **D1082** — For **Quadratic tracks and polynomial sequences**: Keep selection state separate from hover state.
+- **D1083** — For **Quadratic tracks and polynomial sequences**: Keep focus state separate from mathematical classification.
+- **D1084** — For **Quadratic tracks and polynomial sequences**: Make hit regions forgiving without changing the true underlying geometry.
+- **D1085** — For **Quadratic tracks and polynomial sequences**: Ensure zoom and camera changes do not change mathematical identity.
+- **D1086** — For **Quadratic tracks and polynomial sequences**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D1087** — For **Quadratic tracks and polynomial sequences**: Keep visual effects subordinate to the information they explain.
+- **D1088** — For **Quadratic tracks and polynomial sequences**: Use animation only when it communicates a meaningful state transition.
+- **D1089** — For **Quadratic tracks and polynomial sequences**: Provide a static or reduced-motion representation of animated information.
+- **D1090** — For **Quadratic tracks and polynomial sequences**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D1091** — For **Quadratic tracks and polynomial sequences**: Keep visual legends and scales consistent across related views.
+- **D1092** — For **Quadratic tracks and polynomial sequences**: Make every visual encoding traceable to a documented data field.
+- **D1093** — For **Quadratic tracks and polynomial sequences**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D1094** — For **Quadratic tracks and polynomial sequences**: Keep saved records independent from transient interface state.
+- **D1095** — For **Quadratic tracks and polynomial sequences**: Make export formats documented, versioned, and round-trip testable.
+- **D1096** — For **Quadratic tracks and polynomial sequences**: Include enough metadata in exports to reproduce the displayed result.
+- **D1097** — For **Quadratic tracks and polynomial sequences**: Do not silently overwrite a user's saved work.
+- **D1098** — For **Quadratic tracks and polynomial sequences**: Provide explicit conflict handling when two versions of a record differ.
+- **D1099** — For **Quadratic tracks and polynomial sequences**: Keep reference data separate from user-created data.
+- **D1100** — For **Quadratic tracks and polynomial sequences**: Record the source and retrieval date for external reference datasets.
+
+## 12. Residue classes and modular arithmetic
+
+- **D1101** — For **Residue classes and modular arithmetic**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D1102** — For **Residue classes and modular arithmetic**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D1103** — For **Residue classes and modular arithmetic**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D1104** — For **Residue classes and modular arithmetic**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D1105** — For **Residue classes and modular arithmetic**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D1106** — For **Residue classes and modular arithmetic**: Document the invariant that must remain true before and after every operation.
+- **D1107** — For **Residue classes and modular arithmetic**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D1108** — For **Residue classes and modular arithmetic**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D1109** — For **Residue classes and modular arithmetic**: Never infer a mathematical result from a visual pattern or colour.
+- **D1110** — For **Residue classes and modular arithmetic**: Separate computation from presentation so the result can be tested without a user interface.
+- **D1111** — For **Residue classes and modular arithmetic**: Give every public operation a stable, documented input and output contract.
+- **D1112** — For **Residue classes and modular arithmetic**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D1113** — For **Residue classes and modular arithmetic**: Validate configuration at the point it enters the subsystem.
+- **D1114** — For **Residue classes and modular arithmetic**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D1115** — For **Residue classes and modular arithmetic**: Make ordering rules explicit and independent of object iteration order.
+- **D1116** — For **Residue classes and modular arithmetic**: Define how the subsystem behaves when its input is empty.
+- **D1117** — For **Residue classes and modular arithmetic**: Define how the subsystem behaves when only one valid item exists.
+- **D1118** — For **Residue classes and modular arithmetic**: Preserve source precision and provenance when values move between layers.
+- **D1119** — For **Residue classes and modular arithmetic**: Never silently truncate a value, collection, or computation.
+- **D1120** — For **Residue classes and modular arithmetic**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D1121** — For **Residue classes and modular arithmetic**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D1122** — For **Residue classes and modular arithmetic**: Expose a concise explanation of why an operation succeeded or failed.
+- **D1123** — For **Residue classes and modular arithmetic**: Return structured errors that can be handled without parsing human-readable messages.
+- **D1124** — For **Residue classes and modular arithmetic**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D1125** — For **Residue classes and modular arithmetic**: Keep recovery paths available after a recoverable error.
+- **D1126** — For **Residue classes and modular arithmetic**: Make expensive operations cancellable when cancellation is meaningful.
+- **D1127** — For **Residue classes and modular arithmetic**: Do not publish partial output as a completed result.
+- **D1128** — For **Residue classes and modular arithmetic**: Mark provisional results and show what remains to be verified.
+- **D1129** — For **Residue classes and modular arithmetic**: Attach a version to persistent records whose interpretation may change.
+- **D1130** — For **Residue classes and modular arithmetic**: Validate imported or externally supplied records against a schema before use.
+- **D1131** — For **Residue classes and modular arithmetic**: Keep derived values reproducible from their canonical inputs.
+- **D1132** — For **Residue classes and modular arithmetic**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D1133** — For **Residue classes and modular arithmetic**: Cache only when the cache key includes every input that affects the result.
+- **D1134** — For **Residue classes and modular arithmetic**: Invalidate cached results whenever a dependency changes.
+- **D1135** — For **Residue classes and modular arithmetic**: Bound cache size and define an eviction policy.
+- **D1136** — For **Residue classes and modular arithmetic**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D1137** — For **Residue classes and modular arithmetic**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D1138** — For **Residue classes and modular arithmetic**: Keep long-running work off the main interaction thread.
+- **D1139** — For **Residue classes and modular arithmetic**: Report progress in units that correspond to actual completed work.
+- **D1140** — For **Residue classes and modular arithmetic**: Make progress monotonic unless a restart is explicitly announced.
+- **D1141** — For **Residue classes and modular arithmetic**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D1142** — For **Residue classes and modular arithmetic**: Validate checkpoint integrity before resuming a task.
+- **D1143** — For **Residue classes and modular arithmetic**: Ensure cancellation leaves persistent state consistent.
+- **D1144** — For **Residue classes and modular arithmetic**: Use deterministic seeds for any algorithm that includes randomness.
+- **D1145** — For **Residue classes and modular arithmetic**: Record algorithm name and version when results depend on implementation details.
+- **D1146** — For **Residue classes and modular arithmetic**: Cross-check critical calculations with an independent implementation or identity.
+- **D1147** — For **Residue classes and modular arithmetic**: Include known-answer test vectors for canonical cases.
+- **D1148** — For **Residue classes and modular arithmetic**: Add regression tests for every discovered defect.
+- **D1149** — For **Residue classes and modular arithmetic**: Use property-based tests for invariants that span broad input ranges.
+- **D1150** — For **Residue classes and modular arithmetic**: Test exact boundary cases rather than relying only on random examples.
+- **D1151** — For **Residue classes and modular arithmetic**: Test invalid inputs as deliberately as valid inputs.
+- **D1152** — For **Residue classes and modular arithmetic**: Test non-default configuration and origin settings.
+- **D1153** — For **Residue classes and modular arithmetic**: Test very large inputs without converting them to unsafe numeric types.
+- **D1154** — For **Residue classes and modular arithmetic**: Test the smallest supported runtime and the current supported runtime.
+- **D1155** — For **Residue classes and modular arithmetic**: Keep test fixtures independent from production implementation details.
+- **D1156** — For **Residue classes and modular arithmetic**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D1157** — For **Residue classes and modular arithmetic**: Make the test command reproducible in local development and continuous integration.
+- **D1158** — For **Residue classes and modular arithmetic**: Keep the subsystem usable when optional network services are unavailable.
+- **D1159** — For **Residue classes and modular arithmetic**: Do not require an account or external service for core offline mathematics.
+- **D1160** — For **Residue classes and modular arithmetic**: Treat network responses as untrusted data and validate them before use.
+- **D1161** — For **Residue classes and modular arithmetic**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D1162** — For **Residue classes and modular arithmetic**: Never retry a non-idempotent action without an idempotency strategy.
+- **D1163** — For **Residue classes and modular arithmetic**: Do not send private user research or saved work to external services by default.
+- **D1164** — For **Residue classes and modular arithmetic**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D1165** — For **Residue classes and modular arithmetic**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D1166** — For **Residue classes and modular arithmetic**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D1167** — For **Residue classes and modular arithmetic**: Use least-privilege permissions for any connected service.
+- **D1168** — For **Residue classes and modular arithmetic**: Escape untrusted text before inserting it into a document or user interface.
+- **D1169** — For **Residue classes and modular arithmetic**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D1170** — For **Residue classes and modular arithmetic**: Keep data retention and cleanup rules explicit.
+- **D1171** — For **Residue classes and modular arithmetic**: Use accessible names for interactive controls.
+- **D1172** — For **Residue classes and modular arithmetic**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D1173** — For **Residue classes and modular arithmetic**: Show keyboard focus clearly without relying on colour alone.
+- **D1174** — For **Residue classes and modular arithmetic**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D1175** — For **Residue classes and modular arithmetic**: Respect reduced-motion preferences for nonessential animation.
+- **D1176** — For **Residue classes and modular arithmetic**: Maintain readable contrast across the supported themes.
+- **D1177** — For **Residue classes and modular arithmetic**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D1178** — For **Residue classes and modular arithmetic**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D1179** — For **Residue classes and modular arithmetic**: Keep controls large enough for reliable touch interaction.
+- **D1180** — For **Residue classes and modular arithmetic**: Do not let overlays permanently obscure essential navigation or status.
+- **D1181** — For **Residue classes and modular arithmetic**: Preserve user context when opening and closing detail panels.
+- **D1182** — For **Residue classes and modular arithmetic**: Keep selection state separate from hover state.
+- **D1183** — For **Residue classes and modular arithmetic**: Keep focus state separate from mathematical classification.
+- **D1184** — For **Residue classes and modular arithmetic**: Make hit regions forgiving without changing the true underlying geometry.
+- **D1185** — For **Residue classes and modular arithmetic**: Ensure zoom and camera changes do not change mathematical identity.
+- **D1186** — For **Residue classes and modular arithmetic**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D1187** — For **Residue classes and modular arithmetic**: Keep visual effects subordinate to the information they explain.
+- **D1188** — For **Residue classes and modular arithmetic**: Use animation only when it communicates a meaningful state transition.
+- **D1189** — For **Residue classes and modular arithmetic**: Provide a static or reduced-motion representation of animated information.
+- **D1190** — For **Residue classes and modular arithmetic**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D1191** — For **Residue classes and modular arithmetic**: Keep visual legends and scales consistent across related views.
+- **D1192** — For **Residue classes and modular arithmetic**: Make every visual encoding traceable to a documented data field.
+- **D1193** — For **Residue classes and modular arithmetic**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D1194** — For **Residue classes and modular arithmetic**: Keep saved records independent from transient interface state.
+- **D1195** — For **Residue classes and modular arithmetic**: Make export formats documented, versioned, and round-trip testable.
+- **D1196** — For **Residue classes and modular arithmetic**: Include enough metadata in exports to reproduce the displayed result.
+- **D1197** — For **Residue classes and modular arithmetic**: Do not silently overwrite a user's saved work.
+- **D1198** — For **Residue classes and modular arithmetic**: Provide explicit conflict handling when two versions of a record differ.
+- **D1199** — For **Residue classes and modular arithmetic**: Keep reference data separate from user-created data.
+- **D1200** — For **Residue classes and modular arithmetic**: Record the source and retrieval date for external reference datasets.
+
+## 13. Modular sieve visualisation
+
+- **D1201** — For **Modular sieve visualisation**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D1202** — For **Modular sieve visualisation**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D1203** — For **Modular sieve visualisation**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D1204** — For **Modular sieve visualisation**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D1205** — For **Modular sieve visualisation**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D1206** — For **Modular sieve visualisation**: Document the invariant that must remain true before and after every operation.
+- **D1207** — For **Modular sieve visualisation**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D1208** — For **Modular sieve visualisation**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D1209** — For **Modular sieve visualisation**: Never infer a mathematical result from a visual pattern or colour.
+- **D1210** — For **Modular sieve visualisation**: Separate computation from presentation so the result can be tested without a user interface.
+- **D1211** — For **Modular sieve visualisation**: Give every public operation a stable, documented input and output contract.
+- **D1212** — For **Modular sieve visualisation**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D1213** — For **Modular sieve visualisation**: Validate configuration at the point it enters the subsystem.
+- **D1214** — For **Modular sieve visualisation**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D1215** — For **Modular sieve visualisation**: Make ordering rules explicit and independent of object iteration order.
+- **D1216** — For **Modular sieve visualisation**: Define how the subsystem behaves when its input is empty.
+- **D1217** — For **Modular sieve visualisation**: Define how the subsystem behaves when only one valid item exists.
+- **D1218** — For **Modular sieve visualisation**: Preserve source precision and provenance when values move between layers.
+- **D1219** — For **Modular sieve visualisation**: Never silently truncate a value, collection, or computation.
+- **D1220** — For **Modular sieve visualisation**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D1221** — For **Modular sieve visualisation**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D1222** — For **Modular sieve visualisation**: Expose a concise explanation of why an operation succeeded or failed.
+- **D1223** — For **Modular sieve visualisation**: Return structured errors that can be handled without parsing human-readable messages.
+- **D1224** — For **Modular sieve visualisation**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D1225** — For **Modular sieve visualisation**: Keep recovery paths available after a recoverable error.
+- **D1226** — For **Modular sieve visualisation**: Make expensive operations cancellable when cancellation is meaningful.
+- **D1227** — For **Modular sieve visualisation**: Do not publish partial output as a completed result.
+- **D1228** — For **Modular sieve visualisation**: Mark provisional results and show what remains to be verified.
+- **D1229** — For **Modular sieve visualisation**: Attach a version to persistent records whose interpretation may change.
+- **D1230** — For **Modular sieve visualisation**: Validate imported or externally supplied records against a schema before use.
+- **D1231** — For **Modular sieve visualisation**: Keep derived values reproducible from their canonical inputs.
+- **D1232** — For **Modular sieve visualisation**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D1233** — For **Modular sieve visualisation**: Cache only when the cache key includes every input that affects the result.
+- **D1234** — For **Modular sieve visualisation**: Invalidate cached results whenever a dependency changes.
+- **D1235** — For **Modular sieve visualisation**: Bound cache size and define an eviction policy.
+- **D1236** — For **Modular sieve visualisation**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D1237** — For **Modular sieve visualisation**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D1238** — For **Modular sieve visualisation**: Keep long-running work off the main interaction thread.
+- **D1239** — For **Modular sieve visualisation**: Report progress in units that correspond to actual completed work.
+- **D1240** — For **Modular sieve visualisation**: Make progress monotonic unless a restart is explicitly announced.
+- **D1241** — For **Modular sieve visualisation**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D1242** — For **Modular sieve visualisation**: Validate checkpoint integrity before resuming a task.
+- **D1243** — For **Modular sieve visualisation**: Ensure cancellation leaves persistent state consistent.
+- **D1244** — For **Modular sieve visualisation**: Use deterministic seeds for any algorithm that includes randomness.
+- **D1245** — For **Modular sieve visualisation**: Record algorithm name and version when results depend on implementation details.
+- **D1246** — For **Modular sieve visualisation**: Cross-check critical calculations with an independent implementation or identity.
+- **D1247** — For **Modular sieve visualisation**: Include known-answer test vectors for canonical cases.
+- **D1248** — For **Modular sieve visualisation**: Add regression tests for every discovered defect.
+- **D1249** — For **Modular sieve visualisation**: Use property-based tests for invariants that span broad input ranges.
+- **D1250** — For **Modular sieve visualisation**: Test exact boundary cases rather than relying only on random examples.
+- **D1251** — For **Modular sieve visualisation**: Test invalid inputs as deliberately as valid inputs.
+- **D1252** — For **Modular sieve visualisation**: Test non-default configuration and origin settings.
+- **D1253** — For **Modular sieve visualisation**: Test very large inputs without converting them to unsafe numeric types.
+- **D1254** — For **Modular sieve visualisation**: Test the smallest supported runtime and the current supported runtime.
+- **D1255** — For **Modular sieve visualisation**: Keep test fixtures independent from production implementation details.
+- **D1256** — For **Modular sieve visualisation**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D1257** — For **Modular sieve visualisation**: Make the test command reproducible in local development and continuous integration.
+- **D1258** — For **Modular sieve visualisation**: Keep the subsystem usable when optional network services are unavailable.
+- **D1259** — For **Modular sieve visualisation**: Do not require an account or external service for core offline mathematics.
+- **D1260** — For **Modular sieve visualisation**: Treat network responses as untrusted data and validate them before use.
+- **D1261** — For **Modular sieve visualisation**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D1262** — For **Modular sieve visualisation**: Never retry a non-idempotent action without an idempotency strategy.
+- **D1263** — For **Modular sieve visualisation**: Do not send private user research or saved work to external services by default.
+- **D1264** — For **Modular sieve visualisation**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D1265** — For **Modular sieve visualisation**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D1266** — For **Modular sieve visualisation**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D1267** — For **Modular sieve visualisation**: Use least-privilege permissions for any connected service.
+- **D1268** — For **Modular sieve visualisation**: Escape untrusted text before inserting it into a document or user interface.
+- **D1269** — For **Modular sieve visualisation**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D1270** — For **Modular sieve visualisation**: Keep data retention and cleanup rules explicit.
+- **D1271** — For **Modular sieve visualisation**: Use accessible names for interactive controls.
+- **D1272** — For **Modular sieve visualisation**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D1273** — For **Modular sieve visualisation**: Show keyboard focus clearly without relying on colour alone.
+- **D1274** — For **Modular sieve visualisation**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D1275** — For **Modular sieve visualisation**: Respect reduced-motion preferences for nonessential animation.
+- **D1276** — For **Modular sieve visualisation**: Maintain readable contrast across the supported themes.
+- **D1277** — For **Modular sieve visualisation**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D1278** — For **Modular sieve visualisation**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D1279** — For **Modular sieve visualisation**: Keep controls large enough for reliable touch interaction.
+- **D1280** — For **Modular sieve visualisation**: Do not let overlays permanently obscure essential navigation or status.
+- **D1281** — For **Modular sieve visualisation**: Preserve user context when opening and closing detail panels.
+- **D1282** — For **Modular sieve visualisation**: Keep selection state separate from hover state.
+- **D1283** — For **Modular sieve visualisation**: Keep focus state separate from mathematical classification.
+- **D1284** — For **Modular sieve visualisation**: Make hit regions forgiving without changing the true underlying geometry.
+- **D1285** — For **Modular sieve visualisation**: Ensure zoom and camera changes do not change mathematical identity.
+- **D1286** — For **Modular sieve visualisation**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D1287** — For **Modular sieve visualisation**: Keep visual effects subordinate to the information they explain.
+- **D1288** — For **Modular sieve visualisation**: Use animation only when it communicates a meaningful state transition.
+- **D1289** — For **Modular sieve visualisation**: Provide a static or reduced-motion representation of animated information.
+- **D1290** — For **Modular sieve visualisation**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D1291** — For **Modular sieve visualisation**: Keep visual legends and scales consistent across related views.
+- **D1292** — For **Modular sieve visualisation**: Make every visual encoding traceable to a documented data field.
+- **D1293** — For **Modular sieve visualisation**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D1294** — For **Modular sieve visualisation**: Keep saved records independent from transient interface state.
+- **D1295** — For **Modular sieve visualisation**: Make export formats documented, versioned, and round-trip testable.
+- **D1296** — For **Modular sieve visualisation**: Include enough metadata in exports to reproduce the displayed result.
+- **D1297** — For **Modular sieve visualisation**: Do not silently overwrite a user's saved work.
+- **D1298** — For **Modular sieve visualisation**: Provide explicit conflict handling when two versions of a record differ.
+- **D1299** — For **Modular sieve visualisation**: Keep reference data separate from user-created data.
+- **D1300** — For **Modular sieve visualisation**: Record the source and retrieval date for external reference datasets.
+
+## 14. Prime gaps and local neighbourhoods
+
+- **D1301** — For **Prime gaps and local neighbourhoods**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D1302** — For **Prime gaps and local neighbourhoods**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D1303** — For **Prime gaps and local neighbourhoods**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D1304** — For **Prime gaps and local neighbourhoods**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D1305** — For **Prime gaps and local neighbourhoods**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D1306** — For **Prime gaps and local neighbourhoods**: Document the invariant that must remain true before and after every operation.
+- **D1307** — For **Prime gaps and local neighbourhoods**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D1308** — For **Prime gaps and local neighbourhoods**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D1309** — For **Prime gaps and local neighbourhoods**: Never infer a mathematical result from a visual pattern or colour.
+- **D1310** — For **Prime gaps and local neighbourhoods**: Separate computation from presentation so the result can be tested without a user interface.
+- **D1311** — For **Prime gaps and local neighbourhoods**: Give every public operation a stable, documented input and output contract.
+- **D1312** — For **Prime gaps and local neighbourhoods**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D1313** — For **Prime gaps and local neighbourhoods**: Validate configuration at the point it enters the subsystem.
+- **D1314** — For **Prime gaps and local neighbourhoods**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D1315** — For **Prime gaps and local neighbourhoods**: Make ordering rules explicit and independent of object iteration order.
+- **D1316** — For **Prime gaps and local neighbourhoods**: Define how the subsystem behaves when its input is empty.
+- **D1317** — For **Prime gaps and local neighbourhoods**: Define how the subsystem behaves when only one valid item exists.
+- **D1318** — For **Prime gaps and local neighbourhoods**: Preserve source precision and provenance when values move between layers.
+- **D1319** — For **Prime gaps and local neighbourhoods**: Never silently truncate a value, collection, or computation.
+- **D1320** — For **Prime gaps and local neighbourhoods**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D1321** — For **Prime gaps and local neighbourhoods**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D1322** — For **Prime gaps and local neighbourhoods**: Expose a concise explanation of why an operation succeeded or failed.
+- **D1323** — For **Prime gaps and local neighbourhoods**: Return structured errors that can be handled without parsing human-readable messages.
+- **D1324** — For **Prime gaps and local neighbourhoods**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D1325** — For **Prime gaps and local neighbourhoods**: Keep recovery paths available after a recoverable error.
+- **D1326** — For **Prime gaps and local neighbourhoods**: Make expensive operations cancellable when cancellation is meaningful.
+- **D1327** — For **Prime gaps and local neighbourhoods**: Do not publish partial output as a completed result.
+- **D1328** — For **Prime gaps and local neighbourhoods**: Mark provisional results and show what remains to be verified.
+- **D1329** — For **Prime gaps and local neighbourhoods**: Attach a version to persistent records whose interpretation may change.
+- **D1330** — For **Prime gaps and local neighbourhoods**: Validate imported or externally supplied records against a schema before use.
+- **D1331** — For **Prime gaps and local neighbourhoods**: Keep derived values reproducible from their canonical inputs.
+- **D1332** — For **Prime gaps and local neighbourhoods**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D1333** — For **Prime gaps and local neighbourhoods**: Cache only when the cache key includes every input that affects the result.
+- **D1334** — For **Prime gaps and local neighbourhoods**: Invalidate cached results whenever a dependency changes.
+- **D1335** — For **Prime gaps and local neighbourhoods**: Bound cache size and define an eviction policy.
+- **D1336** — For **Prime gaps and local neighbourhoods**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D1337** — For **Prime gaps and local neighbourhoods**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D1338** — For **Prime gaps and local neighbourhoods**: Keep long-running work off the main interaction thread.
+- **D1339** — For **Prime gaps and local neighbourhoods**: Report progress in units that correspond to actual completed work.
+- **D1340** — For **Prime gaps and local neighbourhoods**: Make progress monotonic unless a restart is explicitly announced.
+- **D1341** — For **Prime gaps and local neighbourhoods**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D1342** — For **Prime gaps and local neighbourhoods**: Validate checkpoint integrity before resuming a task.
+- **D1343** — For **Prime gaps and local neighbourhoods**: Ensure cancellation leaves persistent state consistent.
+- **D1344** — For **Prime gaps and local neighbourhoods**: Use deterministic seeds for any algorithm that includes randomness.
+- **D1345** — For **Prime gaps and local neighbourhoods**: Record algorithm name and version when results depend on implementation details.
+- **D1346** — For **Prime gaps and local neighbourhoods**: Cross-check critical calculations with an independent implementation or identity.
+- **D1347** — For **Prime gaps and local neighbourhoods**: Include known-answer test vectors for canonical cases.
+- **D1348** — For **Prime gaps and local neighbourhoods**: Add regression tests for every discovered defect.
+- **D1349** — For **Prime gaps and local neighbourhoods**: Use property-based tests for invariants that span broad input ranges.
+- **D1350** — For **Prime gaps and local neighbourhoods**: Test exact boundary cases rather than relying only on random examples.
+- **D1351** — For **Prime gaps and local neighbourhoods**: Test invalid inputs as deliberately as valid inputs.
+- **D1352** — For **Prime gaps and local neighbourhoods**: Test non-default configuration and origin settings.
+- **D1353** — For **Prime gaps and local neighbourhoods**: Test very large inputs without converting them to unsafe numeric types.
+- **D1354** — For **Prime gaps and local neighbourhoods**: Test the smallest supported runtime and the current supported runtime.
+- **D1355** — For **Prime gaps and local neighbourhoods**: Keep test fixtures independent from production implementation details.
+- **D1356** — For **Prime gaps and local neighbourhoods**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D1357** — For **Prime gaps and local neighbourhoods**: Make the test command reproducible in local development and continuous integration.
+- **D1358** — For **Prime gaps and local neighbourhoods**: Keep the subsystem usable when optional network services are unavailable.
+- **D1359** — For **Prime gaps and local neighbourhoods**: Do not require an account or external service for core offline mathematics.
+- **D1360** — For **Prime gaps and local neighbourhoods**: Treat network responses as untrusted data and validate them before use.
+- **D1361** — For **Prime gaps and local neighbourhoods**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D1362** — For **Prime gaps and local neighbourhoods**: Never retry a non-idempotent action without an idempotency strategy.
+- **D1363** — For **Prime gaps and local neighbourhoods**: Do not send private user research or saved work to external services by default.
+- **D1364** — For **Prime gaps and local neighbourhoods**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D1365** — For **Prime gaps and local neighbourhoods**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D1366** — For **Prime gaps and local neighbourhoods**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D1367** — For **Prime gaps and local neighbourhoods**: Use least-privilege permissions for any connected service.
+- **D1368** — For **Prime gaps and local neighbourhoods**: Escape untrusted text before inserting it into a document or user interface.
+- **D1369** — For **Prime gaps and local neighbourhoods**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D1370** — For **Prime gaps and local neighbourhoods**: Keep data retention and cleanup rules explicit.
+- **D1371** — For **Prime gaps and local neighbourhoods**: Use accessible names for interactive controls.
+- **D1372** — For **Prime gaps and local neighbourhoods**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D1373** — For **Prime gaps and local neighbourhoods**: Show keyboard focus clearly without relying on colour alone.
+- **D1374** — For **Prime gaps and local neighbourhoods**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D1375** — For **Prime gaps and local neighbourhoods**: Respect reduced-motion preferences for nonessential animation.
+- **D1376** — For **Prime gaps and local neighbourhoods**: Maintain readable contrast across the supported themes.
+- **D1377** — For **Prime gaps and local neighbourhoods**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D1378** — For **Prime gaps and local neighbourhoods**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D1379** — For **Prime gaps and local neighbourhoods**: Keep controls large enough for reliable touch interaction.
+- **D1380** — For **Prime gaps and local neighbourhoods**: Do not let overlays permanently obscure essential navigation or status.
+- **D1381** — For **Prime gaps and local neighbourhoods**: Preserve user context when opening and closing detail panels.
+- **D1382** — For **Prime gaps and local neighbourhoods**: Keep selection state separate from hover state.
+- **D1383** — For **Prime gaps and local neighbourhoods**: Keep focus state separate from mathematical classification.
+- **D1384** — For **Prime gaps and local neighbourhoods**: Make hit regions forgiving without changing the true underlying geometry.
+- **D1385** — For **Prime gaps and local neighbourhoods**: Ensure zoom and camera changes do not change mathematical identity.
+- **D1386** — For **Prime gaps and local neighbourhoods**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D1387** — For **Prime gaps and local neighbourhoods**: Keep visual effects subordinate to the information they explain.
+- **D1388** — For **Prime gaps and local neighbourhoods**: Use animation only when it communicates a meaningful state transition.
+- **D1389** — For **Prime gaps and local neighbourhoods**: Provide a static or reduced-motion representation of animated information.
+- **D1390** — For **Prime gaps and local neighbourhoods**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D1391** — For **Prime gaps and local neighbourhoods**: Keep visual legends and scales consistent across related views.
+- **D1392** — For **Prime gaps and local neighbourhoods**: Make every visual encoding traceable to a documented data field.
+- **D1393** — For **Prime gaps and local neighbourhoods**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D1394** — For **Prime gaps and local neighbourhoods**: Keep saved records independent from transient interface state.
+- **D1395** — For **Prime gaps and local neighbourhoods**: Make export formats documented, versioned, and round-trip testable.
+- **D1396** — For **Prime gaps and local neighbourhoods**: Include enough metadata in exports to reproduce the displayed result.
+- **D1397** — For **Prime gaps and local neighbourhoods**: Do not silently overwrite a user's saved work.
+- **D1398** — For **Prime gaps and local neighbourhoods**: Provide explicit conflict handling when two versions of a record differ.
+- **D1399** — For **Prime gaps and local neighbourhoods**: Keep reference data separate from user-created data.
+- **D1400** — For **Prime gaps and local neighbourhoods**: Record the source and retrieval date for external reference datasets.
+
+## 15. Constellation and alignment discovery
+
+- **D1401** — For **Constellation and alignment discovery**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D1402** — For **Constellation and alignment discovery**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D1403** — For **Constellation and alignment discovery**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D1404** — For **Constellation and alignment discovery**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D1405** — For **Constellation and alignment discovery**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D1406** — For **Constellation and alignment discovery**: Document the invariant that must remain true before and after every operation.
+- **D1407** — For **Constellation and alignment discovery**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D1408** — For **Constellation and alignment discovery**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D1409** — For **Constellation and alignment discovery**: Never infer a mathematical result from a visual pattern or colour.
+- **D1410** — For **Constellation and alignment discovery**: Separate computation from presentation so the result can be tested without a user interface.
+- **D1411** — For **Constellation and alignment discovery**: Give every public operation a stable, documented input and output contract.
+- **D1412** — For **Constellation and alignment discovery**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D1413** — For **Constellation and alignment discovery**: Validate configuration at the point it enters the subsystem.
+- **D1414** — For **Constellation and alignment discovery**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D1415** — For **Constellation and alignment discovery**: Make ordering rules explicit and independent of object iteration order.
+- **D1416** — For **Constellation and alignment discovery**: Define how the subsystem behaves when its input is empty.
+- **D1417** — For **Constellation and alignment discovery**: Define how the subsystem behaves when only one valid item exists.
+- **D1418** — For **Constellation and alignment discovery**: Preserve source precision and provenance when values move between layers.
+- **D1419** — For **Constellation and alignment discovery**: Never silently truncate a value, collection, or computation.
+- **D1420** — For **Constellation and alignment discovery**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D1421** — For **Constellation and alignment discovery**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D1422** — For **Constellation and alignment discovery**: Expose a concise explanation of why an operation succeeded or failed.
+- **D1423** — For **Constellation and alignment discovery**: Return structured errors that can be handled without parsing human-readable messages.
+- **D1424** — For **Constellation and alignment discovery**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D1425** — For **Constellation and alignment discovery**: Keep recovery paths available after a recoverable error.
+- **D1426** — For **Constellation and alignment discovery**: Make expensive operations cancellable when cancellation is meaningful.
+- **D1427** — For **Constellation and alignment discovery**: Do not publish partial output as a completed result.
+- **D1428** — For **Constellation and alignment discovery**: Mark provisional results and show what remains to be verified.
+- **D1429** — For **Constellation and alignment discovery**: Attach a version to persistent records whose interpretation may change.
+- **D1430** — For **Constellation and alignment discovery**: Validate imported or externally supplied records against a schema before use.
+- **D1431** — For **Constellation and alignment discovery**: Keep derived values reproducible from their canonical inputs.
+- **D1432** — For **Constellation and alignment discovery**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D1433** — For **Constellation and alignment discovery**: Cache only when the cache key includes every input that affects the result.
+- **D1434** — For **Constellation and alignment discovery**: Invalidate cached results whenever a dependency changes.
+- **D1435** — For **Constellation and alignment discovery**: Bound cache size and define an eviction policy.
+- **D1436** — For **Constellation and alignment discovery**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D1437** — For **Constellation and alignment discovery**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D1438** — For **Constellation and alignment discovery**: Keep long-running work off the main interaction thread.
+- **D1439** — For **Constellation and alignment discovery**: Report progress in units that correspond to actual completed work.
+- **D1440** — For **Constellation and alignment discovery**: Make progress monotonic unless a restart is explicitly announced.
+- **D1441** — For **Constellation and alignment discovery**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D1442** — For **Constellation and alignment discovery**: Validate checkpoint integrity before resuming a task.
+- **D1443** — For **Constellation and alignment discovery**: Ensure cancellation leaves persistent state consistent.
+- **D1444** — For **Constellation and alignment discovery**: Use deterministic seeds for any algorithm that includes randomness.
+- **D1445** — For **Constellation and alignment discovery**: Record algorithm name and version when results depend on implementation details.
+- **D1446** — For **Constellation and alignment discovery**: Cross-check critical calculations with an independent implementation or identity.
+- **D1447** — For **Constellation and alignment discovery**: Include known-answer test vectors for canonical cases.
+- **D1448** — For **Constellation and alignment discovery**: Add regression tests for every discovered defect.
+- **D1449** — For **Constellation and alignment discovery**: Use property-based tests for invariants that span broad input ranges.
+- **D1450** — For **Constellation and alignment discovery**: Test exact boundary cases rather than relying only on random examples.
+- **D1451** — For **Constellation and alignment discovery**: Test invalid inputs as deliberately as valid inputs.
+- **D1452** — For **Constellation and alignment discovery**: Test non-default configuration and origin settings.
+- **D1453** — For **Constellation and alignment discovery**: Test very large inputs without converting them to unsafe numeric types.
+- **D1454** — For **Constellation and alignment discovery**: Test the smallest supported runtime and the current supported runtime.
+- **D1455** — For **Constellation and alignment discovery**: Keep test fixtures independent from production implementation details.
+- **D1456** — For **Constellation and alignment discovery**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D1457** — For **Constellation and alignment discovery**: Make the test command reproducible in local development and continuous integration.
+- **D1458** — For **Constellation and alignment discovery**: Keep the subsystem usable when optional network services are unavailable.
+- **D1459** — For **Constellation and alignment discovery**: Do not require an account or external service for core offline mathematics.
+- **D1460** — For **Constellation and alignment discovery**: Treat network responses as untrusted data and validate them before use.
+- **D1461** — For **Constellation and alignment discovery**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D1462** — For **Constellation and alignment discovery**: Never retry a non-idempotent action without an idempotency strategy.
+- **D1463** — For **Constellation and alignment discovery**: Do not send private user research or saved work to external services by default.
+- **D1464** — For **Constellation and alignment discovery**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D1465** — For **Constellation and alignment discovery**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D1466** — For **Constellation and alignment discovery**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D1467** — For **Constellation and alignment discovery**: Use least-privilege permissions for any connected service.
+- **D1468** — For **Constellation and alignment discovery**: Escape untrusted text before inserting it into a document or user interface.
+- **D1469** — For **Constellation and alignment discovery**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D1470** — For **Constellation and alignment discovery**: Keep data retention and cleanup rules explicit.
+- **D1471** — For **Constellation and alignment discovery**: Use accessible names for interactive controls.
+- **D1472** — For **Constellation and alignment discovery**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D1473** — For **Constellation and alignment discovery**: Show keyboard focus clearly without relying on colour alone.
+- **D1474** — For **Constellation and alignment discovery**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D1475** — For **Constellation and alignment discovery**: Respect reduced-motion preferences for nonessential animation.
+- **D1476** — For **Constellation and alignment discovery**: Maintain readable contrast across the supported themes.
+- **D1477** — For **Constellation and alignment discovery**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D1478** — For **Constellation and alignment discovery**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D1479** — For **Constellation and alignment discovery**: Keep controls large enough for reliable touch interaction.
+- **D1480** — For **Constellation and alignment discovery**: Do not let overlays permanently obscure essential navigation or status.
+- **D1481** — For **Constellation and alignment discovery**: Preserve user context when opening and closing detail panels.
+- **D1482** — For **Constellation and alignment discovery**: Keep selection state separate from hover state.
+- **D1483** — For **Constellation and alignment discovery**: Keep focus state separate from mathematical classification.
+- **D1484** — For **Constellation and alignment discovery**: Make hit regions forgiving without changing the true underlying geometry.
+- **D1485** — For **Constellation and alignment discovery**: Ensure zoom and camera changes do not change mathematical identity.
+- **D1486** — For **Constellation and alignment discovery**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D1487** — For **Constellation and alignment discovery**: Keep visual effects subordinate to the information they explain.
+- **D1488** — For **Constellation and alignment discovery**: Use animation only when it communicates a meaningful state transition.
+- **D1489** — For **Constellation and alignment discovery**: Provide a static or reduced-motion representation of animated information.
+- **D1490** — For **Constellation and alignment discovery**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D1491** — For **Constellation and alignment discovery**: Keep visual legends and scales consistent across related views.
+- **D1492** — For **Constellation and alignment discovery**: Make every visual encoding traceable to a documented data field.
+- **D1493** — For **Constellation and alignment discovery**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D1494** — For **Constellation and alignment discovery**: Keep saved records independent from transient interface state.
+- **D1495** — For **Constellation and alignment discovery**: Make export formats documented, versioned, and round-trip testable.
+- **D1496** — For **Constellation and alignment discovery**: Include enough metadata in exports to reproduce the displayed result.
+- **D1497** — For **Constellation and alignment discovery**: Do not silently overwrite a user's saved work.
+- **D1498** — For **Constellation and alignment discovery**: Provide explicit conflict handling when two versions of a record differ.
+- **D1499** — For **Constellation and alignment discovery**: Keep reference data separate from user-created data.
+- **D1500** — For **Constellation and alignment discovery**: Record the source and retrieval date for external reference datasets.
+
+## 16. Conjecture and hypothesis workbench
+
+- **D1501** — For **Conjecture and hypothesis workbench**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D1502** — For **Conjecture and hypothesis workbench**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D1503** — For **Conjecture and hypothesis workbench**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D1504** — For **Conjecture and hypothesis workbench**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D1505** — For **Conjecture and hypothesis workbench**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D1506** — For **Conjecture and hypothesis workbench**: Document the invariant that must remain true before and after every operation.
+- **D1507** — For **Conjecture and hypothesis workbench**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D1508** — For **Conjecture and hypothesis workbench**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D1509** — For **Conjecture and hypothesis workbench**: Never infer a mathematical result from a visual pattern or colour.
+- **D1510** — For **Conjecture and hypothesis workbench**: Separate computation from presentation so the result can be tested without a user interface.
+- **D1511** — For **Conjecture and hypothesis workbench**: Give every public operation a stable, documented input and output contract.
+- **D1512** — For **Conjecture and hypothesis workbench**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D1513** — For **Conjecture and hypothesis workbench**: Validate configuration at the point it enters the subsystem.
+- **D1514** — For **Conjecture and hypothesis workbench**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D1515** — For **Conjecture and hypothesis workbench**: Make ordering rules explicit and independent of object iteration order.
+- **D1516** — For **Conjecture and hypothesis workbench**: Define how the subsystem behaves when its input is empty.
+- **D1517** — For **Conjecture and hypothesis workbench**: Define how the subsystem behaves when only one valid item exists.
+- **D1518** — For **Conjecture and hypothesis workbench**: Preserve source precision and provenance when values move between layers.
+- **D1519** — For **Conjecture and hypothesis workbench**: Never silently truncate a value, collection, or computation.
+- **D1520** — For **Conjecture and hypothesis workbench**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D1521** — For **Conjecture and hypothesis workbench**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D1522** — For **Conjecture and hypothesis workbench**: Expose a concise explanation of why an operation succeeded or failed.
+- **D1523** — For **Conjecture and hypothesis workbench**: Return structured errors that can be handled without parsing human-readable messages.
+- **D1524** — For **Conjecture and hypothesis workbench**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D1525** — For **Conjecture and hypothesis workbench**: Keep recovery paths available after a recoverable error.
+- **D1526** — For **Conjecture and hypothesis workbench**: Make expensive operations cancellable when cancellation is meaningful.
+- **D1527** — For **Conjecture and hypothesis workbench**: Do not publish partial output as a completed result.
+- **D1528** — For **Conjecture and hypothesis workbench**: Mark provisional results and show what remains to be verified.
+- **D1529** — For **Conjecture and hypothesis workbench**: Attach a version to persistent records whose interpretation may change.
+- **D1530** — For **Conjecture and hypothesis workbench**: Validate imported or externally supplied records against a schema before use.
+- **D1531** — For **Conjecture and hypothesis workbench**: Keep derived values reproducible from their canonical inputs.
+- **D1532** — For **Conjecture and hypothesis workbench**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D1533** — For **Conjecture and hypothesis workbench**: Cache only when the cache key includes every input that affects the result.
+- **D1534** — For **Conjecture and hypothesis workbench**: Invalidate cached results whenever a dependency changes.
+- **D1535** — For **Conjecture and hypothesis workbench**: Bound cache size and define an eviction policy.
+- **D1536** — For **Conjecture and hypothesis workbench**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D1537** — For **Conjecture and hypothesis workbench**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D1538** — For **Conjecture and hypothesis workbench**: Keep long-running work off the main interaction thread.
+- **D1539** — For **Conjecture and hypothesis workbench**: Report progress in units that correspond to actual completed work.
+- **D1540** — For **Conjecture and hypothesis workbench**: Make progress monotonic unless a restart is explicitly announced.
+- **D1541** — For **Conjecture and hypothesis workbench**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D1542** — For **Conjecture and hypothesis workbench**: Validate checkpoint integrity before resuming a task.
+- **D1543** — For **Conjecture and hypothesis workbench**: Ensure cancellation leaves persistent state consistent.
+- **D1544** — For **Conjecture and hypothesis workbench**: Use deterministic seeds for any algorithm that includes randomness.
+- **D1545** — For **Conjecture and hypothesis workbench**: Record algorithm name and version when results depend on implementation details.
+- **D1546** — For **Conjecture and hypothesis workbench**: Cross-check critical calculations with an independent implementation or identity.
+- **D1547** — For **Conjecture and hypothesis workbench**: Include known-answer test vectors for canonical cases.
+- **D1548** — For **Conjecture and hypothesis workbench**: Add regression tests for every discovered defect.
+- **D1549** — For **Conjecture and hypothesis workbench**: Use property-based tests for invariants that span broad input ranges.
+- **D1550** — For **Conjecture and hypothesis workbench**: Test exact boundary cases rather than relying only on random examples.
+- **D1551** — For **Conjecture and hypothesis workbench**: Test invalid inputs as deliberately as valid inputs.
+- **D1552** — For **Conjecture and hypothesis workbench**: Test non-default configuration and origin settings.
+- **D1553** — For **Conjecture and hypothesis workbench**: Test very large inputs without converting them to unsafe numeric types.
+- **D1554** — For **Conjecture and hypothesis workbench**: Test the smallest supported runtime and the current supported runtime.
+- **D1555** — For **Conjecture and hypothesis workbench**: Keep test fixtures independent from production implementation details.
+- **D1556** — For **Conjecture and hypothesis workbench**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D1557** — For **Conjecture and hypothesis workbench**: Make the test command reproducible in local development and continuous integration.
+- **D1558** — For **Conjecture and hypothesis workbench**: Keep the subsystem usable when optional network services are unavailable.
+- **D1559** — For **Conjecture and hypothesis workbench**: Do not require an account or external service for core offline mathematics.
+- **D1560** — For **Conjecture and hypothesis workbench**: Treat network responses as untrusted data and validate them before use.
+- **D1561** — For **Conjecture and hypothesis workbench**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D1562** — For **Conjecture and hypothesis workbench**: Never retry a non-idempotent action without an idempotency strategy.
+- **D1563** — For **Conjecture and hypothesis workbench**: Do not send private user research or saved work to external services by default.
+- **D1564** — For **Conjecture and hypothesis workbench**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D1565** — For **Conjecture and hypothesis workbench**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D1566** — For **Conjecture and hypothesis workbench**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D1567** — For **Conjecture and hypothesis workbench**: Use least-privilege permissions for any connected service.
+- **D1568** — For **Conjecture and hypothesis workbench**: Escape untrusted text before inserting it into a document or user interface.
+- **D1569** — For **Conjecture and hypothesis workbench**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D1570** — For **Conjecture and hypothesis workbench**: Keep data retention and cleanup rules explicit.
+- **D1571** — For **Conjecture and hypothesis workbench**: Use accessible names for interactive controls.
+- **D1572** — For **Conjecture and hypothesis workbench**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D1573** — For **Conjecture and hypothesis workbench**: Show keyboard focus clearly without relying on colour alone.
+- **D1574** — For **Conjecture and hypothesis workbench**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D1575** — For **Conjecture and hypothesis workbench**: Respect reduced-motion preferences for nonessential animation.
+- **D1576** — For **Conjecture and hypothesis workbench**: Maintain readable contrast across the supported themes.
+- **D1577** — For **Conjecture and hypothesis workbench**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D1578** — For **Conjecture and hypothesis workbench**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D1579** — For **Conjecture and hypothesis workbench**: Keep controls large enough for reliable touch interaction.
+- **D1580** — For **Conjecture and hypothesis workbench**: Do not let overlays permanently obscure essential navigation or status.
+- **D1581** — For **Conjecture and hypothesis workbench**: Preserve user context when opening and closing detail panels.
+- **D1582** — For **Conjecture and hypothesis workbench**: Keep selection state separate from hover state.
+- **D1583** — For **Conjecture and hypothesis workbench**: Keep focus state separate from mathematical classification.
+- **D1584** — For **Conjecture and hypothesis workbench**: Make hit regions forgiving without changing the true underlying geometry.
+- **D1585** — For **Conjecture and hypothesis workbench**: Ensure zoom and camera changes do not change mathematical identity.
+- **D1586** — For **Conjecture and hypothesis workbench**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D1587** — For **Conjecture and hypothesis workbench**: Keep visual effects subordinate to the information they explain.
+- **D1588** — For **Conjecture and hypothesis workbench**: Use animation only when it communicates a meaningful state transition.
+- **D1589** — For **Conjecture and hypothesis workbench**: Provide a static or reduced-motion representation of animated information.
+- **D1590** — For **Conjecture and hypothesis workbench**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D1591** — For **Conjecture and hypothesis workbench**: Keep visual legends and scales consistent across related views.
+- **D1592** — For **Conjecture and hypothesis workbench**: Make every visual encoding traceable to a documented data field.
+- **D1593** — For **Conjecture and hypothesis workbench**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D1594** — For **Conjecture and hypothesis workbench**: Keep saved records independent from transient interface state.
+- **D1595** — For **Conjecture and hypothesis workbench**: Make export formats documented, versioned, and round-trip testable.
+- **D1596** — For **Conjecture and hypothesis workbench**: Include enough metadata in exports to reproduce the displayed result.
+- **D1597** — For **Conjecture and hypothesis workbench**: Do not silently overwrite a user's saved work.
+- **D1598** — For **Conjecture and hypothesis workbench**: Provide explicit conflict handling when two versions of a record differ.
+- **D1599** — For **Conjecture and hypothesis workbench**: Keep reference data separate from user-created data.
+- **D1600** — For **Conjecture and hypothesis workbench**: Record the source and retrieval date for external reference datasets.
+
+## 17. Exact symbolic computation
+
+- **D1601** — For **Exact symbolic computation**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D1602** — For **Exact symbolic computation**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D1603** — For **Exact symbolic computation**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D1604** — For **Exact symbolic computation**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D1605** — For **Exact symbolic computation**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D1606** — For **Exact symbolic computation**: Document the invariant that must remain true before and after every operation.
+- **D1607** — For **Exact symbolic computation**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D1608** — For **Exact symbolic computation**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D1609** — For **Exact symbolic computation**: Never infer a mathematical result from a visual pattern or colour.
+- **D1610** — For **Exact symbolic computation**: Separate computation from presentation so the result can be tested without a user interface.
+- **D1611** — For **Exact symbolic computation**: Give every public operation a stable, documented input and output contract.
+- **D1612** — For **Exact symbolic computation**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D1613** — For **Exact symbolic computation**: Validate configuration at the point it enters the subsystem.
+- **D1614** — For **Exact symbolic computation**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D1615** — For **Exact symbolic computation**: Make ordering rules explicit and independent of object iteration order.
+- **D1616** — For **Exact symbolic computation**: Define how the subsystem behaves when its input is empty.
+- **D1617** — For **Exact symbolic computation**: Define how the subsystem behaves when only one valid item exists.
+- **D1618** — For **Exact symbolic computation**: Preserve source precision and provenance when values move between layers.
+- **D1619** — For **Exact symbolic computation**: Never silently truncate a value, collection, or computation.
+- **D1620** — For **Exact symbolic computation**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D1621** — For **Exact symbolic computation**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D1622** — For **Exact symbolic computation**: Expose a concise explanation of why an operation succeeded or failed.
+- **D1623** — For **Exact symbolic computation**: Return structured errors that can be handled without parsing human-readable messages.
+- **D1624** — For **Exact symbolic computation**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D1625** — For **Exact symbolic computation**: Keep recovery paths available after a recoverable error.
+- **D1626** — For **Exact symbolic computation**: Make expensive operations cancellable when cancellation is meaningful.
+- **D1627** — For **Exact symbolic computation**: Do not publish partial output as a completed result.
+- **D1628** — For **Exact symbolic computation**: Mark provisional results and show what remains to be verified.
+- **D1629** — For **Exact symbolic computation**: Attach a version to persistent records whose interpretation may change.
+- **D1630** — For **Exact symbolic computation**: Validate imported or externally supplied records against a schema before use.
+- **D1631** — For **Exact symbolic computation**: Keep derived values reproducible from their canonical inputs.
+- **D1632** — For **Exact symbolic computation**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D1633** — For **Exact symbolic computation**: Cache only when the cache key includes every input that affects the result.
+- **D1634** — For **Exact symbolic computation**: Invalidate cached results whenever a dependency changes.
+- **D1635** — For **Exact symbolic computation**: Bound cache size and define an eviction policy.
+- **D1636** — For **Exact symbolic computation**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D1637** — For **Exact symbolic computation**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D1638** — For **Exact symbolic computation**: Keep long-running work off the main interaction thread.
+- **D1639** — For **Exact symbolic computation**: Report progress in units that correspond to actual completed work.
+- **D1640** — For **Exact symbolic computation**: Make progress monotonic unless a restart is explicitly announced.
+- **D1641** — For **Exact symbolic computation**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D1642** — For **Exact symbolic computation**: Validate checkpoint integrity before resuming a task.
+- **D1643** — For **Exact symbolic computation**: Ensure cancellation leaves persistent state consistent.
+- **D1644** — For **Exact symbolic computation**: Use deterministic seeds for any algorithm that includes randomness.
+- **D1645** — For **Exact symbolic computation**: Record algorithm name and version when results depend on implementation details.
+- **D1646** — For **Exact symbolic computation**: Cross-check critical calculations with an independent implementation or identity.
+- **D1647** — For **Exact symbolic computation**: Include known-answer test vectors for canonical cases.
+- **D1648** — For **Exact symbolic computation**: Add regression tests for every discovered defect.
+- **D1649** — For **Exact symbolic computation**: Use property-based tests for invariants that span broad input ranges.
+- **D1650** — For **Exact symbolic computation**: Test exact boundary cases rather than relying only on random examples.
+- **D1651** — For **Exact symbolic computation**: Test invalid inputs as deliberately as valid inputs.
+- **D1652** — For **Exact symbolic computation**: Test non-default configuration and origin settings.
+- **D1653** — For **Exact symbolic computation**: Test very large inputs without converting them to unsafe numeric types.
+- **D1654** — For **Exact symbolic computation**: Test the smallest supported runtime and the current supported runtime.
+- **D1655** — For **Exact symbolic computation**: Keep test fixtures independent from production implementation details.
+- **D1656** — For **Exact symbolic computation**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D1657** — For **Exact symbolic computation**: Make the test command reproducible in local development and continuous integration.
+- **D1658** — For **Exact symbolic computation**: Keep the subsystem usable when optional network services are unavailable.
+- **D1659** — For **Exact symbolic computation**: Do not require an account or external service for core offline mathematics.
+- **D1660** — For **Exact symbolic computation**: Treat network responses as untrusted data and validate them before use.
+- **D1661** — For **Exact symbolic computation**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D1662** — For **Exact symbolic computation**: Never retry a non-idempotent action without an idempotency strategy.
+- **D1663** — For **Exact symbolic computation**: Do not send private user research or saved work to external services by default.
+- **D1664** — For **Exact symbolic computation**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D1665** — For **Exact symbolic computation**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D1666** — For **Exact symbolic computation**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D1667** — For **Exact symbolic computation**: Use least-privilege permissions for any connected service.
+- **D1668** — For **Exact symbolic computation**: Escape untrusted text before inserting it into a document or user interface.
+- **D1669** — For **Exact symbolic computation**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D1670** — For **Exact symbolic computation**: Keep data retention and cleanup rules explicit.
+- **D1671** — For **Exact symbolic computation**: Use accessible names for interactive controls.
+- **D1672** — For **Exact symbolic computation**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D1673** — For **Exact symbolic computation**: Show keyboard focus clearly without relying on colour alone.
+- **D1674** — For **Exact symbolic computation**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D1675** — For **Exact symbolic computation**: Respect reduced-motion preferences for nonessential animation.
+- **D1676** — For **Exact symbolic computation**: Maintain readable contrast across the supported themes.
+- **D1677** — For **Exact symbolic computation**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D1678** — For **Exact symbolic computation**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D1679** — For **Exact symbolic computation**: Keep controls large enough for reliable touch interaction.
+- **D1680** — For **Exact symbolic computation**: Do not let overlays permanently obscure essential navigation or status.
+- **D1681** — For **Exact symbolic computation**: Preserve user context when opening and closing detail panels.
+- **D1682** — For **Exact symbolic computation**: Keep selection state separate from hover state.
+- **D1683** — For **Exact symbolic computation**: Keep focus state separate from mathematical classification.
+- **D1684** — For **Exact symbolic computation**: Make hit regions forgiving without changing the true underlying geometry.
+- **D1685** — For **Exact symbolic computation**: Ensure zoom and camera changes do not change mathematical identity.
+- **D1686** — For **Exact symbolic computation**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D1687** — For **Exact symbolic computation**: Keep visual effects subordinate to the information they explain.
+- **D1688** — For **Exact symbolic computation**: Use animation only when it communicates a meaningful state transition.
+- **D1689** — For **Exact symbolic computation**: Provide a static or reduced-motion representation of animated information.
+- **D1690** — For **Exact symbolic computation**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D1691** — For **Exact symbolic computation**: Keep visual legends and scales consistent across related views.
+- **D1692** — For **Exact symbolic computation**: Make every visual encoding traceable to a documented data field.
+- **D1693** — For **Exact symbolic computation**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D1694** — For **Exact symbolic computation**: Keep saved records independent from transient interface state.
+- **D1695** — For **Exact symbolic computation**: Make export formats documented, versioned, and round-trip testable.
+- **D1696** — For **Exact symbolic computation**: Include enough metadata in exports to reproduce the displayed result.
+- **D1697** — For **Exact symbolic computation**: Do not silently overwrite a user's saved work.
+- **D1698** — For **Exact symbolic computation**: Provide explicit conflict handling when two versions of a record differ.
+- **D1699** — For **Exact symbolic computation**: Keep reference data separate from user-created data.
+- **D1700** — For **Exact symbolic computation**: Record the source and retrieval date for external reference datasets.
+
+## 18. Large-number formatting and notation
+
+- **D1701** — For **Large-number formatting and notation**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D1702** — For **Large-number formatting and notation**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D1703** — For **Large-number formatting and notation**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D1704** — For **Large-number formatting and notation**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D1705** — For **Large-number formatting and notation**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D1706** — For **Large-number formatting and notation**: Document the invariant that must remain true before and after every operation.
+- **D1707** — For **Large-number formatting and notation**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D1708** — For **Large-number formatting and notation**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D1709** — For **Large-number formatting and notation**: Never infer a mathematical result from a visual pattern or colour.
+- **D1710** — For **Large-number formatting and notation**: Separate computation from presentation so the result can be tested without a user interface.
+- **D1711** — For **Large-number formatting and notation**: Give every public operation a stable, documented input and output contract.
+- **D1712** — For **Large-number formatting and notation**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D1713** — For **Large-number formatting and notation**: Validate configuration at the point it enters the subsystem.
+- **D1714** — For **Large-number formatting and notation**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D1715** — For **Large-number formatting and notation**: Make ordering rules explicit and independent of object iteration order.
+- **D1716** — For **Large-number formatting and notation**: Define how the subsystem behaves when its input is empty.
+- **D1717** — For **Large-number formatting and notation**: Define how the subsystem behaves when only one valid item exists.
+- **D1718** — For **Large-number formatting and notation**: Preserve source precision and provenance when values move between layers.
+- **D1719** — For **Large-number formatting and notation**: Never silently truncate a value, collection, or computation.
+- **D1720** — For **Large-number formatting and notation**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D1721** — For **Large-number formatting and notation**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D1722** — For **Large-number formatting and notation**: Expose a concise explanation of why an operation succeeded or failed.
+- **D1723** — For **Large-number formatting and notation**: Return structured errors that can be handled without parsing human-readable messages.
+- **D1724** — For **Large-number formatting and notation**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D1725** — For **Large-number formatting and notation**: Keep recovery paths available after a recoverable error.
+- **D1726** — For **Large-number formatting and notation**: Make expensive operations cancellable when cancellation is meaningful.
+- **D1727** — For **Large-number formatting and notation**: Do not publish partial output as a completed result.
+- **D1728** — For **Large-number formatting and notation**: Mark provisional results and show what remains to be verified.
+- **D1729** — For **Large-number formatting and notation**: Attach a version to persistent records whose interpretation may change.
+- **D1730** — For **Large-number formatting and notation**: Validate imported or externally supplied records against a schema before use.
+- **D1731** — For **Large-number formatting and notation**: Keep derived values reproducible from their canonical inputs.
+- **D1732** — For **Large-number formatting and notation**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D1733** — For **Large-number formatting and notation**: Cache only when the cache key includes every input that affects the result.
+- **D1734** — For **Large-number formatting and notation**: Invalidate cached results whenever a dependency changes.
+- **D1735** — For **Large-number formatting and notation**: Bound cache size and define an eviction policy.
+- **D1736** — For **Large-number formatting and notation**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D1737** — For **Large-number formatting and notation**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D1738** — For **Large-number formatting and notation**: Keep long-running work off the main interaction thread.
+- **D1739** — For **Large-number formatting and notation**: Report progress in units that correspond to actual completed work.
+- **D1740** — For **Large-number formatting and notation**: Make progress monotonic unless a restart is explicitly announced.
+- **D1741** — For **Large-number formatting and notation**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D1742** — For **Large-number formatting and notation**: Validate checkpoint integrity before resuming a task.
+- **D1743** — For **Large-number formatting and notation**: Ensure cancellation leaves persistent state consistent.
+- **D1744** — For **Large-number formatting and notation**: Use deterministic seeds for any algorithm that includes randomness.
+- **D1745** — For **Large-number formatting and notation**: Record algorithm name and version when results depend on implementation details.
+- **D1746** — For **Large-number formatting and notation**: Cross-check critical calculations with an independent implementation or identity.
+- **D1747** — For **Large-number formatting and notation**: Include known-answer test vectors for canonical cases.
+- **D1748** — For **Large-number formatting and notation**: Add regression tests for every discovered defect.
+- **D1749** — For **Large-number formatting and notation**: Use property-based tests for invariants that span broad input ranges.
+- **D1750** — For **Large-number formatting and notation**: Test exact boundary cases rather than relying only on random examples.
+- **D1751** — For **Large-number formatting and notation**: Test invalid inputs as deliberately as valid inputs.
+- **D1752** — For **Large-number formatting and notation**: Test non-default configuration and origin settings.
+- **D1753** — For **Large-number formatting and notation**: Test very large inputs without converting them to unsafe numeric types.
+- **D1754** — For **Large-number formatting and notation**: Test the smallest supported runtime and the current supported runtime.
+- **D1755** — For **Large-number formatting and notation**: Keep test fixtures independent from production implementation details.
+- **D1756** — For **Large-number formatting and notation**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D1757** — For **Large-number formatting and notation**: Make the test command reproducible in local development and continuous integration.
+- **D1758** — For **Large-number formatting and notation**: Keep the subsystem usable when optional network services are unavailable.
+- **D1759** — For **Large-number formatting and notation**: Do not require an account or external service for core offline mathematics.
+- **D1760** — For **Large-number formatting and notation**: Treat network responses as untrusted data and validate them before use.
+- **D1761** — For **Large-number formatting and notation**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D1762** — For **Large-number formatting and notation**: Never retry a non-idempotent action without an idempotency strategy.
+- **D1763** — For **Large-number formatting and notation**: Do not send private user research or saved work to external services by default.
+- **D1764** — For **Large-number formatting and notation**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D1765** — For **Large-number formatting and notation**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D1766** — For **Large-number formatting and notation**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D1767** — For **Large-number formatting and notation**: Use least-privilege permissions for any connected service.
+- **D1768** — For **Large-number formatting and notation**: Escape untrusted text before inserting it into a document or user interface.
+- **D1769** — For **Large-number formatting and notation**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D1770** — For **Large-number formatting and notation**: Keep data retention and cleanup rules explicit.
+- **D1771** — For **Large-number formatting and notation**: Use accessible names for interactive controls.
+- **D1772** — For **Large-number formatting and notation**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D1773** — For **Large-number formatting and notation**: Show keyboard focus clearly without relying on colour alone.
+- **D1774** — For **Large-number formatting and notation**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D1775** — For **Large-number formatting and notation**: Respect reduced-motion preferences for nonessential animation.
+- **D1776** — For **Large-number formatting and notation**: Maintain readable contrast across the supported themes.
+- **D1777** — For **Large-number formatting and notation**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D1778** — For **Large-number formatting and notation**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D1779** — For **Large-number formatting and notation**: Keep controls large enough for reliable touch interaction.
+- **D1780** — For **Large-number formatting and notation**: Do not let overlays permanently obscure essential navigation or status.
+- **D1781** — For **Large-number formatting and notation**: Preserve user context when opening and closing detail panels.
+- **D1782** — For **Large-number formatting and notation**: Keep selection state separate from hover state.
+- **D1783** — For **Large-number formatting and notation**: Keep focus state separate from mathematical classification.
+- **D1784** — For **Large-number formatting and notation**: Make hit regions forgiving without changing the true underlying geometry.
+- **D1785** — For **Large-number formatting and notation**: Ensure zoom and camera changes do not change mathematical identity.
+- **D1786** — For **Large-number formatting and notation**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D1787** — For **Large-number formatting and notation**: Keep visual effects subordinate to the information they explain.
+- **D1788** — For **Large-number formatting and notation**: Use animation only when it communicates a meaningful state transition.
+- **D1789** — For **Large-number formatting and notation**: Provide a static or reduced-motion representation of animated information.
+- **D1790** — For **Large-number formatting and notation**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D1791** — For **Large-number formatting and notation**: Keep visual legends and scales consistent across related views.
+- **D1792** — For **Large-number formatting and notation**: Make every visual encoding traceable to a documented data field.
+- **D1793** — For **Large-number formatting and notation**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D1794** — For **Large-number formatting and notation**: Keep saved records independent from transient interface state.
+- **D1795** — For **Large-number formatting and notation**: Make export formats documented, versioned, and round-trip testable.
+- **D1796** — For **Large-number formatting and notation**: Include enough metadata in exports to reproduce the displayed result.
+- **D1797** — For **Large-number formatting and notation**: Do not silently overwrite a user's saved work.
+- **D1798** — For **Large-number formatting and notation**: Provide explicit conflict handling when two versions of a record differ.
+- **D1799** — For **Large-number formatting and notation**: Keep reference data separate from user-created data.
+- **D1800** — For **Large-number formatting and notation**: Record the source and retrieval date for external reference datasets.
+
+## 19. Mathematical provenance and citations
+
+- **D1801** — For **Mathematical provenance and citations**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D1802** — For **Mathematical provenance and citations**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D1803** — For **Mathematical provenance and citations**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D1804** — For **Mathematical provenance and citations**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D1805** — For **Mathematical provenance and citations**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D1806** — For **Mathematical provenance and citations**: Document the invariant that must remain true before and after every operation.
+- **D1807** — For **Mathematical provenance and citations**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D1808** — For **Mathematical provenance and citations**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D1809** — For **Mathematical provenance and citations**: Never infer a mathematical result from a visual pattern or colour.
+- **D1810** — For **Mathematical provenance and citations**: Separate computation from presentation so the result can be tested without a user interface.
+- **D1811** — For **Mathematical provenance and citations**: Give every public operation a stable, documented input and output contract.
+- **D1812** — For **Mathematical provenance and citations**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D1813** — For **Mathematical provenance and citations**: Validate configuration at the point it enters the subsystem.
+- **D1814** — For **Mathematical provenance and citations**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D1815** — For **Mathematical provenance and citations**: Make ordering rules explicit and independent of object iteration order.
+- **D1816** — For **Mathematical provenance and citations**: Define how the subsystem behaves when its input is empty.
+- **D1817** — For **Mathematical provenance and citations**: Define how the subsystem behaves when only one valid item exists.
+- **D1818** — For **Mathematical provenance and citations**: Preserve source precision and provenance when values move between layers.
+- **D1819** — For **Mathematical provenance and citations**: Never silently truncate a value, collection, or computation.
+- **D1820** — For **Mathematical provenance and citations**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D1821** — For **Mathematical provenance and citations**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D1822** — For **Mathematical provenance and citations**: Expose a concise explanation of why an operation succeeded or failed.
+- **D1823** — For **Mathematical provenance and citations**: Return structured errors that can be handled without parsing human-readable messages.
+- **D1824** — For **Mathematical provenance and citations**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D1825** — For **Mathematical provenance and citations**: Keep recovery paths available after a recoverable error.
+- **D1826** — For **Mathematical provenance and citations**: Make expensive operations cancellable when cancellation is meaningful.
+- **D1827** — For **Mathematical provenance and citations**: Do not publish partial output as a completed result.
+- **D1828** — For **Mathematical provenance and citations**: Mark provisional results and show what remains to be verified.
+- **D1829** — For **Mathematical provenance and citations**: Attach a version to persistent records whose interpretation may change.
+- **D1830** — For **Mathematical provenance and citations**: Validate imported or externally supplied records against a schema before use.
+- **D1831** — For **Mathematical provenance and citations**: Keep derived values reproducible from their canonical inputs.
+- **D1832** — For **Mathematical provenance and citations**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D1833** — For **Mathematical provenance and citations**: Cache only when the cache key includes every input that affects the result.
+- **D1834** — For **Mathematical provenance and citations**: Invalidate cached results whenever a dependency changes.
+- **D1835** — For **Mathematical provenance and citations**: Bound cache size and define an eviction policy.
+- **D1836** — For **Mathematical provenance and citations**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D1837** — For **Mathematical provenance and citations**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D1838** — For **Mathematical provenance and citations**: Keep long-running work off the main interaction thread.
+- **D1839** — For **Mathematical provenance and citations**: Report progress in units that correspond to actual completed work.
+- **D1840** — For **Mathematical provenance and citations**: Make progress monotonic unless a restart is explicitly announced.
+- **D1841** — For **Mathematical provenance and citations**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D1842** — For **Mathematical provenance and citations**: Validate checkpoint integrity before resuming a task.
+- **D1843** — For **Mathematical provenance and citations**: Ensure cancellation leaves persistent state consistent.
+- **D1844** — For **Mathematical provenance and citations**: Use deterministic seeds for any algorithm that includes randomness.
+- **D1845** — For **Mathematical provenance and citations**: Record algorithm name and version when results depend on implementation details.
+- **D1846** — For **Mathematical provenance and citations**: Cross-check critical calculations with an independent implementation or identity.
+- **D1847** — For **Mathematical provenance and citations**: Include known-answer test vectors for canonical cases.
+- **D1848** — For **Mathematical provenance and citations**: Add regression tests for every discovered defect.
+- **D1849** — For **Mathematical provenance and citations**: Use property-based tests for invariants that span broad input ranges.
+- **D1850** — For **Mathematical provenance and citations**: Test exact boundary cases rather than relying only on random examples.
+- **D1851** — For **Mathematical provenance and citations**: Test invalid inputs as deliberately as valid inputs.
+- **D1852** — For **Mathematical provenance and citations**: Test non-default configuration and origin settings.
+- **D1853** — For **Mathematical provenance and citations**: Test very large inputs without converting them to unsafe numeric types.
+- **D1854** — For **Mathematical provenance and citations**: Test the smallest supported runtime and the current supported runtime.
+- **D1855** — For **Mathematical provenance and citations**: Keep test fixtures independent from production implementation details.
+- **D1856** — For **Mathematical provenance and citations**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D1857** — For **Mathematical provenance and citations**: Make the test command reproducible in local development and continuous integration.
+- **D1858** — For **Mathematical provenance and citations**: Keep the subsystem usable when optional network services are unavailable.
+- **D1859** — For **Mathematical provenance and citations**: Do not require an account or external service for core offline mathematics.
+- **D1860** — For **Mathematical provenance and citations**: Treat network responses as untrusted data and validate them before use.
+- **D1861** — For **Mathematical provenance and citations**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D1862** — For **Mathematical provenance and citations**: Never retry a non-idempotent action without an idempotency strategy.
+- **D1863** — For **Mathematical provenance and citations**: Do not send private user research or saved work to external services by default.
+- **D1864** — For **Mathematical provenance and citations**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D1865** — For **Mathematical provenance and citations**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D1866** — For **Mathematical provenance and citations**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D1867** — For **Mathematical provenance and citations**: Use least-privilege permissions for any connected service.
+- **D1868** — For **Mathematical provenance and citations**: Escape untrusted text before inserting it into a document or user interface.
+- **D1869** — For **Mathematical provenance and citations**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D1870** — For **Mathematical provenance and citations**: Keep data retention and cleanup rules explicit.
+- **D1871** — For **Mathematical provenance and citations**: Use accessible names for interactive controls.
+- **D1872** — For **Mathematical provenance and citations**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D1873** — For **Mathematical provenance and citations**: Show keyboard focus clearly without relying on colour alone.
+- **D1874** — For **Mathematical provenance and citations**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D1875** — For **Mathematical provenance and citations**: Respect reduced-motion preferences for nonessential animation.
+- **D1876** — For **Mathematical provenance and citations**: Maintain readable contrast across the supported themes.
+- **D1877** — For **Mathematical provenance and citations**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D1878** — For **Mathematical provenance and citations**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D1879** — For **Mathematical provenance and citations**: Keep controls large enough for reliable touch interaction.
+- **D1880** — For **Mathematical provenance and citations**: Do not let overlays permanently obscure essential navigation or status.
+- **D1881** — For **Mathematical provenance and citations**: Preserve user context when opening and closing detail panels.
+- **D1882** — For **Mathematical provenance and citations**: Keep selection state separate from hover state.
+- **D1883** — For **Mathematical provenance and citations**: Keep focus state separate from mathematical classification.
+- **D1884** — For **Mathematical provenance and citations**: Make hit regions forgiving without changing the true underlying geometry.
+- **D1885** — For **Mathematical provenance and citations**: Ensure zoom and camera changes do not change mathematical identity.
+- **D1886** — For **Mathematical provenance and citations**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D1887** — For **Mathematical provenance and citations**: Keep visual effects subordinate to the information they explain.
+- **D1888** — For **Mathematical provenance and citations**: Use animation only when it communicates a meaningful state transition.
+- **D1889** — For **Mathematical provenance and citations**: Provide a static or reduced-motion representation of animated information.
+- **D1890** — For **Mathematical provenance and citations**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D1891** — For **Mathematical provenance and citations**: Keep visual legends and scales consistent across related views.
+- **D1892** — For **Mathematical provenance and citations**: Make every visual encoding traceable to a documented data field.
+- **D1893** — For **Mathematical provenance and citations**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D1894** — For **Mathematical provenance and citations**: Keep saved records independent from transient interface state.
+- **D1895** — For **Mathematical provenance and citations**: Make export formats documented, versioned, and round-trip testable.
+- **D1896** — For **Mathematical provenance and citations**: Include enough metadata in exports to reproduce the displayed result.
+- **D1897** — For **Mathematical provenance and citations**: Do not silently overwrite a user's saved work.
+- **D1898** — For **Mathematical provenance and citations**: Provide explicit conflict handling when two versions of a record differ.
+- **D1899** — For **Mathematical provenance and citations**: Keep reference data separate from user-created data.
+- **D1900** — For **Mathematical provenance and citations**: Record the source and retrieval date for external reference datasets.
+
+## 20. Independent verification and proof audit
+
+- **D1901** — For **Independent verification and proof audit**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D1902** — For **Independent verification and proof audit**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D1903** — For **Independent verification and proof audit**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D1904** — For **Independent verification and proof audit**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D1905** — For **Independent verification and proof audit**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D1906** — For **Independent verification and proof audit**: Document the invariant that must remain true before and after every operation.
+- **D1907** — For **Independent verification and proof audit**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D1908** — For **Independent verification and proof audit**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D1909** — For **Independent verification and proof audit**: Never infer a mathematical result from a visual pattern or colour.
+- **D1910** — For **Independent verification and proof audit**: Separate computation from presentation so the result can be tested without a user interface.
+- **D1911** — For **Independent verification and proof audit**: Give every public operation a stable, documented input and output contract.
+- **D1912** — For **Independent verification and proof audit**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D1913** — For **Independent verification and proof audit**: Validate configuration at the point it enters the subsystem.
+- **D1914** — For **Independent verification and proof audit**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D1915** — For **Independent verification and proof audit**: Make ordering rules explicit and independent of object iteration order.
+- **D1916** — For **Independent verification and proof audit**: Define how the subsystem behaves when its input is empty.
+- **D1917** — For **Independent verification and proof audit**: Define how the subsystem behaves when only one valid item exists.
+- **D1918** — For **Independent verification and proof audit**: Preserve source precision and provenance when values move between layers.
+- **D1919** — For **Independent verification and proof audit**: Never silently truncate a value, collection, or computation.
+- **D1920** — For **Independent verification and proof audit**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D1921** — For **Independent verification and proof audit**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D1922** — For **Independent verification and proof audit**: Expose a concise explanation of why an operation succeeded or failed.
+- **D1923** — For **Independent verification and proof audit**: Return structured errors that can be handled without parsing human-readable messages.
+- **D1924** — For **Independent verification and proof audit**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D1925** — For **Independent verification and proof audit**: Keep recovery paths available after a recoverable error.
+- **D1926** — For **Independent verification and proof audit**: Make expensive operations cancellable when cancellation is meaningful.
+- **D1927** — For **Independent verification and proof audit**: Do not publish partial output as a completed result.
+- **D1928** — For **Independent verification and proof audit**: Mark provisional results and show what remains to be verified.
+- **D1929** — For **Independent verification and proof audit**: Attach a version to persistent records whose interpretation may change.
+- **D1930** — For **Independent verification and proof audit**: Validate imported or externally supplied records against a schema before use.
+- **D1931** — For **Independent verification and proof audit**: Keep derived values reproducible from their canonical inputs.
+- **D1932** — For **Independent verification and proof audit**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D1933** — For **Independent verification and proof audit**: Cache only when the cache key includes every input that affects the result.
+- **D1934** — For **Independent verification and proof audit**: Invalidate cached results whenever a dependency changes.
+- **D1935** — For **Independent verification and proof audit**: Bound cache size and define an eviction policy.
+- **D1936** — For **Independent verification and proof audit**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D1937** — For **Independent verification and proof audit**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D1938** — For **Independent verification and proof audit**: Keep long-running work off the main interaction thread.
+- **D1939** — For **Independent verification and proof audit**: Report progress in units that correspond to actual completed work.
+- **D1940** — For **Independent verification and proof audit**: Make progress monotonic unless a restart is explicitly announced.
+- **D1941** — For **Independent verification and proof audit**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D1942** — For **Independent verification and proof audit**: Validate checkpoint integrity before resuming a task.
+- **D1943** — For **Independent verification and proof audit**: Ensure cancellation leaves persistent state consistent.
+- **D1944** — For **Independent verification and proof audit**: Use deterministic seeds for any algorithm that includes randomness.
+- **D1945** — For **Independent verification and proof audit**: Record algorithm name and version when results depend on implementation details.
+- **D1946** — For **Independent verification and proof audit**: Cross-check critical calculations with an independent implementation or identity.
+- **D1947** — For **Independent verification and proof audit**: Include known-answer test vectors for canonical cases.
+- **D1948** — For **Independent verification and proof audit**: Add regression tests for every discovered defect.
+- **D1949** — For **Independent verification and proof audit**: Use property-based tests for invariants that span broad input ranges.
+- **D1950** — For **Independent verification and proof audit**: Test exact boundary cases rather than relying only on random examples.
+- **D1951** — For **Independent verification and proof audit**: Test invalid inputs as deliberately as valid inputs.
+- **D1952** — For **Independent verification and proof audit**: Test non-default configuration and origin settings.
+- **D1953** — For **Independent verification and proof audit**: Test very large inputs without converting them to unsafe numeric types.
+- **D1954** — For **Independent verification and proof audit**: Test the smallest supported runtime and the current supported runtime.
+- **D1955** — For **Independent verification and proof audit**: Keep test fixtures independent from production implementation details.
+- **D1956** — For **Independent verification and proof audit**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D1957** — For **Independent verification and proof audit**: Make the test command reproducible in local development and continuous integration.
+- **D1958** — For **Independent verification and proof audit**: Keep the subsystem usable when optional network services are unavailable.
+- **D1959** — For **Independent verification and proof audit**: Do not require an account or external service for core offline mathematics.
+- **D1960** — For **Independent verification and proof audit**: Treat network responses as untrusted data and validate them before use.
+- **D1961** — For **Independent verification and proof audit**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D1962** — For **Independent verification and proof audit**: Never retry a non-idempotent action without an idempotency strategy.
+- **D1963** — For **Independent verification and proof audit**: Do not send private user research or saved work to external services by default.
+- **D1964** — For **Independent verification and proof audit**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D1965** — For **Independent verification and proof audit**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D1966** — For **Independent verification and proof audit**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D1967** — For **Independent verification and proof audit**: Use least-privilege permissions for any connected service.
+- **D1968** — For **Independent verification and proof audit**: Escape untrusted text before inserting it into a document or user interface.
+- **D1969** — For **Independent verification and proof audit**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D1970** — For **Independent verification and proof audit**: Keep data retention and cleanup rules explicit.
+- **D1971** — For **Independent verification and proof audit**: Use accessible names for interactive controls.
+- **D1972** — For **Independent verification and proof audit**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D1973** — For **Independent verification and proof audit**: Show keyboard focus clearly without relying on colour alone.
+- **D1974** — For **Independent verification and proof audit**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D1975** — For **Independent verification and proof audit**: Respect reduced-motion preferences for nonessential animation.
+- **D1976** — For **Independent verification and proof audit**: Maintain readable contrast across the supported themes.
+- **D1977** — For **Independent verification and proof audit**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D1978** — For **Independent verification and proof audit**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D1979** — For **Independent verification and proof audit**: Keep controls large enough for reliable touch interaction.
+- **D1980** — For **Independent verification and proof audit**: Do not let overlays permanently obscure essential navigation or status.
+- **D1981** — For **Independent verification and proof audit**: Preserve user context when opening and closing detail panels.
+- **D1982** — For **Independent verification and proof audit**: Keep selection state separate from hover state.
+- **D1983** — For **Independent verification and proof audit**: Keep focus state separate from mathematical classification.
+- **D1984** — For **Independent verification and proof audit**: Make hit regions forgiving without changing the true underlying geometry.
+- **D1985** — For **Independent verification and proof audit**: Ensure zoom and camera changes do not change mathematical identity.
+- **D1986** — For **Independent verification and proof audit**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D1987** — For **Independent verification and proof audit**: Keep visual effects subordinate to the information they explain.
+- **D1988** — For **Independent verification and proof audit**: Use animation only when it communicates a meaningful state transition.
+- **D1989** — For **Independent verification and proof audit**: Provide a static or reduced-motion representation of animated information.
+- **D1990** — For **Independent verification and proof audit**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D1991** — For **Independent verification and proof audit**: Keep visual legends and scales consistent across related views.
+- **D1992** — For **Independent verification and proof audit**: Make every visual encoding traceable to a documented data field.
+- **D1993** — For **Independent verification and proof audit**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D1994** — For **Independent verification and proof audit**: Keep saved records independent from transient interface state.
+- **D1995** — For **Independent verification and proof audit**: Make export formats documented, versioned, and round-trip testable.
+- **D1996** — For **Independent verification and proof audit**: Include enough metadata in exports to reproduce the displayed result.
+- **D1997** — For **Independent verification and proof audit**: Do not silently overwrite a user's saved work.
+- **D1998** — For **Independent verification and proof audit**: Provide explicit conflict handling when two versions of a record differ.
+- **D1999** — For **Independent verification and proof audit**: Keep reference data separate from user-created data.
+- **D2000** — For **Independent verification and proof audit**: Record the source and retrieval date for external reference datasets.
+
