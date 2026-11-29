@@ -83,11 +83,11 @@ try {
   assert.ok(graph.edges.some(edge => edge.kind === 'same-quadratic-track'));
   await page.locator('#pyramid').focus();
   await page.keyboard.press('PageDown');
-  await page.waitForFunction(() => document.getElementById('selectedCornerValue').textContent.includes('32'));
+  await page.waitForFunction(value => document.getElementById('selectedCornerValue').textContent.replace(/,/g, '').trim() === String(value), pointer.value + 1);
   await page.keyboard.press('Alt+ArrowLeft');
-  await page.waitForFunction(value => document.getElementById('selectedCornerValue').textContent.includes(String(value)), pointer.value);
+  await page.waitForFunction(value => document.getElementById('selectedCornerValue').textContent.replace(/,/g, '').trim() === String(value), pointer.value);
   const history = await page.evaluate(() => JSON.parse(localStorage.getItem('primePyramidSelectionHistory') || '[]'));
-  assert.ok(history.includes(31), 'selection history persisted locally');
+  assert.ok(history.includes(pointer.value), 'selection history persisted locally');
 
   await page.locator('#recordPrimeRun').evaluate(element => {
     const details = element.closest('details');
