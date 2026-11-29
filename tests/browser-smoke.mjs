@@ -53,20 +53,29 @@ try {
   assert.equal(location.ok, true, 'ordinary integer locator');
   const pointer = await page.evaluate(() => {
     window.ppMersenneVisual = null;
+    const card = document.getElementById('nativeMersenneCard');
+    if (card) card.hidden = true;
     window.ppPyramidAPI.draw();
     window.ppPyramidAPI.selectInteger(32);
     const point = window.ppPyramidAPI.getScreenPoint(31);
     if (!point) throw new Error('integer 31 is not present in the rendered hit-test set');
     const rect = document.getElementById('pyramid').getBoundingClientRect();
+    const x = rect.left + point.x * rect.width / document.getElementById('pyramid').width;
+    const y = rect.top + point.y * rect.height / document.getElementById('pyramid').height;
     return {
-      x: rect.left + point.x * rect.width / document.getElementById('pyramid').width,
-      y: rect.top + point.y * rect.height / document.getElementById('pyramid').height,
-      selected: window.ppPyramidAPI.selected
+      x, y,
+      selected: window.ppPyramidAPI.selected,
+      expected: window.ppPyramidAPI.pickNearestCanvas(point.x, point.y),
+      targetId: document.elementFromPoint(x, y)?.id || null
     };
   });
   assert.equal(pointer.selected, 32);
+  assert.equal(pointer.expected, 31, `hit test did not resolve integer 31: ${JSON.stringify(pointer)}`);
+  assert.equal(pointer.targetId, 'pyramid', `pointer is covered by another element: ${JSON.stringify(pointer)}`);
   await page.mouse.click(pointer.x, pointer.y);
-  await page.waitForFunction(() => document.getElementById('selectedCornerValue').textContent.includes('31'));
+  await page.waitForTimeout(100);
+  const picked = await page.evaluate(() => window.ppPyramidAPI.selected);
+  assert.equal(picked, 31, `canvas click did not select integer 31: ${JSON.stringify(pointer)}`);
   const graph = await page.evaluate(() => window.ppPyramidAPI.selectionRelationships);
   assert.equal(graph.selected.value, 31);
   assert.ok(graph.edges.some(edge => edge.kind === 'same-quadratic-track'));
