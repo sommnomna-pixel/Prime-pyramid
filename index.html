@@ -314,11 +314,20 @@ window.ppArithmeticCore=(()=>{
   const start=pyramidStartIndex(r);
   return {r,slot:index-start+1,start:origin+start-1,end:origin+6*r*r-1};
  }
+ function columnSlot(r,column){
+  if(!Number.isSafeInteger(r)||r<1||!Number.isSafeInteger(column))return null;
+  const offset=6*r-3+column;
+  return offset>=0&&offset<12*r-6?offset+1:null;
+ }
+ function columnStart(column){
+  if(!Number.isSafeInteger(column))throw new RangeError('column must be a safe integer');
+  return column<0?Math.max(1,Math.ceil((-column+3)/6)):Math.max(1,Math.ceil((column+4)/6));
+ }
  function residueSignature(n,moduli=[6,30,210]){
   if(!Number.isSafeInteger(n)||!Array.isArray(moduli)||moduli.some(m=>!Number.isSafeInteger(m)||m<1))throw new TypeError('invalid residue signature input');
   return moduli.map(modulus=>({modulus,residue:mod(n,modulus)}));
  }
- return Object.freeze({wheel30,sieve,mod,passesWheel30,quadraticPolynomialValue,quadraticTrackValue,pyramidStartIndex,pyramidIndexAtSlot,pyramidValueAtSlot,pyramidAddress,residueSignature});
+ return Object.freeze({wheel30,sieve,mod,passesWheel30,quadraticPolynomialValue,quadraticTrackValue,pyramidStartIndex,pyramidIndexAtSlot,pyramidValueAtSlot,pyramidAddress,columnSlot,columnStart,residueSignature});
 })();
 </script>
 <script id="prime-factor-core">
@@ -1087,7 +1096,7 @@ function draw(){
 
 }
 function nearestNode(x,y){return window.ppGeometryCore.pickNearest(x,y,screenX,screenY,screenIndex,screenCount,origin,25)}
-function columnStart(c){return c<0?Math.max(1,Math.ceil((-c+3)/6)):Math.max(1,Math.ceil((c+4)/6))}
+function columnStart(c){return window.ppArithmeticCore.columnStart(c)}
 function runDeepColumnTest(){
  const R=+document.getElementById('deepTier').value,limit=origin+6*R*R-1;
  // Sequence-only exact tests avoid allocating an array up to the largest integer.
@@ -1135,9 +1144,8 @@ function updateColumnStats(c){
 }
 
 function trailIndexFor(c,r){
- const count=12*r-6,j=6*r-3+c;
- if(j<0||j>=count)return -1;
- return window.ppArithmeticCore.pyramidIndexAtSlot(r,j+1);
+ const slot=window.ppArithmeticCore.columnSlot(r,c);
+ return slot===null?-1:window.ppArithmeticCore.pyramidIndexAtSlot(r,slot);
 }
 function trailPoint(c,r){
  const ix=trailIndexFor(c,r);if(ix<0)return null;
