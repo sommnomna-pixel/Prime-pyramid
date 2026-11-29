@@ -1500,6 +1500,8 @@ window.ppLocateIntegerWindow=function(n){
   addDrawHook(fn){if(typeof fn==='function'&&!drawHooks.includes(fn))drawHooks.push(fn)},
   get origin(){return origin},
   get maxN(){return maxN},
+  get selected(){return selected},
+  get selectionRelationships(){return selectedRelationships},
   getPoint(index){if(!Number.isSafeInteger(index)||index<0||index>=posX.length)return null;return{x:posX[index],y:posY[index],z:posZ[index]}}
  });
 })();</script>
