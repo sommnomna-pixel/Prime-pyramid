@@ -35,14 +35,14 @@ try {
   assert.equal(markerAddress.face, 1);
   await page.evaluate(() => {
     document.querySelectorAll('details').forEach(element => { element.open = true; });
-    window.ppMersenneVisual = { p: 31, bit: 0 };
+    document.getElementById('symbolicMersenneExponent').value = '31';
     document.getElementById('symbolicMersenneVisual').click();
   });
   await page.locator('#nativeMersenneCard').waitFor({ state: 'visible' });
   assert.match(await page.locator('#nativeMersenneCard').textContent(), /MERSENNE/);
   assert.match(await page.locator('#nativeMersenneCard').textContent(), /Exact ordinary-integer node/);
   await page.evaluate(() => {
-    window.ppMersenneVisual = { p: 13, bit: 0 };
+    document.getElementById('symbolicMersenneExponent').value = '13';
     document.getElementById('symbolicMersenneVisual').click();
   });
   await page.waitForFunction(
