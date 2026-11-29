@@ -424,6 +424,48 @@ window.ppGeometryCore=(()=>{
  return Object.freeze({apex,base,slotAddress,slotAddressPacked,facePoint,slotPoint,writeSlotPoint,projectPoint,pickNearest});
 })();
 </script>
+<script id="prime-mersenne-address-core">
+/* Exact M_p integer and pyramid address arithmetic; no full binary-string conversion. */
+window.ppMersenneAddressCore=(()=>{
+ 'use strict';
+ const MAX_EXPONENT=150000000,MAX_SAFE=BigInt(Number.MAX_SAFE_INTEGER);
+ function sqrtFloor(n,initialBits){
+  if(n<0n)throw new RangeError('negative square root');
+  if(n<2n)return n;
+  let x=1n<<BigInt(Math.max(1,initialBits));
+  for(;;){const y=(x+n/x)>>1n;if(y>=x)return x;x=y}
+ }
+ function ceilSqrt(n,initialBits){const s=sqrtFloor(n,initialBits);return s*s===n?s:s+1n}
+ function bitLength(n,guess){
+  let bits=Math.max(1,guess),power=1n<<BigInt(bits);
+  while(n>=power){bits++;power<<=1n}
+  while(bits>1&&n<(power>>1n)){bits--;power>>=1n}
+  return bits;
+ }
+ function ratio(a,b){if(b===0n)return 0;const scale=1000000000000n;return Number((a*scale)/b)/1e12}
+ function address(p,origin=1){
+  if(!Number.isSafeInteger(p)||p<2||p>MAX_EXPONENT)return null;
+  const base=typeof origin==='bigint'?origin:BigInt(origin);
+  if(base<1n)return null;
+  const value=(1n<<BigInt(p))-1n,index=value-base+1n;
+  if(index<1n)return null;
+  const ring=ceilSqrt((index+5n)/6n,Math.max(1,Math.ceil((p-2)/2))),prior=ring-1n;
+  const start=6n*prior*prior+1n,slot=index-start+1n,count=12n*ring-6n;
+  let face=0,offset=slot-1n,side=3n*ring-1n;
+  if(offset>=side){offset-=side;face=1;side=3n*ring-2n}
+  if(offset>=side){offset-=side;face=2;side=3n*ring-1n}
+  if(offset>=side){offset-=side;face=3;side=3n*ring-2n}
+  const u=ratio(offset*2n+1n,side*2n);
+  return {p,value,index,ring,slot,count,face,offset,u,exact:value<=MAX_SAFE};
+ }
+ function scientific(n,guessBits){
+  const bits=bitLength(n,guessBits),shift=Math.max(0,bits-53),top=Number(n>>BigInt(shift));
+  const exponent=bits-1,mantissa=top/Math.pow(2,Math.min(52,exponent-shift));
+  return '≈ '+mantissa.toFixed(4)+' × 2^'+exponent.toLocaleString();
+ }
+ return Object.freeze({address,bitLength,scientific,MAX_EXPONENT});
+})();
+</script>
 <script>(()=>{
 const canvas=document.getElementById('pyramid'),ctx=canvas.getContext('2d'),tiersEl=document.getElementById('tiers'),trackEl=document.getElementById('track');
 const W=canvas.width,H=canvas.height,apex={x:0,y:-1.25,z:0},base=[{x:-1,y:1,z:-1},{x:1,y:1,z:-1},{x:1,y:1,z:1},{x:-1,y:1,z:1}];
@@ -2735,47 +2777,23 @@ self.onmessage=async function(event){
  const known=new Set([2,3,5,7,13,17,19,31,61,89,107,127,521,607,1279,2203,2281,3217,4253,4423,9689,9941,11213,19937,21701,23209,44497,86243,110503,132049,216091,756839,859433,1257787,1398269,2976221,3021377,6972593,13466917,20996011,24036583,25964951,30402457,32582657,37156667,42643801,43112609,57885161,74207281,77232917,82589933,136279841]);
  const oldDraw=draw;
  let anchor=null,card=null;
- function sqrtFloor(n,initialBits){
-  if(n<0n)throw new RangeError('negative square root');
-  if(n<2n)return n;
-  let x=1n<<BigInt(Math.max(1,initialBits));
-  for(;;){const y=(x+n/x)>>1n;if(y>=x)return x;x=y}
- }
- function ceilSqrt(n,initialBits){const s=sqrtFloor(n,initialBits);return s*s===n?s:s+1n}
- function bitLength(n,guess){
-  let bits=Math.max(1,guess),power=1n<<BigInt(bits);
-  while(n>=power){bits++;power<<=1n}
-  while(bits>1&&n<(power>>1n)){bits--;power>>=1n}
-  return bits;
- }
- function ratio(a,b){if(b===0n)return 0;const scale=1000000000000n;return Number((a*scale)/b)/1e12}
- function scientific(v,guessBits){
-  const bits=bitLength(v,guessBits),shift=Math.max(0,bits-53),top=Number(v>>BigInt(shift));
-  const exponent=bits-1, mantissa=top/Math.pow(2,Math.min(52,exponent-shift));
-  return '≈ '+mantissa.toFixed(4)+' × 2^'+exponent.toLocaleString();
- }
+ function scientific(v,guessBits){return window.ppMersenneAddressCore.scientific(v,guessBits)}
  function getAnchor(p){
-  if(!Number.isSafeInteger(p)||p<2||p>150000000)return null;
-  const P=BigInt(p),value=(1n<<P)-1n,base=BigInt(typeof origin==='number'?origin:1);
-  const index=value-base+1n;if(index<1n)return null;
-  const ring=ceilSqrt((index+5n)/6n,Math.max(1,Math.ceil((p-2)/2))),prior=ring-1n;
-  const start=6n*prior*prior+1n,slot=index-start+1n,count=12n*ring-6n,local=slot-1n;
-  const sides=[3n*ring-1n,3n*ring-2n,3n*ring-1n,3n*ring-2n];
-  let face=0,offset=local;
-  while(face<3&&offset>=sides[face]){offset-=sides[face];face++}
-  const u=ratio(offset*2n+1n,sides[face]*2n);
+  const a=window.ppMersenneAddressCore.address(p,origin);
+  if(!a)return null;
+  const base=BigInt(origin);
   let world;
   // Small Mersenne values use their exact existing node coordinates.
-  if(value<=BigInt(typeof maxN==='number'?maxN:0)&&value-base>=0n){
-   const i=Number(value-base);world={x:posX[i],y:posY[i],z:posZ[i]};
+  if(a.value<=BigInt(typeof maxN==='number'?maxN:0)&&a.value-base>=0n){
+   const i=Number(a.value-base);world={x:posX[i],y:posY[i],z:posZ[i]};
   }else{
    // The same exact ring/slot address is shown through a scale lens:
    // the selected ring is mapped to the pyramid's outer shell, not renumbered.
-   world=facePoint(face,1,u);
+   world=facePoint(a.face,1,a.u);
   }
-  return {p,value,index,ring,slot,count,face,u,world,exact:value<=BigInt(Number.MAX_SAFE_INTEGER)};
+  return {...a,world};
  }
- window.ppMersenneNativeAddress=function(p){const a=getAnchor(Number(p));if(!a)return null;return{exponent:a.p,decimalDigits:Math.floor(a.p*Math.LOG10E*Math.LN2)+1,ringBinaryBits:bitLength(a.ring,Math.floor(Number(p)/2)),slotBinaryBits:bitLength(a.slot,Math.floor(Number(p)/2)+3),face:a.face+1,valueBitLength:Number(p),withinFacePercent:Number((a.u*100).toFixed(10)),valueBitLength:a.value.toString(2).length};};
+ window.ppMersenneNativeAddress=function(p){const a=getAnchor(Number(p));if(!a)return null;return{exponent:a.p,decimalDigits:Math.floor(a.p*Math.LOG10E*Math.LN2)+1,ringBinaryBits:window.ppMersenneAddressCore.bitLength(a.ring,Math.floor(Number(p)/2)),slotBinaryBits:window.ppMersenneAddressCore.bitLength(a.slot,Math.floor(Number(p)/2)+3),face:a.face+1,valueBitLength:Number(p),withinFacePercent:Number((a.u*100).toFixed(10))};};
  window.ppMersenneNativeSelfTest=function(){
   const exponents=[2,3,5,7,13,17,19,31,61,89,107,127],checks=[];
   for(const p of exponents){const a=getAnchor(p),n=Number(a.value),ordinary=address(n);checks.push({p,number:n,pass:!!ordinary&&ordinary.r===Number(a.ring)&&ordinary.slot===Number(a.slot)})}
