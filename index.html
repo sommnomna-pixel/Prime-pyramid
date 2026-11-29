@@ -2289,7 +2289,7 @@ button{min-height:42px}
    }
    if(cancelled||id!==job)return;
    const prime=state===0n;
-   if(prime){try{window.dispatchEvent(new CustomEvent('pp-prime-discovery',{detail:{family:'Mersenne',exponent:p,expression:'2^'+p+'-1',method:'Local Lucas–Lehmer test',verification:'Lucas–Lehmer final residue is zero on this device; independent specialist reproduction and live GIMPS register check still required',status:knownMersenneExponents.has(p)?'Already listed in embedded GIMPS snapshot':'Potential new Mersenne prime · awaiting independent verification',lucasLehmer:{iterations:p-2,finalResidue:'0',modulusExpression:'2^'+p+'-1',algorithm:'S0=4; S(k+1)=(S(k)^2-2) mod (2^p-1)',implementation:'Prime Pyramid JavaScript BigInt',deviceVerification:'single local run; not independently reproduced'},source:'record-prime-lab',discoveredAt:new Date().toISOString()}}))}catch(e){}}
+   if(prime){try{window.dispatchEvent(new CustomEvent('pp-prime-discovery',{detail:{family:'Mersenne',exponent:p,expression:'2^'+p+'-1',method:'Local Lucas–Lehmer test',verification:'Lucas–Lehmer final residue is zero on this device; independent specialist reproduction and live GIMPS register check still required',status:knownMersenneExponents.has(p)?'Already listed in embedded GIMPS snapshot':'Potential new Mersenne prime · awaiting independent verification',lucasLehmer:{iterations:p-2,finalResidue:'0',independentFinalResidue:result.independentFinalResidue,reductionCrossCheck:result.reductionCrossCheck,modulusExpression:'2^'+p+'-1',algorithm:'S0=4; S(k+1)=(S(k)^2-2) mod (2^p-1)',implementation:'Prime Pyramid JavaScript BigInt',deviceVerification:'single local run; not independently reproduced'},source:'record-prime-lab',discoveredAt:new Date().toISOString()}}))}catch(e){}}
    status.textContent=(prime?'Lucas–Lehmer test passed: M_'+fmt(p)+' is prime. Final residue: 0 after '+fmt(total)+' iterations.':'Lucas–Lehmer test failed: M_'+fmt(p)+' is composite. Final residue: '+state.toString()+'.')+' A local run is not an independent verification; retain and reproduce the result with specialist software.';
    if(knownStatus)knownStatus.innerHTML=prime?(knownMersenneExponents.has(p)?'<b style="color:#8ee5bb">PROVEN PRIME — ALREADY KNOWN.</b><br>This exponent is in the GIMPS list.':'<b style="color:#ffd166">PROVEN PRIME — POTENTIALLY NEW MERSENNE PRIME.</b><br>Absent from the embedded GIMPS list snapshot. Independent verification and live-register confirmation are required before claiming discovery.'):'<b style="color:#ffadad">COMPOSITE — NOT PRIME.</b><br>The Lucas–Lehmer test ruled out this candidate.';
   }catch(e){status.textContent='Calculation could not complete: '+(e&&e.message?e.message:String(e))+'. No conclusion.'}
@@ -2385,10 +2385,10 @@ window.ppEvidenceCore=(()=>{
    if(!Number.isSafeInteger(p)||p<2||!window.ppPrimeClassificationCore.isPrime(p))return null;
    const ll=entry.lucasLehmer;
    const candidate={...entry,evidenceSchemaVersion:1,mathematicalStatus:'candidate',evidenceMethod:'not-tested',verificationState:'not-tested'};
-   if(!ll||typeof ll.finalResidue!=='string'||!/^(0|[1-9][0-9]*)$/.test(ll.finalResidue)||!Number.isSafeInteger(ll.iterations)||ll.iterations!==p-2||ll.modulusExpression!=='2^'+p+'-1')return candidate;
+   if(!ll||typeof ll.finalResidue!=='string'||!/^(0|[1-9][0-9]*)$/.test(ll.finalResidue)||ll.independentFinalResidue!==ll.finalResidue||ll.reductionCrossCheck!=='bit-fold'||!Number.isSafeInteger(ll.iterations)||ll.iterations!==p-2||ll.modulusExpression!=='2^'+p+'-1')return candidate;
    const residue=BigInt(ll.finalResidue),modulus=(1n<<BigInt(p))-1n;
    if(residue<0n||residue>=modulus)return candidate;
-   if(residue===0n)return {...entry,evidenceSchemaVersion:1,mathematicalStatus:'prime',evidenceMethod:'lucas-lehmer',verificationState:'single-local-run-awaiting-independent-reproduction'};
+   if(residue===0n)return {...entry,evidenceSchemaVersion:1,mathematicalStatus:'prime',evidenceMethod:'lucas-lehmer',verificationState:'dual-reduction-single-worker-awaiting-independent-reproduction'};
    return {...entry,evidenceSchemaVersion:1,mathematicalStatus:'composite',evidenceMethod:'lucas-lehmer',verificationState:'local-test-result'};
   }
   return null;
@@ -2686,12 +2686,12 @@ window.ppEvidenceCore=(()=>{
 })();
 </script><script type="text/prime-pyramid-worker" id="lucasLehmerWorkerSource">
 'use strict';
-self.onmessage=async function(event){
+function reduceMersenneByFolding(value,p,modulus){\n if(value<0n){value%=modulus;if(value<0n)value+=modulus;return value}\n while(value>modulus)value=(value&modulus)+(value>>BigInt(p));\n return value===modulus?0n:value;\n}\nself.onmessage=async function(event){
  const data=event.data||{};
  if(data.type!=='run')return;
  const p=data.exponent;
  if(!Number.isSafeInteger(p)||p<2||p>5000){self.postMessage({type:'error',message:'Exponent must be an integer from 2 through 5,000.'});return}
- if(p===2){self.postMessage({type:'result',exponent:p,prime:true,iterations:0,finalResidue:'0'});return}
+ if(p===2){self.postMessage({type:'result',exponent:p,prime:true,iterations:0,finalResidue:'0',independentFinalResidue:'0',reductionCrossCheck:'bit-fold'});return}
  try{
   const modulus=(1n<<BigInt(p))-1n;
   let residue=4n;
@@ -2707,7 +2707,10 @@ self.onmessage=async function(event){
     await new Promise(resolve=>setTimeout(resolve,0));
    }
   }
-  self.postMessage({type:'result',exponent:p,prime:residue===0n,iterations:total,finalResidue:residue.toString()});
+  let independent=4n;
+  for(let iteration=0;iteration<total;iteration++)independent=reduceMersenneByFolding(independent*independent-2n,p,modulus);
+  if(independent!==residue){self.postMessage({type:'error',exponent:p,message:'Independent Mersenne bit-fold reduction disagreed with the modular-remainder result.'});return}
+  self.postMessage({type:'result',exponent:p,prime:residue===0n,iterations:total,finalResidue:residue.toString(),independentFinalResidue:independent.toString(),reductionCrossCheck:'bit-fold'});
  }catch(error){self.postMessage({type:'error',exponent:p,message:error&&error.message?error.message:String(error)})}
 };
 </script>
