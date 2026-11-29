@@ -328,7 +328,7 @@ function rebuildAdaptiveTrackStats(){
  adaptiveTrackStats.clear();
  for(const [rawN,result] of testedCandidates){
   const n=+rawN,a=address(n);if(!a)continue;
-  const c=a.slot-(6*a.r-3);let rec=adaptiveTrackStats.get(c);
+  const c=(a.slot-1)-(6*a.r-3);let rec=adaptiveTrackStats.get(c);
   if(!rec){rec={tiers:[],wins:[0],losses:[0]};adaptiveTrackStats.set(c,rec)}
   rec.tiers.push(a.r);rec.wins.push(result==='prime'?1:0);rec.losses.push(result==='composite'?1:0);
  }
@@ -342,7 +342,7 @@ function rebuildAdaptiveTrackStats(){
 function ensureAdaptiveStats(){if(adaptiveStatsOrigin!==origin)rebuildAdaptiveTrackStats()}
 function updateAdaptiveTrackStats(n,result){
  ensureAdaptiveStats();const a=address(n);if(!a)return;
- const c=a.slot-(6*a.r-3);let rec=adaptiveTrackStats.get(c);
+ const c=(a.slot-1)-(6*a.r-3);let rec=adaptiveTrackStats.get(c);
  if(!rec){rec={tiers:[],wins:[0],losses:[0]};adaptiveTrackStats.set(c,rec)}
  let lo=0,hi=rec.tiers.length;while(lo<hi){const mid=(lo+hi)>>1;if(rec.tiers[mid]<a.r)lo=mid+1;else hi=mid}
  const win=result==='prime'?1:0,loss=result==='composite'?1:0;
@@ -407,7 +407,7 @@ function routeChoice(r,strategy,baseCol){
    const key=[edge.kind,edge.a,edge.b,edge.c||0].join(':');
    if(constellationTrailVisited.has(key)||edge.a<Math.max(floor,selected))continue;
    const a=address(edge.a);if(!a||a.r<r)continue;
-   const c=a.slot-(6*a.r-3);
+   const c=(a.slot-1)-(6*a.r-3);
    return {c,offsets:[0],ns:edge.c?[edge.a,edge.b,edge.c]:[edge.a,edge.b],score:edge.c?3:2,tier:a.r,edgeKey:key,edgeKind:edge.kind,anchor:edge.a};
   }
   return null;
