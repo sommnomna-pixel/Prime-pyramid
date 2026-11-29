@@ -96,3 +96,5 @@ The embedded 52-exponent list was checked against the live GIMPS register on 202
 Exploration history can also be exported as a versioned JSON file and imported back through the controls dock. Import validation rejects unsupported schema versions, malformed values and oversized files; a failed import leaves the existing local history unchanged. The file is parsed as data only and is never evaluated.
 
 The full D0001–D5000 register is tracked by subsystem in [the implementation progress matrix](docs/decision-register/progress.md). This matrix deliberately records partial and designed work as such; no subsystem is complete merely because its requirements are documented.
+
+The verified-prime constellation renderer now calls a shared exact finite enumerator for twin-prime pairs and the two three-prime patterns with offsets (0,2,6) and (0,4,6). It only consumes values already marked prime by the active sieve or exact-test cache; it does not infer primality from a pattern. Regression tests validate exact tuple membership and range boundaries.
