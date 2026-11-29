@@ -436,3 +436,30 @@ test('production Mersenne address core matches ordinary addresses and exact BigI
     assert.equal(core.bitLength(n, bits + 1), bits);
   }
 });
+
+
+test('all Mersenne views share one sorted 52-entry exponent snapshot', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const catalogueMatch = html.match(/<script id="mersenne-catalogue-core">([\s\S]*?)<\/script>/);
+  const primeMatch = html.match(/<script id="prime-classification-core">([\s\S]*?)<\/script>/);
+  assert.ok(catalogueMatch && primeMatch);
+  const window = {};
+  const context = { window, Number, BigInt, Object, String, Set, Array };
+  vm.runInNewContext(primeMatch[1], context);
+  vm.runInNewContext(catalogueMatch[1], context);
+  const catalogue = window.ppMersenneCatalogue;
+  assert.equal(catalogue.count, 52);
+  assert.equal(catalogue.exponents.length, 52);
+  assert.equal(catalogue.exponents[0], 2);
+  assert.equal(catalogue.exponents.at(-1), 136279841);
+  assert.equal(new Set(catalogue.exponents).size, 52);
+  for (let i = 1; i < catalogue.exponents.length; i++) {
+    assert.ok(catalogue.exponents[i] > catalogue.exponents[i - 1], 'catalogue is strictly ascending');
+  }
+  for (const exponent of catalogue.exponents) {
+    assert.equal(window.ppPrimeClassificationCore.isPrime(exponent), true, `prime exponent ${exponent}`);
+    assert.equal(catalogue.set.has(exponent), true);
+  }
+  assert.equal(catalogue.set.has(999), false);
+  assert.match(catalogue.snapshotNote, /recheck the live register/);
+});
