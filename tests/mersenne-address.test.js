@@ -201,6 +201,28 @@ test('quadratic track and residue primitives preserve exact integer arithmetic',
   const core = window.ppArithmeticCore;
   assert.deepEqual([1, 2, 3, 10].map(r => core.quadraticTrackValue(r, 27, 1)), [31, 43, 67, 571]);
   assert.equal(core.quadraticTrackValue(1, 27, 100), 130);
+  assert.equal(core.quadraticPolynomialValue(0, 27, 1), 31);
+  assert.equal(core.quadraticPolynomialValue(1, 27, 1), 31);
+  for (const origin of [1, 7, 100]) {
+    for (let number = origin; number < origin + 5000; number++) {
+      const address = core.pyramidAddress(number, origin);
+      const index = number - origin + 1;
+      const expectedRing = Math.ceil(Math.sqrt(index / 6));
+      assert.equal(address.r, expectedRing);
+      assert.equal(address.slot, index - 6 * (expectedRing - 1) ** 2);
+      assert.equal(core.pyramidValueAtSlot(address.r, address.slot, origin), number);
+    }
+  }
+  for (let ring = 1; ring <= 100; ring++) {
+    for (let slot = 1; slot <= 12 * ring - 6; slot++) {
+      const index = core.pyramidIndexAtSlot(ring, slot);
+      const number = core.pyramidValueAtSlot(ring, slot, 19);
+      const address = core.pyramidAddress(number, 19);
+      assert.equal(index, 6 * (ring - 1) ** 2 + slot);
+      assert.equal(address.r, ring);
+      assert.equal(address.slot, slot);
+    }
+  }
   for (let tier = 1; tier <= 100; tier++) {
     for (let column = -(6 * tier - 3); column <= 6 * tier - 4; column++) {
       const value = core.quadraticTrackValue(tier, column, 1);
