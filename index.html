@@ -881,7 +881,7 @@ document.getElementById('reset').onclick=()=>{yaw=-.55;pitch=.12;verticalOffset=
 #iphoneResearch button{font-weight:600}
 #irShow{display:none;position:fixed;z-index:99999;bottom:calc(10px + env(safe-area-inset-bottom));left:10px;background:#17375a;color:#dff3ff;border:1px solid #6b91b8;border-radius:999px;padding:6px 10px;min-height:30px;font:600 11px -apple-system,sans-serif;box-shadow:0 3px 12px #0007;opacity:.88}
 #iphoneResearch.compact .irrow:not(:first-of-type){display:none!important}
-#iphoneResearch.compact{max-height:none;width:auto;right:auto;max-width:210px;padding:7px 9px}
+#iphoneResearch.compact{display:none!important;max-height:none;width:auto;right:auto;max-width:210px;padding:7px 9px}
 #iphoneResearch.compact #irMinimise{display:none}
 #iphoneResearch button.primary{background:#1769aa}
 #iphoneResearch small{color:#b8c9dc}
@@ -974,6 +974,8 @@ document.getElementById('reset').onclick=()=>{yaw=-.55;pitch=.12;verticalOffset=
  show.setAttribute('aria-label','Open Prime Pyramid Research controls');
  show.onclick=()=>{$('iphoneResearch').classList.remove('compact');show.style.display='none';};
  document.body.appendChild(show);
+ // Start collapsed on phones so the research drawer never covers the working area.
+ $('iphoneResearch').classList.add('compact');show.style.display='block';
  load();update();
 })();
 </script>
@@ -1349,7 +1351,7 @@ document.getElementById('reset').onclick=()=>{yaw=-.55;pitch=.12;verticalOffset=
  for(const p of paras){
   if(p.closest('details'))continue;
   const d=document.createElement('details');d.className='explainFold';
-  const summary=document.createElement('summary');summary.textContent='Mathematical notes & terminology';
+  const summary=document.createElement('summary');summary.textContent='Explanation · mathematical notes';
   const body=document.createElement('div');body.className='foldBody';
   p.parentNode.insertBefore(d,p);body.appendChild(p);d.append(summary,body);
  }
@@ -1358,7 +1360,7 @@ document.getElementById('reset').onclick=()=>{yaw=-.55;pitch=.12;verticalOffset=
   if(el.closest('details')||el.closest('#iphoneResearch'))continue;
   if(el.textContent.trim().length<180)continue;
   const d=document.createElement('details');d.className='explainFold';
-  const summary=document.createElement('summary');summary.textContent='More about the mathematics';
+  const summary=document.createElement('summary');summary.textContent='Explanation · more detail';
   const body=document.createElement('div');body.className='foldBody';
   el.parentNode.insertBefore(d,el);body.appendChild(el);d.append(summary,body);
  }
