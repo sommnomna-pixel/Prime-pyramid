@@ -83,7 +83,7 @@ header h1{font-size:clamp(20px,4vw,27px)!important;margin:0 0 3px!important}
 header p{display:none!important}
 main{display:block!important;max-width:1100px!important;margin:0 auto!important;padding:0 8px 28px!important}
 main>.panel:first-child{padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;display:flex;flex-direction:column;gap:0}
-#view{position:relative!important;order:0!important;height:clamp(420px,61svh,720px)!important;min-height:420px!important;max-height:720px!important;margin:0!important;border:1px solid #345878!important;border-radius:0 0 18px 18px!important;overflow:hidden!important;background:#06172a!important;box-shadow:0 12px 35px #0007!important;isolation:isolate}
+#view{position:sticky!important;top:0!important;z-index:20!important;order:0!important;height:clamp(420px,61svh,720px)!important;min-height:420px!important;max-height:720px!important;margin:0!important;border:1px solid #345878!important;border-radius:0 0 18px 18px!important;overflow:hidden!important;background:#06172a!important;box-shadow:0 12px 35px #0007!important;isolation:isolate;contain:layout paint}
 #pyramid{width:100%!important;height:100%!important;display:block!important;touch-action:none}
 #braveStaticFallback{height:100%}
 #selectedCorner{top:12px!important;left:12px!important;right:auto!important;max-width:min(70%,330px)!important;z-index:5!important}
