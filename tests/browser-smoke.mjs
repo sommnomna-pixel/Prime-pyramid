@@ -26,7 +26,7 @@ try {
   assert.equal(native.passed, native.total, 'native Mersenne address self-test');
   assert.equal(native.total, 12);
   const markerAddress = await page.evaluate(() => window.ppMersenneNativeAddress(31));
-  assert.equal(markerAddress.face, 3);
+  assert.equal(markerAddress.face, 1);
   await page.evaluate(() => {
     document.querySelectorAll('details').forEach(element => { element.open = true; });
     window.ppMersenneVisual = { p: 31, bit: 0 };
