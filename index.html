@@ -176,7 +176,7 @@ button{min-height:40px}
 <div id="braveStaticFallback" aria-label="Static three-dimensional pyramid visual fallback">
  <div class="pyr"><div class="face"></div><div class="face f2"></div><div class="face f3"></div><div class="dots"></div><div class="edge"></div><div class="label">PRIME NUMBER PYRAMID</div></div>
 </div>
-<canvas id="pyramid" width="1120" height="1140" tabindex="0" role="application" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown PageUp PageDown Home Enter Space + -" aria-label="Interactive four-face prime number pyramid. Focus the canvas and use arrow keys to rotate, Page Up and Page Down to change the selected integer, plus and minus to zoom, and Home to reset the camera."></canvas></div>
+<canvas id="pyramid" width="1120" height="1140" tabindex="0" role="application" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown PageUp PageDown Alt+ArrowLeft Alt+ArrowRight Home Enter Space + -" aria-label="Interactive four-face prime number pyramid. Focus the canvas and use arrow keys to rotate, Page Up and Page Down to change the selected integer, plus and minus to zoom, and Home to reset the camera."></canvas></div>
 <div id="viewhint">Tap a visible number to inspect it · Drag to rotate · Pinch to zoom · The engine stores compact numeric arrays and renders a zoom-aware sample; every integer remains addressable using Find integer.</div>
 <div id="trailDashboard" aria-label="Autopilot discovery statistics">
 <div class="trailMetric"><b id="metricSteps">0</b><span>Trail steps</span></div>
@@ -407,6 +407,33 @@ window.ppFactorCore=(()=>{
  return Object.freeze({factor,isPrimeBig,gcd,modPow});
 })();
 </script>
+<script id="prime-history-core">
+/* Pure bounded selection-history transitions; persistence stays in the application layer. */
+window.ppHistoryCore=(()=>{
+ 'use strict';
+ const empty=()=>({items:[],index:-1});
+ function from(values,limit=500){
+  if(!Array.isArray(values)||!Number.isSafeInteger(limit)||limit<1)return empty();
+  const items=values.filter(Number.isSafeInteger).filter(n=>n>=1).slice(-limit);
+  return {items,index:items.length-1};
+ }
+ function append(state,value,limit=500){
+  if(!Number.isSafeInteger(value)||value<1)throw new RangeError('history value must be a positive safe integer');
+  const current=state&&Array.isArray(state.items)?state:empty();
+  const items=current.items.slice(0,Math.max(0,current.index+1));
+  if(items.length&&items[items.length-1]===value)return {items,index:items.length-1};
+  items.push(value);if(items.length>limit)items.shift();
+  return {items,index:items.length-1};
+ }
+ function move(state,direction){
+  if(!state||!Array.isArray(state.items)||!Number.isInteger(direction)||Math.abs(direction)!==1)return null;
+  const index=state.index+direction;
+  if(index<0||index>=state.items.length)return null;
+  return {items:state.items.slice(),index,value:state.items[index]};
+ }
+ return Object.freeze({empty,from,append,move});
+})();
+</script>
 <script id="prime-geometry-core">
 /* Four-face pyramid geometry and canonical ring-slot to face mapping. */
 window.ppGeometryCore=(()=>{
@@ -509,6 +536,15 @@ const canvas=document.getElementById('pyramid'),ctx=canvas.getContext('2d'),tier
 const W=canvas.width,H=canvas.height,apex={x:0,y:-1.25,z:0},base=[{x:-1,y:1,z:-1},{x:1,y:1,z:-1},{x:1,y:1,z:1},{x:-1,y:1,z:1}];
 let T=10,maxN=600,origin=1,selected=1,selectedCol=0,selectedRelationships=null,nodes={length:0},screenNodes=[],yaw=-.55,pitch=.12,zoom=1,focusPoint={x:0,y:-1.25,z:0},verticalOffset=0,drag=null,primes=[],primeFlags,deepFlags=null,deepLimit=0;
 let posX=new Float32Array(0),posY=new Float32Array(0),posZ=new Float32Array(0),colData=new Int16Array(0),primeState=new Uint8Array(0),screenX=new Float32Array(0),screenY=new Float32Array(0),screenIndex=new Int32Array(0),screenCount=0;
+let selectionHistoryState=window.ppHistoryCore.empty();
+try{selectionHistoryState=window.ppHistoryCore.from(JSON.parse(localStorage.getItem('primePyramidSelectionHistory')||'[]'))}catch(e){}
+function persistSelectionHistory(){try{localStorage.setItem('primePyramidSelectionHistory',JSON.stringify(selectionHistoryState.items))}catch(e){}}
+function recordSelection(n){selectionHistoryState=window.ppHistoryCore.append(selectionHistoryState,n,500);persistSelectionHistory()}
+function moveSelectionHistory(direction){
+ const next=window.ppHistoryCore.move(selectionHistoryState,direction);
+ if(!next||next.value<origin||next.value>maxN)return false;
+ selectionHistoryState={items:next.items,index:next.index};persistSelectionHistory();inspect(next.value,true);return true;
+}
 const wheel30=[1,7,11,13,17,19,23,29];
 function sieve(limit){let a=new Uint8Array(limit+1);a.fill(1);a[0]=a[1]=0;for(let p=2;p*p<=limit;p++)if(a[p])for(let k=p*p;k<=limit;k+=p)a[k]=0;return a}
 const predictionPrimes=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97];
@@ -1313,12 +1349,14 @@ function focusOnNumber(n){
  focusPoint=facePoint(face,t,u);scheduleDraw();
 }
 
-function inspect(n){if(Number.isInteger(n)&&n>1)playEthereal(isPrimeExact(n)?'prime':'select');if(!Number.isInteger(n)||n<1||n>maxN){document.getElementById('detail').textContent=`Choose an integer from 1 to ${maxN}.`;return}if(!address(n)){document.getElementById('detail').textContent=`${n.toLocaleString()} is below the current pyramid origin ${origin.toLocaleString()} and has no address in this view.`;return}selected=n;selectedRelationships=window.ppRelationshipCore.analyze(n,origin,3,10000);updateRelationshipInfo(n);document.getElementById('selectedCornerValue').textContent=n.toLocaleString();let p=isPrime(n),a=address(n),fac=factor(n),rem6=n%6,rem30=n%30;const cornerStatus=document.getElementById('cornerStatus');cornerStatus.textContent=n===1?'NEITHER PRIME NOR COMPOSITE':p?'PRIME':'COMPOSITE';cornerStatus.style.color=n===1?'#aab8c8':p?'#ffd166':'#48a9ff';document.getElementById('cornerMeta').textContent=`Tier ${a.r} · position ${a.slot}/${12*a.r-6} · mod 6: ${rem6} · mod 30: ${rem30}`;selectedCol=(a.slot-1)-(6*a.r-3);document.getElementById('num').textContent=n.toLocaleString();let cl=document.getElementById('class');cl.textContent=n===1?'NEITHER PRIME NOR COMPOSITE':p?'PRIME':'COMPOSITE';cl.className=p?'gold':n===1?'muted':'blue';document.getElementById('address').textContent=`Tier ${a.r} · position ${a.slot} of ${12*a.r-6} · vertical column ${selectedCol} · row ${a.start}–${a.end}`;let pi=primes.findIndex(v=>v>=n),prev=primeFlags?(pi>0?primes[pi-1]:'—'):'—',next=primeFlags?(primes[pi]===n?primes[pi+1]:primes[pi]):'—';
+function inspect(n,fromHistory=false){if(Number.isInteger(n)&&n>1)playEthereal(isPrimeExact(n)?'prime':'select');if(!Number.isInteger(n)||n<1||n>maxN){document.getElementById('detail').textContent=`Choose an integer from 1 to ${maxN}.`;return}if(!address(n)){document.getElementById('detail').textContent=`${n.toLocaleString()} is below the current pyramid origin ${origin.toLocaleString()} and has no address in this view.`;return}if(!fromHistory)recordSelection(n);selected=n;selectedRelationships=window.ppRelationshipCore.analyze(n,origin,3,10000);updateRelationshipInfo(n);document.getElementById('selectedCornerValue').textContent=n.toLocaleString();let p=isPrime(n),a=address(n),fac=factor(n),rem6=n%6,rem30=n%30;const cornerStatus=document.getElementById('cornerStatus');cornerStatus.textContent=n===1?'NEITHER PRIME NOR COMPOSITE':p?'PRIME':'COMPOSITE';cornerStatus.style.color=n===1?'#aab8c8':p?'#ffd166':'#48a9ff';document.getElementById('cornerMeta').textContent=`Tier ${a.r} · position ${a.slot}/${12*a.r-6} · mod 6: ${rem6} · mod 30: ${rem30}`;selectedCol=(a.slot-1)-(6*a.r-3);document.getElementById('num').textContent=n.toLocaleString();let cl=document.getElementById('class');cl.textContent=n===1?'NEITHER PRIME NOR COMPOSITE':p?'PRIME':'COMPOSITE';cl.className=p?'gold':n===1?'muted':'blue';document.getElementById('address').textContent=`Tier ${a.r} · position ${a.slot} of ${12*a.r-6} · vertical column ${selectedCol} · row ${a.start}–${a.end}`;let pi=primes.findIndex(v=>v>=n),prev=primeFlags?(pi>0?primes[pi-1]:'—'):'—',next=primeFlags?(primes[pi]===n?primes[pi+1]:primes[pi]):'—';
  if(!primeFlags){let v=n-1,steps=0;while(v>=2&&steps++<20000){if(isPrimeExact(v)){prev=v;break}v--}v=n+1;steps=0;while(steps++<20000){if(isPrimeExact(v)){next=v;break}v++}}if(next===undefined)next='—';document.getElementById('prev').textContent=prev;document.getElementById('next').textContent=next;document.getElementById('gap').textContent=typeof prev==='number'&&typeof next==='number'?next-prev:'—';document.getElementById('root').textContent=Math.sqrt(n).toFixed(2);document.getElementById('detail').textContent=n===1?'1 has one positive divisor. It is neither prime nor composite.':p?`${n} is prime. No integer divisor from 2 through floor(√${n}) = ${Math.floor(Math.sqrt(n))} divides it.`:`${n} is composite. ${fac.complete?'Complete prime factorisation':'Partial factorisation'}: ${fac.parts.join(' × ')}.`;let allowed=n===2||n===3||n===5||wheel30.includes(rem30);const stage=candidateStage(n),trackEvidence=priorTrackStats(selectedCol,a.r),predScore=scoreFromLift(n,stage,trackEvidence.lift);
  document.getElementById('sieve').innerHTML=`<span class="pill">mod 6: ${rem6}</span><span class="pill">mod 30: ${rem30}</span><span class="pill">${allowed?'survives':'eliminated'} by wheel 30</span><span class="pill">Experimental rank index: ${predScore}/100</span><p>Earlier same-column evidence: <b>${trackEvidence.hits} primes</b> in ${trackEvidence.terms} tested terms; basic density expectation ${trackEvidence.expected.toFixed(1)}; smoothed enrichment factor ${trackEvidence.lift.toFixed(3)}×.</p><p class="muted">${n>5?(allowed?'Survives wheel 30.':'Divisible by 2, 3 or 5.'):'Small-prime exception or unit.'} The index combines survival through factors up to 97 with earlier-tier evidence from this same column only. It excludes this number’s exact primality result. 50 is neutral; it is not a probability or a validated forecast.</p>`;let trackSeq=[];for(let r=1;r<=T;r++){let j=6*r-3+selectedCol,count=12*r-6;if(j>=0&&j<count){let v=window.ppArithmeticCore.pyramidValueAtSlot(r,j+1,origin);trackSeq.push(`${v}${isPrime(v)?' ★':' ·'}`)}}document.getElementById('prediction').textContent=`Same vertical column (tier → value): ${trackSeq.join('  |  ')}. ★ = exactly verified prime. The column is a quadratic sequence; it is a locator, not a guarantee of primality.`;updateColumnStats(selectedCol);let nr=T+1,ns=origin+6*T*T,ne=origin+6*nr*nr-1,nc=[],np=[];for(let v=ns;v<=ne;v++){if(v>5&&wheel30.includes(v%30)){nc.push(v);if(isPrime(v)){let aa=address(v),cc=(aa.slot-1)-(6*aa.r-3);np.push(`${v} (column ${cc})`)}}}document.getElementById('nexttier').textContent=`Tier ${nr}: ${ns}–${ne}. Wheel 30 retains ${nc.length} of ${ne-ns+1} integers. Exact primality testing finds ${np.length} primes: ${np.join(', ')||'none'}. This is a sieve-and-verify scan, not a probabilistic claim.`;let q=[];for(let k=0;k<=8;k++){let v=k*k+k+41;q.push(`${k}: ${v}${isPrime(v)?' P':' C'}`)}document.getElementById('quadratic').textContent='Euler polynomial k² + k + 41:\n'+q.join(' · ')+'\nIt produces primes for k=0…39 only; it is not a general prime formula.';draw()}
 function eventXY(e){let r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
 canvas.addEventListener('click',e=>{if(drag&&drag.moved){drag=null;return}let p=eventXY(e),node=nearestNode(p.x,p.y);if(node!==null){document.getElementById('find').value=node;inspect(node)}});
 canvas.addEventListener('keydown',event=>{
+ if(event.altKey&&event.key==='ArrowLeft'&&moveSelectionHistory(-1)){event.preventDefault();return}
+ if(event.altKey&&event.key==='ArrowRight'&&moveSelectionHistory(1)){event.preventDefault();return}
  let handled=true;
  switch(event.key){
   case 'ArrowLeft':yaw-=.08;break;
