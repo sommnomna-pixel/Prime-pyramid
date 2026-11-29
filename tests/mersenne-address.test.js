@@ -248,3 +248,28 @@ test('production Pratt certificates verify recursively and reject tampering', ()
   assert.throws(() => core.buildPrattCertificate(15n), /witness/);
   assert.equal(core.verifyPrattCertificate({ n: '97', factors: [], witnesses: [] }), false);
 });
+
+
+test('production factor core completely factors and verifies safe-integer composites', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const match = html.match(/<script id="prime-factor-core">([\s\S]*?)<\/script>/);
+  assert.ok(match, 'expected production factor core');
+  const window = {};
+  vm.runInNewContext(match[1], { window, Number, BigInt, Object, String, Map, Array });
+  const core = window.ppFactorCore;
+  const cases = [
+    [1n, []],
+    [2n, [{ prime: '2', power: 1 }]],
+    [360n, [{ prime: '2', power: 3 }, { prime: '3', power: 2 }, { prime: '5', power: 1 }]],
+    [10007n * 10009n, [{ prime: '10007', power: 1 }, { prime: '10009', power: 1 }]],
+    [1000003n * 1000033n, [{ prime: '1000003', power: 1 }, { prime: '1000033', power: 1 }]],
+    [9999999967n, [{ prime: '9999999967', power: 1 }]]
+  ];
+  for (const [n, expected] of cases) {
+    const result = core.factor(n);
+    assert.equal(result.verified, true, `verified factorisation of ${n}`);
+    assert.equal(JSON.stringify(result.factors), JSON.stringify(expected), `factorisation of ${n}`);
+    assert.equal(BigInt(result.product), n);
+  }
+  assert.throws(() => core.factor(1n << 64n), /below 2\^64/);
+});
