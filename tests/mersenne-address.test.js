@@ -462,6 +462,10 @@ test('all Mersenne views share one sorted 52-entry exponent snapshot', () => {
   }
   assert.equal(catalogue.set.has(999), false);
   assert.match(catalogue.snapshotNote, /recheck the live register/);
+  assert.equal(catalogue.snapshotCheckedOn, '2026-11-30');
+  assert.equal(catalogue.lastKnownExponent, 136279841);
+  assert.equal(catalogue.lastKnownDecimalDigits, 41024320);
+  assert.match(catalogue.rankingNote, /provisional ranking/);
 });
 
 
