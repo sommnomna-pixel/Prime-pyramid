@@ -21,7 +21,7 @@ Run `node --test tests/mersenne-address.test.js` with Node.js 22 or later to exe
 
 The supported local Lucas–Lehmer test (exponent p ≤ 5,000) runs in an isolated Web Worker when the browser permits Blob workers. The worker reports progress and can be terminated with Stop; the main interface is not occupied by the modular-squaring loop. The single-file offline edition embeds the worker source in the HTML document. If the browser blocks workers in its current preview/security context, the app reports that no result was obtained rather than presenting a failed test as a composite result.
 
-The worker regression suite checks known small Mersenne primes and composites, including the p = 2 special case, and rejects exponents outside its supported range. A successful local run is still a single implementation/device result: it is not an independent proof audit, a live GIMPS register check, or a claim of a new discovery.
+The worker computes the Lucas–Lehmer recurrence with BigInt modular remainder and then recomputes it using a separate Mersenne bit-fold reduction path; the final residues must agree before a result is returned. The worker regression suite checks known small Mersenne primes and composites, including the p = 2 special case, and rejects exponents outside its supported range. Agreement between two reduction paths in one worker is still a single-device, single-project verification event: it is not independent specialist reproduction, a live GIMPS register check, or a claim of a new discovery.
 
 ## Large-exponent address performance
 
@@ -62,3 +62,5 @@ The shared arithmetic core now provides the ordinary pyramid integer-to-ring/slo
 The native Mersenne integer address logic is now isolated as a testable production core. It computes the exact BigInt value, index, ring, slot, face and within-face coordinate, using an exponent-derived square-root seed and BigInt bit-length comparisons. The UI's scale lens consumes this exact address; it does not substitute the exponent for the Mersenne integer. The diagnostics report the known bit length p directly and no longer create a full binary string simply to count its bits.
 
 Quadratic column navigation also shares a tested column-to-slot function and a formula for the first valid tier. The research trail and deep-column analysis use the same column start and slot arithmetic as the pyramid's ring layout.
+
+The discovery evidence schema accepts a Mersenne prime result only when the two final residues agree, the bit-fold cross-check is identified, the iteration count is exactly p − 2, and the modulus expression matches the exponent. Otherwise the record remains an untested candidate.
