@@ -1366,4 +1366,31 @@ document.getElementById('reset').onclick=()=>{yaw=-.55;pitch=.12;verticalOffset=
  }
 })();
 </script>
+
+<style id="section-folding">
+.sectionFold{margin:7px 0;border:1px solid #29415f;border-radius:10px;background:#0b1728}
+.sectionFold>summary{padding:9px 11px;cursor:pointer;list-style:none;color:#d8e8fb;font-weight:650;font-size:13px}
+.sectionFold>summary::-webkit-details-marker{display:none}
+.sectionFold>summary:before{content:"＋";display:inline-block;width:20px;color:#ffd77a}
+.sectionFold[open]>summary:before{content:"－"}
+.sectionFold>.sectionFoldBody{padding:0 10px 10px;min-width:0}
+</style>
+<script id="section-folding-script">
+(()=>{
+ const root=document.querySelector('main'); if(!root)return;
+ const headings=[...root.querySelectorAll('h3')];
+ for(const h of headings){
+  if(h.closest('details')||h.dataset.folded==='1')continue;
+  const next=h.nextElementSibling;
+  if(!next||next.tagName==='SCRIPT'||next.tagName==='STYLE')continue;
+  // Keep live forms and action controls immediately accessible.
+  if(next.querySelector('input,select,textarea,button'))continue;
+  const d=document.createElement('details');d.className='sectionFold';
+  const summary=document.createElement('summary');summary.textContent=h.textContent.trim();
+  const body=document.createElement('div');body.className='sectionFoldBody';
+  h.parentNode.insertBefore(d,h);body.append(h,next);d.append(summary,body);h.dataset.folded='1';
+ }
+})();
+</script>
+
 </body></html>
