@@ -201,6 +201,19 @@ test('quadratic track and residue primitives preserve exact integer arithmetic',
   const core = window.ppArithmeticCore;
   assert.deepEqual([1, 2, 3, 10].map(r => core.quadraticTrackValue(r, 27, 1)), [31, 43, 67, 571]);
   assert.equal(core.quadraticTrackValue(1, 27, 100), 130);
+  for (let tier = 1; tier <= 100; tier++) {
+    for (let column = -(6 * tier - 3); column <= 6 * tier - 4; column++) {
+      const value = core.quadraticTrackValue(tier, column, 1);
+      const index = value;
+      const actualTier = Math.ceil(Math.sqrt(index / 6));
+      const actualSlot = index - 6 * (actualTier - 1) ** 2;
+      assert.equal(actualTier, tier, `quadratic track ring r=${tier}, c=${column}`);
+      assert.equal(actualSlot, 6 * tier - 2 + column, `quadratic track slot r=${tier}, c=${column}`);
+    }
+  }
+  assert.equal(core.mod(-1, 30), 29);
+  assert.throws(() => core.quadraticTrackValue(100000000, 27, 1), /safe-integer/);
+
   assert.equal(JSON.stringify(core.residueSignature(31, [6, 30, 210])), JSON.stringify([
     { modulus: 6, residue: 1 },
     { modulus: 30, residue: 1 },
