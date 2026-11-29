@@ -42,3 +42,7 @@ The local Pratt certificate generator/verifier is now a shared mathematical core
 ## Composite factorisation and cofactor verification
 
 The selected-integer inspector now uses a bounded BigInt factor core for safe integers. It combines deterministic 64-bit Miller–Rabin factor checks with Pollard-rho splitting, sorts and groups prime factors, and verifies that every reported factor is prime and that their product exactly reconstructs the input. Pollard-rho has finite work and recursion limits; if it cannot finish, the UI reports an unresolved cofactor rather than claiming a complete factorisation. Arbitrary-precision inputs at or above 2^64 are not supported by this core.
+
+## Discovery evidence and verification states
+
+Saved discoveries now carry a versioned evidence record that separates the mathematical result from the verification process. Ordinary integers are accepted only after exact safe-integer classification; an attached Pratt certificate must itself verify. Mersenne entries remain candidates until a structurally valid Lucas–Lehmer result is present; a zero final residue records a prime result from one local run and explicitly awaits independent reproduction. A non-zero in-range final residue records a composite result. Malformed residues, inconsistent iteration counts, invalid exponents, and unsupported record families are rejected or retained only as untested candidates. The register displays the evidence method and verification state separately from its human-readable status.
