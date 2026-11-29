@@ -268,6 +268,24 @@ function burstDiscovery(x,y){
  }
  if(discoveryParticles.length>260)discoveryParticles.splice(0,discoveryParticles.length-260);
 }
+function classifyPrimeRelationship(primes){
+ const all=new Set([...testedCandidates].filter(([,v])=>v==='prime').map(([n])=>n));
+ for(const p of primes)all.add(p);
+ let twin=false,triplet=false;
+ for(const n of primes){
+  if(all.has(n+2)||all.has(n-2))twin=true;
+  if((all.has(n+2)&&all.has(n+6))||(all.has(n-2)&&all.has(n+4)))triplet=true;
+ }
+ return triplet?'prime triplet':twin?'twin-prime pair':null;
+}
+function burstRelationship(x,y,kind){
+ const count=kind==='prime triplet'?84:56;
+ for(let i=0;i<count;i++){
+  const a=Math.PI*2*i/count,speed=(kind==='prime triplet'?1.4:1)+Math.random()*(kind==='prime triplet'?4.2:3.2);
+  discoveryParticles.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:1,decay:.008+Math.random()*.009,size:1.5+Math.random()*3,hue:i%3===0?'cyan':'gold'});
+ }
+ if(discoveryParticles.length>300)discoveryParticles.splice(0,discoveryParticles.length-300);
+}
 function drawDiscoveryParticles(){
  if(!discoveryParticles.length)return;
  ctx.save();ctx.globalCompositeOperation='lighter';
@@ -821,10 +839,16 @@ function startTrail(){
   document.getElementById('cornerMeta').textContent=`Tier ${trailTier.toLocaleString()} · column ${choice.c} · ${trailStrategy} route · rolling view ${pt.virtualTier}/${T}`;
   updateTrailDashboard();
   const found=results.filter(x=>x.result==='prime');
-  if(found.length){const fp=project({x:pt.x,y:pt.y,z:pt.z});burstDiscovery(fp.x,fp.y)}
+  let relationship=null;
+  if(found.length){
+   const fp=project({x:pt.x,y:pt.y,z:pt.z});
+   burstDiscovery(fp.x,fp.y);
+   relationship=classifyPrimeRelationship(found.map(x=>x.n));
+   if(relationship)burstRelationship(fp.x,fp.y,relationship);
+  }
   playEthereal(found.length?'prime':'select');
   const detail=results.map(x=>`${x.n.toLocaleString()}: ${x.result}`).join(' · ');
-  trailSetStatus(`Tier ${trailTier.toLocaleString()} · ${trailStrategy} · column ${choice.c} · rolling view ${pt.virtualTier}/${T} · ${detail}${found.length?' — PRIME FOUND':''}. ${trailTests.toLocaleString()} new exact tests this run; ${testedCandidates.size.toLocaleString()} cached results retained.`);
+  trailSetStatus(`Tier ${trailTier.toLocaleString()} · ${trailStrategy} · column ${choice.c} · rolling view ${pt.virtualTier}/${T} · ${detail}${found.length?' — PRIME FOUND':''}${relationship?' · '+relationship.toUpperCase()+' DISCOVERED':''}. ${trailTests.toLocaleString()} new exact tests this run; ${testedCandidates.size.toLocaleString()} cached results retained.`);
   draw();trailTier++;trailTimer=setTimeout(advance,delay());
  };
  trailSetStatus(`Autopilot engaged · ${trailStrategy} route · starting at tier ${trailTier}.`);
