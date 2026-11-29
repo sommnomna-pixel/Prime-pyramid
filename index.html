@@ -431,7 +431,17 @@ window.ppHistoryCore=(()=>{
   if(index<0||index>=state.items.length)return null;
   return {items:state.items.slice(),index,value:state.items[index]};
  }
- return Object.freeze({empty,from,append,move});
+ function serialize(state){
+  if(!state||!Array.isArray(state.items)||state.items.some(n=>!Number.isSafeInteger(n)||n<1))throw new TypeError('invalid selection history state');
+  return JSON.stringify({schema:'prime-pyramid.selection-history',version:1,items:state.items});
+ }
+ function parse(source,limit=500){
+  const data=typeof source==='string'?JSON.parse(source):source;
+  if(!data||data.schema!=='prime-pyramid.selection-history'||data.version!==1||!Array.isArray(data.items))throw new TypeError('unsupported selection history format');
+  if(data.items.length>10000||data.items.some(n=>!Number.isSafeInteger(n)||n<1))throw new TypeError('selection history contains invalid or excessive values');
+  return from(data.items,limit);
+ }
+ return Object.freeze({empty,from,append,move,serialize,parse});
 })();
 </script>
 <script id="prime-geometry-core">
@@ -1504,6 +1514,15 @@ window.ppLocateIntegerWindow=function(n){
   get lastCanvasClick(){return lastCanvasClick},
   pickAtClient(x,y){const rect=canvas.getBoundingClientRect();const point={x:(x-rect.left)*W/rect.width,y:(y-rect.top)*H/rect.height};return{point,node:nearestNode(point.x,point.y)}},
   get selectionRelationships(){return selectedRelationships},
+  get historyCount(){return selectionHistoryState.items.length},
+  exportSelectionHistory(){return window.ppHistoryCore.serialize(selectionHistoryState)},
+  importSelectionHistory(source){
+   const next=window.ppHistoryCore.parse(source,500);
+   selectionHistoryState=next;persistSelectionHistory();
+   const value=next.items[next.index];
+   if(Number.isSafeInteger(value)&&value>=origin&&value<=maxN)inspect(value,true);
+   return {count:next.items.length,selected:value??null};
+  },
   getPoint(index){if(!Number.isSafeInteger(index)||index<0||index>=posX.length)return null;return{x:posX[index],y:posY[index],z:posZ[index]}},
   getScreenPoint(value){const index=value-origin;for(let k=0;k<screenCount;k++)if(screenIndex[k]===index)return{x:screenX[k],y:screenY[k]};return null},
   getHitMargin(value){const point=this.getScreenPoint(value);if(!point)return 0;let nearest=Infinity;const index=value-origin;for(let k=0;k<screenCount;k++)if(screenIndex[k]!==index)nearest=Math.min(nearest,Math.hypot(screenX[k]-point.x,screenY[k]-point.y));return nearest},
