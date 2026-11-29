@@ -18,7 +18,7 @@ This tracker maps every one of the 50 subsystems in the D0001–D5000 register t
 | 12 | Residue classes and modular arithmetic · D1101–D1200 | Partial | Normalized modular core and exact residue signatures are shared; complete residue-class catalogue and proofs remain. |
 | 13 | Modular sieve visualisation · D1201–D1300 | Partial | Shared residue-profile engine drives track/constellation local factors; visual overlay correctness and interpretation tests remain. |
 | 14 | Prime gaps and local neighbourhoods · D1301–D1400 | Partial | Selection graph computes previous/next primes and gaps; larger neighbourhood analysis and visual exploration remain. |
-| 15 | Constellation and alignment discovery · D1401–D1500 | Partial | Offset-constellation residue profiles are implemented; discovery catalogue, false-positive controls and independent validation remain. |
+| 15 | Constellation and alignment discovery · D1401–D1500 | Partial | Offset-constellation residue profiles and an exact finite twin-prime/triplet enumerator now share tested cores; discovery catalogue, richer alignments, false-positive controls and independent validation remain. |
 | 16 | Conjecture and hypothesis workbench · D1501–D1600 | Partial | Existing research panels and finite scans remain; formal hypothesis lifecycle, reproducibility and evidence gates need work. |
 | 17 | Exact symbolic computation · D1601–D1700 | Partial | Symbolic Mersenne addressing and exact BigInt operations exist; wider symbolic expression engine remains. |
 | 18 | Large-number formatting and notation · D1701–D1800 | Partial | BigInt labels, digit estimates and scale-lens disclosures exist; exact/approximate notation and accessibility audits remain. |
