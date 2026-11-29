@@ -2210,7 +2210,17 @@ button{min-height:42px}
  });
  $('symbolicDecimalGo').addEventListener('click',decimal);
  $('symbolicCopyAddress').addEventListener('click',()=>{if(!addressText){mOut.textContent='Create a symbolic address first.';return}if(navigator.clipboard?.writeText)navigator.clipboard.writeText(addressText).then(()=>mOut.insertAdjacentHTML('beforeend','<br><b style="color:#8ee5bb">Address copied.</b>')).catch(()=>{mOut.textContent=addressText});else mOut.textContent=addressText});
- ordinary.addEventListener('click',()=>{if(ordinaryValue!==null&&typeof window.ppLocateIntegerWindow==='function')window.ppLocateIntegerWindow(ordinaryValue)});
+ ordinary.addEventListener('click',()=>{
+  try{
+   if(ordinaryValue===null)decimal();
+   if(ordinaryValue===null){dOut.textContent='This value is too large for the ordinary pyramid, or the decimal input is invalid. Only safe ordinary integers can be plotted here.';return}
+   if(typeof window.ppLocateIntegerWindow!=='function'){dOut.textContent='Pyramid navigation is not ready. Reload the page and try again.';return}
+   const result=window.ppLocateIntegerWindow(ordinaryValue);
+   if(!result||!result.ok){dOut.textContent='Pyramid navigation could not place '+ordinaryValue+'. '+(result&&result.reason||'');return}
+   dOut.innerHTML+='<br><b style="color:#8ee5bb">Located integer '+fmt(ordinaryValue)+' on the pyramid.</b>';
+   ordinary.textContent='Located · '+fmt(ordinaryValue);
+  }catch(err){dOut.textContent='Locate failed: '+String(err&&err.message||err)}
+ });
  
  $('symbolicSaveAddress').addEventListener('click',()=>{
   if(!currentRecord){mOut.textContent='Create a symbolic address before saving.';return}
