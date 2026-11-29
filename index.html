@@ -1912,10 +1912,10 @@ button{min-height:42px}
  <div id="newPrimeDiscoveryStats" role="status" aria-live="polite" style="font-size:12px;color:#c5d8ed;margin:3px 0 10px">Loading saved discoveries…</div>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:9px">
   <input id="newPrimeDiscoveryFilter" type="search" placeholder="Search number or expression" aria-label="Search prime discoveries" style="flex:1;min-width:150px">
-  <button id="newPrimeDiscoveryJson" type="button">Export JSON</button><button id="newPrimeDiscoveryCsv" type="button">Export CSV</button>
+  <button id="newPrimeDiscoveryCheckDb" type="button">Check against prime database</button><button id="newPrimeDiscoveryJson" type="button">Export JSON</button><button id="newPrimeDiscoveryCsv" type="button">Export CSV</button>
  </div>
  <div id="newPrimeDiscoveryRows" style="max-height:300px;overflow:auto;font-size:12px;color:#d8e7f7">No prime discoveries recorded yet. Run the pyramid explorer or a supported primality test to add verified results.</div>
- <p style="font-size:10px;color:#9eb4cc;margin:10px 0 0">This register is saved on this device in this browser. “New to this project” does not mean globally new. A potential new mathematical discovery must be independently verified and checked against the relevant live registry before being announced.</p>
+ <p style="font-size:10px;color:#9eb4cc;margin:10px 0 0">This register is saved on this device in this browser. Online comparison uses a PrimePages-derived snapshot of the 5,000 largest known primes plus selected record primes; it is not a complete database of all primes. A potential new mathematical discovery must be independently verified and checked against the relevant live registry before being announced.</p>
 </div></details></section>
 <script id="new-prime-discovery-register">
 (()=>{
@@ -1924,6 +1924,11 @@ button{min-height:42px}
  const read=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v.filter(x=>x&&typeof x==='object'):[]}catch(e){return[]}};
  const write=data=>{try{localStorage.setItem(KEY,JSON.stringify(data.slice(-5000)));return true}catch(e){stats.textContent='Storage is full or unavailable. Export/backup your research before continuing.';return false}};
  const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const DB_URL='https://aidb.si/d/largest-known-primes.csv';
+ const norm=v=>String(v??'').toLowerCase().replace(/[\\s,]/g,'').replace(/[−–—]/g,'-').replace(/×/g,'*');
+ const parseCsv=src=>{const out=[];let row=[],cell='',quoted=false;for(let i=0;i<src.length;i++){const c=src[i];if(quoted){if(c==='"'&&src[i+1]==='"'){cell+='"';i++}else if(c==='"')quoted=false;else cell+=c}else if(c==='"')quoted=true;else if(c===','){row.push(cell);cell=''}else if(c==='\\n'){row.push(cell);out.push(row);row=[];cell=''}else if(c!=='\\r')cell+=c}if(cell.length||row.length){row.push(cell);out.push(row)}return out};
+ const expressionFor=x=>x.family==='Mersenne'?'2^'+x.exponent+'-1':String(x.expression||x.number||'');
+
  function add(entry){
   const data=read(),key=entry.family==='Mersenne'?'M:'+entry.exponent:'N:'+entry.number;
   if(data.some(x=>x.key===key))return;
@@ -1934,7 +1939,7 @@ button{min-height:42px}
   stats.textContent=data.length+' saved prime result'+(data.length===1?'':'s')+' · '+data.filter(x=>x.family==='Mersenne').length+' Mersenne result(s) · '+data.filter(x=>x.family==='integer').length+' pyramid integer(s)';
   const filtered=data.filter(x=>[x.expression,x.number,x.exponent,x.status,x.method].some(v=>String(v??'').toLowerCase().replace(/,/g,'').includes(term)));
   rows.innerHTML=filtered.length?filtered.slice().reverse().map(x=>{
-   const label=x.status||'Prime confirmed locally · global novelty not assessed';
+   const label=(x.databaseStatus?x.databaseStatus+' · ':'')+(x.status||'Prime confirmed locally · global novelty not assessed');
    const value=x.family==='Mersenne'?'M<sub>'+safe(Number(x.exponent).toLocaleString())+'</sub> = 2<sup>'+safe(Number(x.exponent).toLocaleString())+'</sup> − 1':safe(Number(x.number).toLocaleString());
    const date=x.discoveredAt||x.recordedAt||'';
    const locate=x.family==='integer'&&Number.isSafeInteger(x.number)?'<button type="button" data-locate="'+safe(x.number)+'" style="margin-top:5px;padding:5px 8px">Locate on pyramid</button>':'';
@@ -1942,6 +1947,33 @@ button{min-height:42px}
   }).join(''):'No saved discoveries match this search.';
  }
  rows.addEventListener('click',e=>{const b=e.target.closest('[data-locate]');if(!b)return;const n=Number(b.dataset.locate);if(typeof window.ppLocateIntegerWindow==='function')window.ppLocateIntegerWindow(n)});
+
+ document.getElementById('newPrimeDiscoveryCheckDb').addEventListener('click',async()=>{
+  const btn=document.getElementById('newPrimeDiscoveryCheckDb'),data=read();
+  if(!data.length){stats.textContent='There are no saved discoveries to compare yet.';return}
+  btn.disabled=true;btn.textContent='Checking database…';stats.textContent='Downloading the latest available PrimePages-derived reference snapshot and comparing '+data.length+' saved result(s)…';
+  try{
+   const response=await fetch(DB_URL,{cache:'no-store'});
+   if(!response.ok)throw new Error('Database returned HTTP '+response.status);
+   const csv=await response.text();if(csv.length<1000||!/^rank,prime,digits,year,form,comment/i.test(csv.trimStart()))throw new Error('The downloaded file did not match the expected prime database format.');
+   const table=parseCsv(csv),head=table.shift().map(x=>x.trim().toLowerCase()),idx=head.indexOf('prime'),formIdx=head.indexOf('form'),yearIdx=head.indexOf('year'),rankIdx=head.indexOf('rank');
+   if(idx<0)throw new Error('The prime-expression column was not found.');
+   const records=table.filter(row=>row[idx]).map(row=>({expression:row[idx],form:row[formIdx]||'',year:row[yearIdx]||'',rank:row[rankIdx]||''}));
+   const exact=new Map(records.map(x=>[norm(x.expression),x]));
+   const now=new Date().toISOString();
+   const updated=data.map(x=>{
+    const q=norm(expressionFor(x)),match=exact.get(q);
+    if(match)return {...x,databaseStatus:'FOUND in PrimePages-derived database (rank '+match.rank+(match.year?', '+match.year:'')+')',databaseMatch:match.expression,databaseCheckedAt:now,databaseSource:DB_URL};
+    return {...x,databaseStatus:'NOT FOUND in this database snapshot — not proof of a new mathematical prime',databaseMatch:null,databaseCheckedAt:now,databaseSource:DB_URL};
+   });
+   if(!write(updated))throw new Error('Could not save comparison results to local storage.');
+   const found=updated.filter(x=>x.databaseMatch).length;
+   stats.textContent='Comparison complete · '+found+' listed match(es) · '+(updated.length-found)+' not found in the snapshot · '+records.length.toLocaleString()+' database entries checked · checked '+new Date(now).toLocaleString()+'.';
+   render();
+  }catch(e){stats.textContent='Online database check could not complete: '+(e&&e.message?e.message:String(e))+'. Your saved discoveries have not been changed. Check your connection or open the reference database directly.'}
+  finally{btn.disabled=false;btn.textContent='Check against prime database'}
+ });
+
  document.getElementById('newPrimeDiscoveryFilter').addEventListener('input',render);
  const download=(name,type,body)=>{const u=URL.createObjectURL(new Blob([body],{type})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500)};
  document.getElementById('newPrimeDiscoveryJson').addEventListener('click',()=>download('prime-pyramid-new-prime-discoveries.json','application/json',JSON.stringify({format:'prime-pyramid-new-prime-discoveries',version:1,exportedAt:new Date().toISOString(),records:read()},null,2)));
