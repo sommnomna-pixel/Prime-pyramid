@@ -1836,6 +1836,7 @@ button{min-height:42px}
  const getP=()=>{const n=Number(exp.value);return Number.isSafeInteger(n)&&n>=2&&n<=1000000000?n:null};
  const digitCount=p=>Math.floor(p*Math.LOG10E*Math.LN2)+1,fmt=n=>Number(n).toLocaleString();
  function inspect(){
+  cancelled=true;job++;stop.disabled=true;
   const p=getP();checked=null;run.disabled=true;progress.style.width='0%';
   if(p===null){status.textContent='Enter a whole-number exponent from 2 to 1,000,000,000.';return}
   if(!isPrime(p)){status.textContent='Exponent '+fmt(p)+' is composite or invalid. A Mersenne number with a composite exponent cannot be prime.';return}
