@@ -294,6 +294,54 @@ window.ppArithmeticCore=(()=>{
  return Object.freeze({wheel30,sieve,mod,passesWheel30,quadraticTrackValue,residueSignature});
 })();
 </script>
+<script id="prime-factor-core">
+/* Deterministic factor verification plus bounded Pollard-rho splitting for safe integers. */
+window.ppFactorCore=(()=>{
+ 'use strict';
+ const small=[2n,3n,5n,7n,11n,13n,17n,19n,23n,29n,31n,37n];
+ const bases=[2n,325n,9375n,28178n,450775n,9780504n,1795265022n];
+ const LIMIT=1n<<64n;
+ const gcd=(a,b)=>{while(b){const t=a%b;a=b;b=t}return a};
+ const modPow=(a,e,m)=>{let r=1n;a%=m;while(e>0n){if(e&1n)r=r*a%m;a=a*a%m;e>>=1n}return r};
+ function isPrimeBig(n){
+  if(n<2n)return false;
+  for(const p of small){if(n===p)return true;if(n%p===0n)return false}
+  if(n>=LIMIT)throw new RangeError('factor core is limited to integers below 2^64');
+  let d=n-1n,s=0;while((d&1n)===0n){d>>=1n;s++}
+  for(const base of bases){const a=base%n;if(a===0n)continue;let x=modPow(a,d,n);if(x===1n||x===n-1n)continue;let witness=true;for(let r=1;r<s;r++){x=x*x%n;if(x===n-1n){witness=false;break}}if(witness)return false}
+  return true;
+ }
+ function rho(n){
+  if(n%2n===0n)return 2n;
+  if(n%3n===0n)return 3n;
+  for(let c=1n;c<=16n;c++){
+   const f=x=>(x*x+c)%n;
+   let x=2n+c,y=x,d=1n,steps=0;
+   while(d===1n&&steps<250000){x=f(x);y=f(f(y));const delta=x>y?x-y:y-x;d=gcd(delta,n);steps++}
+   if(d>1n&&d<n)return d;
+  }
+  throw new Error('Pollard-rho factor search reached its work limit; unresolved cofactor retained.');
+ }
+ function factor(n){
+  if(typeof n!=='bigint'||n<1n||n>=LIMIT)throw new RangeError('factor input must be a positive integer below 2^64');
+  const raw=[];
+  function split(value,depth){
+   if(value===1n)return;
+   if(depth>64)throw new Error('Factor recursion limit reached.');
+   if(isPrimeBig(value)){raw.push(value);return}
+   const divisor=rho(value);
+   split(divisor,depth+1);split(value/divisor,depth+1);
+  }
+  split(n,0);raw.sort((a,b)=>a<b?-1:a>b?1:0);
+  const factors=[];
+  for(const prime of raw){const last=factors[factors.length-1];if(last&&last.prime===prime.toString())last.power++;else factors.push({prime:prime.toString(),power:1})}
+  const product=factors.reduce((v,f)=>v*BigInt(f.prime)**BigInt(f.power),1n);
+  if(product!==n||factors.some(f=>!isPrimeBig(BigInt(f.prime))))throw new Error('Factor product or prime-factor verification failed.');
+  return {factors,product:product.toString(),verified:true};
+ }
+ return Object.freeze({factor,isPrimeBig,gcd,modPow});
+})();
+</script>
 <script>(()=>{
 const canvas=document.getElementById('pyramid'),ctx=canvas.getContext('2d'),tiersEl=document.getElementById('tiers'),trackEl=document.getElementById('track');
 const W=canvas.width,H=canvas.height,apex={x:0,y:-1.25,z:0},base=[{x:-1,y:1,z:-1},{x:1,y:1,z:-1},{x:1,y:1,z:1},{x:-1,y:1,z:1}];
@@ -335,15 +383,14 @@ function isPrimeExact(n){
 }
 function isPrime(n){return isPrimeExact(n)}
 function factor(n){
- let parts=[],x=n;
- if(n<=100000000){
-  for(let p=2;p*p<=x;p+=(p===2?1:2))while(x%p===0){parts.push(p);x/=p}
-  if(x>1)parts.push(x);
-  return {parts,complete:true};
+ if(!Number.isSafeInteger(n)||n<1)return {parts:[],complete:false};
+ try{
+  const result=window.ppFactorCore.factor(BigInt(n));
+  const parts=[];for(const f of result.factors)for(let i=0;i<f.power;i++)parts.push(Number(f.prime));
+  return {parts,complete:true,verified:true};
+ }catch(error){
+  return {parts:[`unresolved cofactor ${n.toLocaleString()}`],complete:false,error:String(error&&error.message||error)};
  }
- for(const p of predictionPrimes)while(x%p===0&&x>1){parts.push(p);x/=p}
- if(x>1)parts.push(`unresolved cofactor ${x.toLocaleString()}`);
- return {parts,complete:false};
 }
 function address(n){const index=n-origin+1;if(index<1)return null;let r=Math.max(1,Math.ceil(Math.sqrt(index/6)));while(6*r*r<index)r++;while(r>1&&6*(r-1)*(r-1)>=index)r--;let start=6*(r-1)*(r-1)+1;return{r,slot:index-start+1,start:origin+start-1,end:origin+6*r*r-1}}
 function project(p){p={x:p.x-focusPoint.x,y:p.y-focusPoint.y,z:p.z-focusPoint.z};let cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);let x=p.x*cy-p.z*sy,z=p.x*sy+p.z*cy,y=p.y*cp-z*sp,z2=p.y*sp+z*cp;let k=1/(1.75+z2*.16);return{x:W/2+(x*330*k)*zoom,y:570+(y*275*k)*zoom+verticalOffset,z:z2}}
