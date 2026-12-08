@@ -662,11 +662,11 @@ test('continuous exponent trail samples bounded exact-address exponent anchors w
   assert.match(script, /sampled exponent-space path/);
   assert.match(script, /100000/);
   const fnStart = script.indexOf('function sampleExponents');
-  const fnEnd = script.indexOf("\\n $('ppxTrailBuild')", fnStart);
+  const fnEnd = script.indexOf("\n $('ppxTrailBuild')", fnStart);
   assert.ok(fnStart >= 0 && fnEnd > fnStart, 'bounded sampler must be testable');
   const source = script.slice(fnStart, fnEnd).trim();
   const context = { Number, Math, Error };
-  vm.runInNewContext(source + '\\nthis.sampleExponents=sampleExponents;', context);
+  vm.runInNewContext(source + '\nthis.sampleExponents=sampleExponents;', context);
   const sample = context.sampleExponents;
   const values = sample(17, 1000, 24);
   assert.equal(values[0], 17);
