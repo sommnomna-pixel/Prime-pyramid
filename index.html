@@ -3140,4 +3140,20 @@ self.onmessage=async function(event){
  };
 })();
 </script>
+
+<script id="ppx-continuous-trail-v1">
+/* Bounded, exact-address exponent-space trail. Intermediates are address markers, not primality claims. */
+(()=>{'use strict';
+ const $=id=>document.getElementById(id),panel=$('ppxAtlas'),controls=panel&&panel.querySelector('.ppx-controls'),api=window.ppPyramidAPI,core=window.ppMersenneAddressCore;
+ if(!controls||!api||!core)return;
+ const wrap=document.createElement('div');wrap.style.cssText='grid-column:1/-1;border-top:1px solid #31536b;margin-top:6px;padding-top:7px';
+ wrap.innerHTML='<b style="color:#9deaff">CONTINUOUS EXPONENT TRAIL</b><div style="font-size:10px;color:#a9c2d8">Sample exact M(p) addresses across exponent space. Lines connect samples; they are a visual guide, not a primality result.</div><label>Start exponent p <input id="ppxTrailStart" type="number" min="2" max="100000" step="1" value="1279"></label><label>End exponent p <input id="ppxTrailEnd" type="number" min="2" max="100000" step="1" value="10000"></label><label>Trail samples <input id="ppxTrailCount" type="range" min="2" max="64" step="1" value="24"><span id="ppxTrailCountValue">24</span></label><button id="ppxTrailBuild" type="button">Build exact-address trail</button><div id="ppxTrailStatus" role="status" style="margin-top:5px"></div>';
+ controls.appendChild(wrap);
+ const start=$('ppxTrailStart'),end=$('ppxTrailEnd'),count=$('ppxTrailCount'),status=$('ppxTrailStatus');
+ count.addEventListener('input',()=> $('ppxTrailCountValue').textContent=count.value);
+ function sampleExponents(a,b,n){if(!Number.isSafeInteger(a)||!Number.isSafeInteger(b)||a<2||b<2||a>100000||b>100000)throw Error('Choose exponents between 2 and 100,000 for this bounded interactive trail.');const lo=Math.min(a,b),hi=Math.max(a,b),out=[];for(let i=0;i<n;i++){const p=Math.round(lo+(hi-lo)*i/(n-1));if(!out.length||out[out.length-1]!==p)out.push(p)}return out}
+ $('ppxTrailBuild').addEventListener('click',()=>{try{const ps=sampleExponents(Number(start.value),Number(end.value),Number(count.value));const points=ps.map(p=>core.address(p,api.origin));window.ppPyramidXContinuousTrail={exponents:ps,addresses:points,semantics:'sampled exponent-space path; connecting segments are visual interpolation only; no primality inference'};status.textContent='Built '+points.length+' exact BigInt addresses. The trail is sampled in exponent space; unsampled values are not drawn.';if(typeof api.draw==='function')api.draw()}catch(e){window.ppPyramidXContinuousTrail=null;status.textContent=e.message}});
+ window.ppPyramidXContinuousTrailSelfTest=()=>{const ps=sampleExponents(17,1000,24);return{passed:ps.length>=2&&ps[0]===17&&ps.at(-1)===1000&&ps.every((p,i)=>Number.isSafeInteger(p)&&(!i||p>ps[i-1])),count:ps.length,first:ps[0],last:ps.at(-1)}};
+})();
+</script>
 </body></html>
