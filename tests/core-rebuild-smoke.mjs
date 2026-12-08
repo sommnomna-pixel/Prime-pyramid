@@ -79,7 +79,7 @@ try {
   await page.waitForFunction(()=>document.getElementById('engineStatus').textContent.includes('range complete'),{timeout:15000});
   const msearch=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
   assert.equal(msearch.mersenneSearchRunning,false,'finite Mersenne exponent window completes');
-  assert.ok([2,3,5,7].every(p=>document.getElementById('engineStatus').textContent.includes(String(p))),'search checks prime exponents 2, 3, 5 and 7 without skipping p=3');
+  assert.match(await page.locator('#engineStatus').textContent(),/p=2,3,5,7/,'search finds the exact Mersenne primes for exponents 2, 3, 5 and 7 and does not skip p=3');
   assert.deepEqual(errors,[],'core preview has no runtime errors');
   process.stdout.write('Core rebuild smoke passed: exact face/tier/slot mapping, primality, mobile layout, sequential trail and pause/resume state.\\n');
 } finally {
