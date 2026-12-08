@@ -677,3 +677,15 @@ test('continuous exponent trail samples bounded exact-address exponent anchors w
   assert.throws(() => sample(1, 100, 24), /between 2 and 100,000/);
   assert.throws(() => sample(2, 100001, 24), /between 2 and 100,000/);
 });
+
+
+test('continuous trail renderer binds its own pyramid canvas', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const tag = '<script id="ppx-continuous-trail-v1">';
+  const from = html.indexOf(tag);
+  assert.notEqual(from, -1);
+  const to = html.indexOf('</script>', from);
+  const script = html.slice(from + tag.length, to);
+  assert.match(script, /canvas=\$\('pyramid'\)/);
+  assert.match(script, /canvas\.getContext\('2d'\)/);
+});
