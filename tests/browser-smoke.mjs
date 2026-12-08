@@ -169,6 +169,28 @@ try {
   await page.evaluate(() => document.getElementById('ppxAtlasToggle').click());
   assert.equal(await page.evaluate(() => document.getElementById('ppxAtlas').hidden), true, 'atlas closes cleanly');
 
+  // Exercise the actual continuous-trail control and draw hook (not just script boot).
+  await page.evaluate(() => {
+    document.getElementById('ppxAtlasToggle').click();
+    document.getElementById('ppxTrailStart').value = '1279';
+    document.getElementById('ppxTrailEnd').value = '10000';
+    document.getElementById('ppxTrailCount').value = '24';
+    document.getElementById('ppxTrailBuild').click();
+    window.ppPyramidAPI.draw();
+  });
+  const trail = await page.evaluate(() => ({
+    selfTest: window.ppPyramidXContinuousTrailSelfTest(),
+    built: window.ppPyramidXContinuousTrail,
+    status: document.getElementById('ppxTrailStatus').textContent,
+    canvasContext: !!document.getElementById('pyramid').getContext('2d')
+  }));
+  assert.equal(trail.selfTest.passed, true, 'bounded continuous-trail self-test');
+  assert.equal(trail.built.addresses.length, 24, 'trail UI builds exact address samples');
+  assert.equal(trail.built.addresses[0].p, 1279);
+  assert.equal(trail.built.addresses.at(-1).p, 10000);
+  assert.match(trail.status, /Built 24 exact BigInt addresses/);
+  assert.equal(trail.canvasContext, true, 'trail draw hook can access the pyramid canvas');
+
   assert.deepEqual(pageErrors, [], 'browser runtime has no uncaught page errors');
   process.stdout.write('Browser smoke passed: startup, Mersenne address/scale lens, pointer hit-testing, selection graph, keyboard history export/import validation, Lucas-Lehmer worker, cancellation and mobile canvas.\n');
 } finally {
