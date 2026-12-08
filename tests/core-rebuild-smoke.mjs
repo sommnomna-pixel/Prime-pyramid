@@ -58,9 +58,12 @@ try {
   await page.locator('#scanBatch').fill('100');
   await page.locator('#scanStart').fill('2');
   await page.locator('#scanGo').click();
-  await page.waitForFunction(()=>document.getElementById('engineStatus').textContent.includes('Checked 100'),{timeout:15000});
-  const scanStatus=await page.locator('#engineStatus').textContent();
-  assert.match(scanStatus,/primes found 25/,'engine must test all 100 consecutive integers from 2');
+  await page.waitForFunction(()=>BigInt(window.ppCoreRebuildTestAPI.getState().scanNext)>=102n,{timeout:15000});
+  await page.locator('#scanStop').click();
+  const scanState=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
+  assert.ok(scanState.checkedCount>=100&&scanState.primeCount>=25,'engine must test the full initial 100 consecutive integers and find the 25 primes');
+  assert.ok(BigInt(scanState.scanNext)>=102n,'continuous scan advances to the next integer checkpoint after the first batch');
+  assert.equal(scanState.engineRunning,false,'pause stops worker without freezing the page');
   await page.locator('#llExponent').fill('31');
   await page.locator('#llRun').click();
   await page.waitForFunction(()=>document.getElementById('engineStatus').textContent.includes('M(31) is PRIME'),{timeout:15000});
