@@ -55,6 +55,20 @@ try {
   const stopped=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
   assert.equal(stopped.running,false,'stop pauses without resetting the trail');
   assert.equal(stopped.trail,started.trail,'stop preserves current trail integer');
+  await page.locator('#scanBatch').fill('100');
+  await page.locator('#scanStart').fill('2');
+  await page.locator('#scanGo').click();
+  await page.waitForFunction(()=>document.getElementById('engineStatus').textContent.includes('Checked 100'),{timeout:15000});
+  const scanStatus=await page.locator('#engineStatus').textContent();
+  assert.match(scanStatus,/primes found 25/,'engine must test all 100 consecutive integers from 2');
+  await page.locator('#llExponent').fill('31');
+  await page.locator('#llRun').click();
+  await page.waitForFunction(()=>document.getElementById('engineStatus').textContent.includes('M(31) is PRIME'),{timeout:15000});
+  await page.locator('#mersenneStart').fill('2');
+  await page.locator('#mersenneEnd').fill('31');
+  await page.locator('#plotMersenne').click();
+  const overlayState=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
+  assert.ok(overlayState.mersenneCount>=1&&overlayState.mersenneCount<=11,'overlay samples prime exponents only');
   assert.deepEqual(errors,[],'core preview has no runtime errors');
   process.stdout.write('Core rebuild smoke passed: exact face/tier/slot mapping, primality, mobile layout, sequential trail and pause/resume state.\\n');
 } finally {
