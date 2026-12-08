@@ -138,7 +138,12 @@ button{min-height:40px}
 #mersenneMapView .mm-top-actions{display:flex;gap:7px;align-items:center}
 #mersenneModeToggle[aria-pressed=true]{background:#77551c;border-color:#e5b84e;color:#fff1c5}
 @media(max-width:430px){#mersenneMapView{padding:12px 10px 90px}#mersenneMapView .mm-track{grid-template-columns:repeat(2,minmax(0,1fr))}#mersenneMapView .mm-node[aria-current=true]{grid-column:1/-1;order:-1}}
-</style></head>
+</style><style id="pyramid-x-atlas-style">
+#ppxAtlas{position:absolute;z-index:9;left:10px;bottom:10px;width:min(390px,calc(100% - 20px));max-height:48%;overflow:auto;padding:10px 12px;border:1px solid #7bcce8;border-radius:13px;background:linear-gradient(145deg,#10263bf2,#061421f5);box-shadow:0 8px 28px #0009;color:#e9f5ff;font:12px/1.45 system-ui;backdrop-filter:blur(12px)}
+#ppxAtlas[hidden]{display:none}#ppxAtlas header{display:flex;justify-content:space-between;align-items:center;padding:0;text-align:left}#ppxAtlas h3{margin:0;color:#9deaff;font-size:13px;letter-spacing:.08em}#ppxAtlas .ppx-controls{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}#ppxAtlas label{font-size:10px;min-width:0}#ppxAtlas input,#ppxAtlas button{min-width:0;width:100%;box-sizing:border-box}#ppxAtlas .ppx-readout{margin-top:8px;padding:8px;border-radius:8px;background:#071321;border:1px solid #294963;overflow-wrap:anywhere}#ppxAtlas .ppx-readout b{color:#ffe19a}#ppxAtlas .ppx-note{color:#9fb9d1;font-size:10px;margin-top:6px}#ppxAtlasToggle{position:absolute;z-index:10;right:10px;bottom:10px;border:1px solid #75cde8;background:#0b263a;color:#dff8ff;border-radius:10px;padding:10px 12px;font-weight:700}
+@media(max-width:500px){#ppxAtlas{max-height:46%;font-size:11px}#ppxAtlas .ppx-controls{grid-template-columns:1fr 1fr}}
+</style>
+</head>
 <body>
 <header><h1>Prime Number Pyramid</h1><p>Version 5.4 · Rolling-window autopilot · Adaptive learning explorer · train/holdout validation · quadratic, modular and constellation overlays · adaptive autopilot · persistent discovery history · typed-array engine · viewport-aware rendering · Animated discovery effects · glass-like facets · Candidate ranking · validated prime and twin-prime tracks · apex or number-location view · connected prime tracks · column validation</p><p style="color:#73e0b0;font-weight:700">LOCAL EDITION · Calculations run on this device · No server connection required</p><p style="color:#73e0b0;font-weight:700">BRAVE LOCAL EDITION · Runs calculations on this device · No hosting or cloud required</p><p style="color:#73e0b0;font-weight:700">BRAVE LOCAL EDITION · If calculations do not start, the visual fallback should still appear below.</p></header>
 <main>
@@ -177,7 +182,18 @@ button{min-height:40px}
  <div class="pyr"><div class="face"></div><div class="face f2"></div><div class="face f3"></div><div class="dots"></div><div class="edge"></div><div class="label">PRIME NUMBER PYRAMID</div></div>
 </div>
 <canvas id="pyramid" width="1120" height="1140" tabindex="0" role="application" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown PageUp PageDown Alt+ArrowLeft Alt+ArrowRight Home Enter Space + -" aria-label="Interactive four-face prime number pyramid. Focus the canvas and use arrow keys to rotate, Page Up and Page Down to change the selected integer, plus and minus to zoom, and Home to reset the camera."></canvas></div>
-<div id="viewhint">Tap a visible number to inspect it · Drag to rotate · Pinch to zoom · The engine stores compact numeric arrays and renders a zoom-aware sample; every integer remains addressable using Find integer.</div>
+<div id="viewhint">Tap a visible number to inspect it · Drag to rotate · Pinch to zoom · The engine stores compact numeric arrays and renders a zoom-aware sample; every integer remains addressable using Find integer.<button id="ppxAtlasToggle" type="button" aria-expanded="false">PYRAMID X · MULTISCALE</button>
+<section id="ppxAtlas" hidden aria-label="Prime Pyramid X astronomical scale atlas">
+<header><h3>PRIME PYRAMID X · SCALE ATLAS</h3><button id="ppxAtlasClose" type="button" aria-label="Close atlas" style="width:auto;padding:3px 9px">×</button></header>
+<div class="ppx-controls">
+<label>Known Mersenne exponent p<input id="ppxExponent" type="number" min="2" max="150000000" step="1" value="1279"></label>
+<label>Atlas minimum p<input id="ppxMinExponent" type="number" min="2" max="150000000" step="1" value="1279"></label>
+<button id="ppxPlot" type="button">Plot exact address</button><button id="ppxAtlasReset" type="button">Clear / reset</button>
+</div>
+<div class="ppx-readout" id="ppxReadout" aria-live="polite">High-tier atlas ready. Plot a Mersenne value to inspect its exact ring and slot.</div>
+<div class="ppx-note">Gold/cyan route points use exact BigInt ring, slot, face and within-face coordinates. The radial shell is logarithmic tier compression: it preserves tier order, not physical distances. Rendering the route never implies that all intervening integers are drawn. Known-prime membership comes from the dated catalogue snapshot; it is not a live novelty check.</div>
+</section>
+</div>
 <div id="trailDashboard" aria-label="Autopilot discovery statistics">
 <div class="trailMetric"><b id="metricSteps">0</b><span>Trail steps</span></div>
 <div class="trailMetric"><b id="metricTests">0</b><span>Exact tests</span></div>
@@ -3083,4 +3099,46 @@ self.onmessage=async function(event){
   }
  });
 })();
-</script></body></html>
+</script><script id="prime-pyramid-x-multiscale">
+/* Prime Pyramid X: exact address, explicitly logarithmic tier-shell atlas.
+   Ordinary pyramid coordinates remain canonical; scale radius is a separate visual dimension. */
+(()=>{
+ 'use strict';
+ const view=document.getElementById('view'),canvas=document.getElementById('pyramid'),api=window.ppPyramidAPI;
+ const core=window.ppMersenneAddressCore,catalogue=window.ppMersenneCatalogue;
+ if(!view||!canvas||!api||!core||!catalogue)return;
+ const $=id=>document.getElementById(id),panel=$('ppxAtlas'),toggle=$('ppxAtlasToggle'),out=$('ppxReadout');
+ let active=false,selected=null,route=[],minP=1279;
+ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+ function tierRadius(p){const logRing=Math.max(1,(p-1)/2-Math.log2(6)/2);return .24+.70*clamp(logRing/((136279841-1)/2-Math.log2(6)/2),0,1)}
+ function exact(p){if(!Number.isSafeInteger(p)||p<2||p>core.MAX_EXPONENT)throw new RangeError('Exponent outside supported address range');return core.address(p,api.origin)}
+ function describe(a){const digits=Math.floor(a.p*Math.LOG10E*Math.LN2)+1;return '<b>M('+a.p.toLocaleString()+') = 2^p − 1</b><br>Ring: '+core.scientific(a.ring,Math.ceil(a.p/2))+'<br>Exact slot: '+core.scientific(a.slot,Math.ceil(a.p/2)+3)+' / '+core.scientific(a.count,Math.ceil(a.p/2)+3)+'<br>Face '+(a.face+1)+' · '+(a.u*100).toFixed(8)+'% along face<br>Decimal length: '+digits.toLocaleString()+' digits<br>Tier shell: '+(tierRadius(a.p)*100).toFixed(2)+'% (logarithmic)'+(catalogue.set.has(a.p)?'<br><b style="color:#8fe9bf">Included in known-prime snapshot</b>':'<br><b style="color:#ffc987">Not listed in snapshot; primality not established</b>')}
+ function setOpen(v){active=v;panel.hidden=!v;toggle.setAttribute('aria-expanded',String(v));toggle.textContent=v?'HIDE PYRAMID X':'PYRAMID X · MULTISCALE';if(v)panel.style.display='block';api.draw()}
+ toggle.addEventListener('click',()=>setOpen(!active));$('ppxAtlasClose').addEventListener('click',()=>setOpen(false));
+ $('ppxAtlasReset').addEventListener('click',()=>{selected=null;route=[];out.textContent='Atlas reset. No overlay claims or discoveries retained.';api.draw()});
+ $('ppxPlot').addEventListener('click',()=>{
+  const p=Number($('ppxExponent').value);
+  if(!Number.isSafeInteger(p)||p<2||p>core.MAX_EXPONENT){out.textContent='Enter an integer exponent from 2 to '+core.MAX_EXPONENT.toLocaleString()+'.';return}
+  if(p>1000000&&!window.confirm('This exponent requires a very large BigInt and may use substantial memory or freeze this device. Continue with exact ring/slot calculation?'))return;
+  out.textContent='Calculating exact BigInt address…';setTimeout(()=>{
+   try{selected=exact(p);minP=Math.max(2,Number($('ppxMinExponent').value)||2);route=catalogue.exponents.filter(q=>q>=minP&&q<=10000).map(q=>exact(q));if(!route.some(a=>a.p===p))route.push(selected);route.sort((a,b)=>a.p-b.p);out.innerHTML=describe(selected)+'<br><span style="color:#a8c6df">Atlas path: '+route.length+' exact-address markers · plotted p ≥ '+minP.toLocaleString()+'</span>';setOpen(true)}
+   catch(e){out.textContent='Address not calculated: '+(e&&e.message?e.message:String(e))+' · no result is inferred.'}
+  },20);
+ });
+ window.ppPyramidXAtlasState=()=>({active,selectedExponent:selected&&selected.p,routeExponents:route.map(a=>a.p),minExponent:minP});
+ api.addDrawHook(()=>{
+  if(!active||!route.length)return;
+  const ctx=canvas.getContext('2d');if(!ctx)return;
+  const points=route.map(a=>{const world=api.facePoint(a.face,tierRadius(a.p),a.u),s=api.project(world);return{x:s.x,y:s.y,p:a.p,exact:a}});
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineWidth=2;ctx.strokeStyle='#69e7ff';ctx.shadowColor='#69e7ff';ctx.shadowBlur=14;
+  ctx.beginPath();points.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.stroke();
+  for(const q of points){ctx.beginPath();ctx.arc(q.x,q.y,q.p===selected.p?7:3.5,0,Math.PI*2);ctx.fillStyle=q.p===selected.p?'#ffe08a':'#70e8ff';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=q.p===selected.p?20:8;ctx.fill();ctx.font='10px system-ui';ctx.fillStyle='#e9f8ff';ctx.fillText('M('+q.p.toLocaleString()+')',q.x+7,q.y-7)}
+  ctx.restore();
+ });
+ window.ppPyramidXAtlasSelfTest=()=>{
+  const checks=[2,3,5,7,13,31,127,521,1279,4423].map(p=>{const a=core.address(p),lo=6n*(a.ring-1n)**2n+1n,hi=6n*a.ring*a.ring;return{p,pass:a.index>=lo&&a.index<=hi&&a.slot>=1n&&a.slot<=a.count&&a.face>=0&&a.face<4&&a.u>=0&&a.u<1}});
+  return{passed:checks.filter(x=>x.pass).length,total:checks.length,checks};
+ };
+})();
+</script>
+</body></html>
