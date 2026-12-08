@@ -514,10 +514,9 @@ test('relationship graph links a selection to its track, prime neighbours, facto
   const window = {};
   const context = { window, Number, BigInt, Math, Object, String, Set, Map, Array };
   for (const id of ids) {
-    const escapedId = id.replace(/[.*+?^$\u007b\u007d()|[\]\\]/g, '\\const match = html.match(new RegExp('<script id="' + id + '">([\s\S]*?)<\/script>'));');
-    const match = html.match(new RegExp(String.raw\`<script id="\${escapedId}">([\\s\\S]*?)</script>\`));
+    const match = [...html.matchAll(/<script id="([^"]+)">([\s\S]*?)<\/script>/g)].find(m => m[1] === id);
     assert.ok(match, `expected ${id}`);
-    vm.runInNewContext(match[1], context);
+    vm.runInNewContext(match[2], context);
   }
   const core = window.ppRelationshipCore;
   const result = core.analyze(31, 1, 2);
