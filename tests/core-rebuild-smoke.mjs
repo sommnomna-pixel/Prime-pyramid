@@ -55,6 +55,7 @@ try {
   const stopped=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
   assert.equal(stopped.running,false,'stop pauses without resetting the trail');
   assert.equal(stopped.trail,started.trail,'stop preserves current trail integer');
+  await page.locator('summary').filter({hasText:'Prime engine & Mersenne overlay'}).click();
   await page.locator('#scanBatch').fill('100');
   await page.locator('#scanStart').fill('2');
   await page.locator('#scanGo').click();
