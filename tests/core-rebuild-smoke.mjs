@@ -31,6 +31,18 @@ try {
   assert.deepEqual(result.tierSlots.slice(0,8),[[0,0],[0,0],[0,0],[0,0],[1,0],[1,0],[1,0],[1,0]]);
   assert.deepEqual(result.primes,Array(8).fill(true),'deterministic primality positives');
   assert.deepEqual(result.composites,Array(8).fill(false),'deterministic primality negatives');
+  const huge = await page.evaluate(() => {
+    const api=window.ppCoreRebuildTestAPI;
+    return [31,1279,10000].map(p=>{
+      const m=(1n<<BigInt(p))-1n,a=api.addressBigInt(m);
+      return {p,face:a.face,row:a.row.toString(),slot:a.slot.toString(),tier:a.tier.toString(),nMatches:a.n===m,withinSlot:a.slot<=a.row,compressed:api.compressedTierBigInt(a.row,9),point:api.xyzBigInt(a)};
+    });
+  });
+  assert.deepEqual(huge.map(x=>x.face),[2,2,2],'Mersenne integer face mapping uses exact BigInt modulo');
+  assert.ok(huge.every(x=>x.nMatches&&x.withinSlot),'astronomical integer addresses remain exact and inside triangular row');
+  assert.ok(BigInt(huge[0].tier)<BigInt(huge[1].tier)&&BigInt(huge[1].tier)<BigInt(huge[2].tier),'Mersenne scale addresses progress monotonically');
+  assert.ok(huge.every(x=>Number.isFinite(x.compressed)&&x.compressed>.76&&x.compressed<.99&&Object.values(x.point).every(Number.isFinite)),'compressed display coordinates remain finite without Number-converting the integer');
+
   assert.ok(result.canvas.width>300&&result.canvas.height>300,'canvas fits phone viewport');
   for(const control of result.controls)assert.ok(control.x>=result.view.x&&control.right<=result.view.right&&control.bottom<=result.view.bottom,'pilot controls remain inside viewport');
   await page.locator('#speed').evaluate(e=>{e.value='60';e.dispatchEvent(new Event('input',{bubbles:true}))});
