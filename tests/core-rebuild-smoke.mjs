@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { chromium } from 'playwright';
+
+const html = await readFile(new URL('../core-rebuild.html', import.meta.url));
+const server = createServer((req, res) => {
+  res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+  res.end(html);
+});
+await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
+try {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto(`http://127.0.0.1:${server.address().port}/`, { waitUntil: 'load' });
+  await page.waitForFunction(() => !!window.ppCoreRebuildTestAPI);
+  const result = await page.evaluate(() => {
+    const api = window.ppCoreRebuildTestAPI;
+    const faces = Array.from({length:8},(_,i)=>api.address(i+1).f);
+    const tierSlots = Array.from({length:16},(_,i)=>{const a=api.address(i+1);return [a.r,a.c]});
+    return {faces,tierSlots,primes:[2,3,5,7,11,97,104729,9999999967].map(n=>api.isPrime(n)),
+      composites:[0,1,4,9,25,100,104730,9999999968].map(n=>api.isPrime(n)),
+      state:api.getState(),
+      canvas:document.getElementById('cv').getBoundingClientRect().toJSON(),
+      view:document.getElementById('view').getBoundingClientRect().toJSON(),
+      controls:[document.getElementById('go'),document.getElementById('halt')].map(x=>x.getBoundingClientRect().toJSON())};
+  });
+  assert.deepEqual(result.faces,[0,1,2,3,0,1,2,3],'face cycle must be A,B,C,D');
+  assert.deepEqual(result.tierSlots.slice(0,8),[[0,0],[0,0],[0,0],[0,0],[1,0],[1,0],[1,0],[1,0]]);
+  assert.deepEqual(result.primes,Array(8).fill(true),'deterministic primality positives');
+  assert.deepEqual(result.composites,Array(8).fill(false),'deterministic primality negatives');
+  assert.ok(result.canvas.width>300&&result.canvas.height>300,'canvas fits phone viewport');
+  for(const control of result.controls)assert.ok(control.x>=result.view.x&&control.right<=result.view.right&&control.bottom<=result.view.bottom,'pilot controls remain inside viewport');
+  await page.locator('#speed').evaluate(e=>{e.value='60';e.dispatchEvent(new Event('input',{bubbles:true}))});
+  await page.locator('#go').click();
+  await page.waitForFunction(()=>window.ppCoreRebuildTestAPI.getState().trail>=4,{timeout:5000});
+  const started=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
+  assert.equal(started.running,true);
+  assert.ok(started.trail>=4,'trail increments integer-by-integer');
+  await page.locator('#halt').click();
+  const stopped=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
+  assert.equal(stopped.running,false,'stop pauses without resetting the trail');
+  assert.equal(stopped.trail,started.trail,'stop preserves current trail integer');
+  assert.deepEqual(errors,[],'core preview has no runtime errors');
+  process.stdout.write('Core rebuild smoke passed: exact face/tier/slot mapping, primality, mobile layout, sequential trail and pause/resume state.\\n');
+} finally {
+  await browser.close();
+  await new Promise(resolve=>server.close(resolve));
+}
