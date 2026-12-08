@@ -80,6 +80,12 @@ try {
   const msearch=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
   assert.equal(msearch.mersenneSearchRunning,false,'finite Mersenne exponent window completes');
   assert.match(await page.locator('#engineStatus').textContent(),/p=2,3,5,7/,'search finds the exact Mersenne primes for exponents 2, 3, 5 and 7 and does not skip p=3');
+  const hugeFocus=(1n<<1279n)-1n;
+  const focused=await page.evaluate(n=>{const a=window.ppCoreRebuildTestAPI.focusBig(BigInt(n),true);return{state:window.ppCoreRebuildTestAPI.getState(),a:{face:a.face,row:a.row.toString(),slot:a.slot.toString()},value:document.getElementById('val').textContent,kind:document.getElementById('kind').textContent}},hugeFocus.toString());
+  assert.equal(focused.state.selectedBig,hugeFocus.toString(),'high-tier selected integer is preserved byte-for-byte as BigInt');
+  assert.ok(focused.state.selectedPoint&&Object.values(focused.state.selectedPoint).every(Number.isFinite),'astronomical focus receives finite compressed camera coordinates');
+  assert.match(focused.kind,/PRIMALITY NOT TESTED/,'addressing a huge value does not falsely claim a primality result');
+  assert.ok(focused.value.length<30,'very large exact values use a compact readout while full decimal remains in focus input');
   assert.deepEqual(errors,[],'core preview has no runtime errors');
   process.stdout.write('Core rebuild smoke passed: exact face/tier/slot mapping, primality, mobile layout, sequential trail and pause/resume state.\\n');
 } finally {
