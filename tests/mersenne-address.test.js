@@ -651,16 +651,22 @@ test('large Mersenne exponents retain exact BigInt address invariants at one mil
 
 
 
+
 test('continuous exponent trail samples bounded exact-address exponent anchors without primality claims', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  const script = html.match(/<script id="ppx-continuous-trail-v1">([\\s\\S]*?)<\\/script>/);
-  assert.ok(script, 'continuous trail implementation must be present');
-  assert.match(script[1], /sampled exponent-space path/);
-  assert.match(script[1], /100000/);
-  const fn = script[1].match(/function sampleExponents\\(a,b,n\\)\\{[\\s\\S]*?\\n \\}/);
-  assert.ok(fn, 'bounded exponent sampler must be testable');
+  const tag = '<script id="ppx-continuous-trail-v1">';
+  const from = html.indexOf(tag);
+  assert.notEqual(from, -1, 'continuous trail implementation must be present');
+  const to = html.indexOf('</script>', from);
+  const script = html.slice(from + tag.length, to);
+  assert.match(script, /sampled exponent-space path/);
+  assert.match(script, /100000/);
+  const fnStart = script.indexOf('function sampleExponents');
+  const fnEnd = script.indexOf("\\n $('ppxTrailBuild')", fnStart);
+  assert.ok(fnStart >= 0 && fnEnd > fnStart, 'bounded sampler must be testable');
+  const source = script.slice(fnStart, fnEnd).trim();
   const context = { Number, Math, Error };
-  vm.runInNewContext(fn[0] + '\\nthis.sampleExponents=sampleExponents;', context);
+  vm.runInNewContext(source + '\\nthis.sampleExponents=sampleExponents;', context);
   const sample = context.sampleExponents;
   const values = sample(17, 1000, 24);
   assert.equal(values[0], 17);
