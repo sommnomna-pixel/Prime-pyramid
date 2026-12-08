@@ -2222,6 +2222,29 @@ button{min-height:42px}
 #view canvas{touch-action:none!important;overscroll-behavior:contain}
 @media(max-width:760px){#view{touch-action:none!important}#pyramid{touch-action:none!important}}
 </style>
+<style id="ios-touch-scroll-lock">
+/* iOS Safari may initiate document pan during pointer-based camera gestures. */
+#view,#pyramid{touch-action:none!important;-webkit-user-select:none;user-select:none}
+#view{overscroll-behavior:contain}
+</style>
+<script id="ios-touch-scroll-lock-script">
+(()=>{
+ const view=document.getElementById('view'),canvas=document.getElementById('pyramid');
+ if(!view||!canvas)return;
+ // Suppress native scrolling only for touch gestures that start on the canvas.
+ let cameraTouch=false;
+ view.addEventListener('touchstart',e=>{
+  cameraTouch=e.target===canvas||canvas.contains(e.target);
+  if(cameraTouch&&e.cancelable)e.preventDefault();
+ },{passive:false,capture:true});
+ view.addEventListener('touchmove',e=>{
+  if(cameraTouch&&e.cancelable)e.preventDefault();
+ },{passive:false,capture:true});
+ const clear=()=>{cameraTouch=false};
+ view.addEventListener('touchend',clear,{passive:true,capture:true});
+ view.addEventListener('touchcancel',clear,{passive:true,capture:true});
+})();
+</script>
 <script id="touch-camera-gesture-fix">
 (()=>{
  const canvas=document.getElementById('pyramid');
