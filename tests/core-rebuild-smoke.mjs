@@ -73,6 +73,13 @@ try {
   await page.locator('#plotMersenne').click();
   const overlayState=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
   assert.ok(overlayState.mersenneCount>=1&&overlayState.mersenneCount<=11,'overlay samples prime exponents only');
+  await page.locator('#mexpStart').fill('2');
+  await page.locator('#mexpEnd').fill('7');
+  await page.locator('#mexpGo').click();
+  await page.waitForFunction(()=>document.getElementById('engineStatus').textContent.includes('range complete'),{timeout:15000});
+  const msearch=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
+  assert.equal(msearch.mersenneSearchRunning,false,'finite Mersenne exponent window completes');
+  assert.ok([2,3,5,7].every(p=>document.getElementById('engineStatus').textContent.includes(String(p))),'search checks prime exponents 2, 3, 5 and 7 without skipping p=3');
   assert.deepEqual(errors,[],'core preview has no runtime errors');
   process.stdout.write('Core rebuild smoke passed: exact face/tier/slot mapping, primality, mobile layout, sequential trail and pause/resume state.\\n');
 } finally {
