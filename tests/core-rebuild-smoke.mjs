@@ -97,6 +97,10 @@ try {
   assert.equal(bigStopped.running,false,'high-tier trail pauses without resetting the BigInt checkpoint');
   assert.equal(bigStopped.trailBig,bigRun.trailBig,'pause preserves exact high-tier integer');
   
+  await page.locator('#tiers').evaluate(e=>{e.value='32';e.dispatchEvent(new Event('input',{bubbles:true}))});
+  await page.locator('#zoom').evaluate(e=>{e.value='1';e.dispatchEvent(new Event('input',{bubbles:true}))});
+  const tierLabels=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState().labelCount);
+  assert.ok(tierLabels>100,'tier 32 remains labelled with adaptive density instead of disappearing into unlabeled dots');
   assert.deepEqual(errors,[],'core preview has no runtime errors');
   process.stdout.write('Core rebuild smoke passed: exact face/tier/slot mapping, primality, mobile layout, sequential trail and pause/resume state.\\n');
 } finally {
