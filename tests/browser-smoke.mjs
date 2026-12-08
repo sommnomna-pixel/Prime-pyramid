@@ -76,6 +76,8 @@ try {
   const location = await page.evaluate(() => window.ppLocateIntegerWindow(31));
   assert.equal(location.ok, true, 'ordinary integer locator');
   const pointer = await page.evaluate(() => {
+    const atlasPanel = document.getElementById('ppxAtlas'); if (atlasPanel) { atlasPanel.hidden = true; atlasPanel.style.display = 'none'; }
+    const atlasToggle = document.getElementById('ppxAtlasToggle'); if (atlasToggle) atlasToggle.style.display = 'none';
     window.ppMersenneVisual = null;
     const card = document.getElementById('nativeMersenneCard');
     if (card) card.hidden = true;
