@@ -1184,6 +1184,21 @@ function draw(){
   ctx.restore();
  }
  for(const [color,pts] of groups){ctx.beginPath();for(const q of pts){ctx.moveTo(q[0]+radius,q[1]);ctx.arc(q[0],q[1],radius,0,Math.PI*2)}ctx.fillStyle=color;ctx.fill()}
+ // Number labels are part of the base instrument, not an optional overlay.
+ // At orientation tiers label every address; higher tiers thin labels by zoom.
+ if(T<=12||zoom>=2){
+  const labelStep=T<=12?1:T<=24?2:Math.max(1,Math.floor(T/(zoom*8)));
+  const occupied=new Set();ctx.save();ctx.font=T<=12?'600 11px system-ui':'600 10px system-ui';ctx.textAlign='left';ctx.textBaseline='middle';
+  for(let k=0;k<screenCount;k++){
+   const i=screenIndex[k];if(i%labelStep)continue;
+   const n=origin+i,x=screenX[k],y=screenY[k],key=Math.round(x/30)+':'+Math.round(y/15);
+   if(occupied.has(key))continue;occupied.add(key);
+   const addr=window.ppGeometryCore.slotAddress(Math.max(1,Math.ceil(Math.sqrt((i+1)/6))),((i+1)-window.ppArithmeticCore.pyramidStartIndex(Math.max(1,Math.ceil(Math.sqrt((i+1)/6)))))+1,origin);
+   const face=addr?['A','B','C','D'][addr.face]:'';
+   ctx.fillStyle='#e5f5ff';ctx.shadowColor='#061323';ctx.shadowBlur=3;
+   ctx.fillText(n.toLocaleString()+' '+face,x+5,y-4);
+  }ctx.restore();
+ }
  drawDiscoveryParticles();
  // Automatically discovered leaders can be added to the visual comparison after a scan.
  if(discoveredTrackStats.length){
@@ -1321,15 +1336,15 @@ function trailIndexFor(c,r){
 }
 function trailPoint(c,r){
  const ix=trailIndexFor(c,r);if(ix<0)return null;
- // Rolling visual window: retain only the currently rendered pyramid geometry.
- // Map each absolute tier into a visible shell while preserving its exact
- // integer, column and primality calculation independently of the display.
- const vr=1+((r-1)%T),count=12*vr-6,j=6*vr-3+c;
- if(j<0||j>=count)return null;
+ // Exact integer address is preserved. The display uses a monotonic logarithmic
+ // radial compression after the visible tier range; never modulo-wrap tiers.
  const actual=address(origin+ix),mapped=actual&&window.ppGeometryCore.slotAddress(actual.r,actual.slot,origin);
  if(!mapped)return null;
- const t=count/(12*T-6),p=facePoint(mapped.face,t,mapped.u);
- return {x:p.x,y:p.y,z:p.z,index:ix,n:origin+ix,virtualTier:vr,face:mapped.face,u:mapped.u};
+ const ratio=Math.max(1,r/Math.max(1,T));
+ const t=r<=T?(r/T)*.72:.72+.27*(1-Math.exp(-Math.log(ratio)/4));
+ const p=facePoint(mapped.face,Math.min(.985,t),mapped.u);
+ const virtualTier=r<=T?r:T+Math.floor(Math.log2(r/T+1));
+ return {x:p.x,y:p.y,z:p.z,index:ix,n:origin+ix,virtualTier,face:mapped.face,u:mapped.u,absoluteTier:r};
 }
 function trailSetStatus(message){document.getElementById('trailStatus').textContent=message}
 let pulseFrame=0,lastPulseDraw=0;function pulseLoop(ts){const active=meteorFlight!==null||discoveryParticles.length>0;const interval=active?32:90;if(ts-lastPulseDraw>interval){draw();lastPulseDraw=ts}pulseFrame=requestAnimationFrame(pulseLoop)}requestAnimationFrame(pulseLoop);
