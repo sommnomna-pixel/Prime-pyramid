@@ -79,7 +79,7 @@ try {
   await page.waitForFunction(()=>document.getElementById('engineStatus').textContent.includes('range complete'),{timeout:15000});
   const msearch=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
   assert.equal(msearch.mersenneSearchRunning,false,'finite Mersenne exponent window completes');
-  assert.match(await page.locator('#engineStatus').textContent(),/p=2,3,5,7/,'search finds the exact Mersenne primes for exponents 2, 3, 5 and 7 and does not skip p=3');
+  assert.match(await page.locator('#engineStatus').textContent(),/p=2,\\s*3,\\s*5,\\s*7/,'search finds the exact Mersenne primes for exponents 2, 3, 5 and 7 and does not skip p=3');
   const hugeFocus=(1n<<1279n)-1n;
   const focused=await page.evaluate(n=>{const a=window.ppCoreRebuildTestAPI.focusBig(BigInt(n),true);return{state:window.ppCoreRebuildTestAPI.getState(),a:{face:a.face,row:a.row.toString(),slot:a.slot.toString()},value:document.getElementById('val').textContent,kind:document.getElementById('kind').textContent}},hugeFocus.toString());
   assert.equal(focused.state.selectedBig,hugeFocus.toString(),'high-tier selected integer is preserved byte-for-byte as BigInt');
