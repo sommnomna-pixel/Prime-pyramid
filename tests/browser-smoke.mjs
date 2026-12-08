@@ -71,6 +71,7 @@ try {
   await page.waitForFunction(() => window.ppPyramidXAtlasState().selectedExponent === 1279);
   assert.match(await page.locator('#ppxReadout').textContent(), /Exact slot/);
   assert.ok((await page.evaluate(() => window.ppPyramidXAtlasState().routeExponents)).includes(1279));
+  await page.locator('#ppxAtlasToggle').click(); // Close the atlas so it does not cover canvas hit targets in the next test.
 
   const location = await page.evaluate(() => window.ppLocateIntegerWindow(31));
   assert.equal(location.ok, true, 'ordinary integer locator');
