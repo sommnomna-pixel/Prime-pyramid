@@ -2224,25 +2224,37 @@ button{min-height:42px}
 </style>
 <style id="ios-touch-scroll-lock">
 /* iOS Safari may initiate document pan during pointer-based camera gestures. */
-#view,#pyramid{touch-action:none!important;-webkit-user-select:none;user-select:none}
-#view{overscroll-behavior:contain}
+#view,#pyramid,#view,#view *{touch-action:none!important;-webkit-user-select:none;user-select:none}
+#view{overscroll-behavior:contain;overflow:hidden}
+#find,#locate,#findInteger,#locateInteger{display:none!important;visibility:hidden!important;pointer-events:none!important}
+label:has(#find),.find-integer,.findInteger,.locate-control{display:none!important}
 </style>
 <script id="ios-touch-scroll-lock-script">
 (()=>{
  const view=document.getElementById('view'),canvas=document.getElementById('pyramid');
  if(!view||!canvas)return;
- // Suppress native scrolling only for touch gestures that start on the canvas.
- let cameraTouch=false;
+ // Let Pointer Events initialise normally, then suppress native page-pan
+ // for any touch sequence that begins inside the interactive viewport.
+ let viewportTouch=false;
  view.addEventListener('touchstart',e=>{
-  cameraTouch=e.target===canvas||canvas.contains(e.target);
-  if(cameraTouch&&e.cancelable)e.preventDefault();
- },{passive:false,capture:true});
+  viewportTouch= e.composedPath().includes(view) &&
+   (e.target===canvas || canvas.contains(e.target) || view.contains(e.target));
+ },{passive:true,capture:true});
  view.addEventListener('touchmove',e=>{
-  if(cameraTouch&&e.cancelable)e.preventDefault();
+  if(viewportTouch&&e.cancelable)e.preventDefault();
  },{passive:false,capture:true});
- const clear=()=>{cameraTouch=false};
+ const clear=()=>{viewportTouch=false};
  view.addEventListener('touchend',clear,{passive:true,capture:true});
  view.addEventListener('touchcancel',clear,{passive:true,capture:true});
+ // Defensive cleanup: remove legacy controls wherever an older layout placed them.
+ const removeLegacyFind=()=>{
+  const input=document.getElementById('find');
+  const locateButton=document.getElementById('locate');
+  if(input){const label=input.closest('label');if(label)label.remove();else input.remove();}
+  if(locateButton)locateButton.remove();
+ };
+ removeLegacyFind();
+ document.addEventListener('DOMContentLoaded',removeLegacyFind,{once:true});
 })();
 </script>
 <script id="touch-camera-gesture-fix">
