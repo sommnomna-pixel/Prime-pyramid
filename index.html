@@ -633,7 +633,7 @@ window.ppRelationshipCore=(()=>{
 <script>(()=>{
 const canvas=document.getElementById('pyramid'),ctx=canvas.getContext('2d'),tiersEl=document.getElementById('tiers'),trackEl=document.getElementById('track');
 const W=canvas.width,H=canvas.height,apex={x:0,y:-1.25,z:0},base=[{x:-1,y:1,z:-1},{x:1,y:1,z:-1},{x:1,y:1,z:1},{x:-1,y:1,z:1}];
-let T=10,maxN=600,origin=1,selected=1,selectedCol=0,selectedRelationships=null,nodes={length:0},screenNodes=[],drawHooks=[],lastCanvasClick=null,yaw=-.55,pitch=.12,zoom=1,focusPoint={x:0,y:-1.25,z:0},verticalOffset=0,drag=null,primes=[],primeFlags,deepFlags=null,deepLimit=0;
+let T=10,maxN=600,origin=1,selected=1,selectedCol=0,selectedRelationships=null,nodes={length:0},screenNodes=[],drawHooks=[],lastCanvasClick=null,yaw=-.55,pitch=.12,zoom=1,focusPoint={x:0,y:0,z:0},verticalOffset=0,drag=null,primes=[],primeFlags,deepFlags=null,deepLimit=0;
 let posX=new Float32Array(0),posY=new Float32Array(0),posZ=new Float32Array(0),colData=new Int16Array(0),primeState=new Uint8Array(0),screenX=new Float32Array(0),screenY=new Float32Array(0),screenIndex=new Int32Array(0),screenCount=0;
 let selectionHistoryState=window.ppHistoryCore.empty();
 try{selectionHistoryState=window.ppHistoryCore.from(JSON.parse(localStorage.getItem('primePyramidSelectionHistory')||'[]'))}catch(e){}
@@ -1368,7 +1368,7 @@ function startTrail(){
   const routeTier=choice.tier||trailTier;
   const pt=trailPoint(choice.c,routeTier);
   if(!pt){trailTier++;trailTimer=setTimeout(advance,delay());return}
-  focusPoint={x:pt.x,y:pt.y,z:pt.z};document.getElementById('viewMode').value='location';
+  /* Autopilot search is decoupled from the user's camera orbit. */document.getElementById('viewMode').value='location';
   selectedCol=choice.c;
   const results=[];
   for(const n of choice.ns||[pt.n]){
@@ -1422,7 +1422,7 @@ function startTrail(){
 function focusOnNumber(n){
  const a=address(n);if(!a)return;
  const count=12*a.r-6,t=count/(12*T-6),mapped=window.ppGeometryCore.slotAddress(a.r,a.slot,origin);
- focusPoint=facePoint(mapped.face,t,mapped.u);scheduleDraw();
+ /* Keep orbit pivot on the pyramid's central axis when locating values. */focusPoint={x:0,y:0,z:0};scheduleDraw();
 }
 
 function inspect(n,fromHistory=false){if(Number.isInteger(n)&&n>1)playEthereal(isPrimeExact(n)?'prime':'select');if(!Number.isInteger(n)||n<1||n>maxN){document.getElementById('detail').textContent=`Choose an integer from 1 to ${maxN}.`;return}if(!address(n)){document.getElementById('detail').textContent=`${n.toLocaleString()} is below the current pyramid origin ${origin.toLocaleString()} and has no address in this view.`;return}if(!fromHistory)recordSelection(n);selected=n;selectedRelationships=window.ppRelationshipCore.analyze(n,origin,3,10000);updateRelationshipInfo(n);document.getElementById('selectedCornerValue').textContent=n.toLocaleString();let p=isPrime(n),a=address(n),fac=factor(n),rem6=n%6,rem30=n%30;const cornerStatus=document.getElementById('cornerStatus');cornerStatus.textContent=n===1?'NEITHER PRIME NOR COMPOSITE':p?'PRIME':'COMPOSITE';cornerStatus.style.color=n===1?'#aab8c8':p?'#ffd166':'#48a9ff';document.getElementById('cornerMeta').textContent=`Tier ${a.r} · position ${a.slot}/${12*a.r-6} · mod 6: ${rem6} · mod 30: ${rem30}`;selectedCol=(a.slot-1)-(6*a.r-3);document.getElementById('num').textContent=n.toLocaleString();let cl=document.getElementById('class');cl.textContent=n===1?'NEITHER PRIME NOR COMPOSITE':p?'PRIME':'COMPOSITE';cl.className=p?'gold':n===1?'muted':'blue';document.getElementById('address').textContent=`Tier ${a.r} · position ${a.slot} of ${12*a.r-6} · vertical column ${selectedCol} · row ${a.start}–${a.end}`;let pi=primes.findIndex(v=>v>=n),prev=primeFlags?(pi>0?primes[pi-1]:'—'):'—',next=primeFlags?(primes[pi]===n?primes[pi+1]:primes[pi]):'—';
@@ -1478,7 +1478,7 @@ document.getElementById('showPrimeRichTrack').onclick=()=>{
  draw();
 };document.getElementById('locate').onclick=()=>{const n=+document.getElementById('find').value;inspect(n)};
 document.getElementById('viewSelected').onclick=()=>{const n=selected;document.getElementById('viewMode').value='location';focusOnNumber(n)};
-document.getElementById('viewMode').addEventListener('change',e=>{if(e.target.value==='apex'){focusPoint={x:0,y:-1.25,z:0};draw()}});document.getElementById('find').addEventListener('keydown',e=>{if(e.key==='Enter'){inspect(+e.target.value)}});function syncOriginRange(){
+document.getElementById('viewMode').addEventListener('change',e=>{if(e.target.value==='apex'){focusPoint={x:0,y:0,z:0};draw()}});document.getElementById('find').addEventListener('keydown',e=>{if(e.key==='Enter'){inspect(+e.target.value)}});function syncOriginRange(){
  let lo=Math.max(1,Math.floor(+originMinInput.value||1)),hi=Math.max(lo,Math.floor(+originMaxInput.value||lo));
  originMinInput.value=lo;originMaxInput.value=hi;originInput.min=lo;originInput.max=hi;
  origin=Math.min(hi,Math.max(lo,origin));originInput.value=origin;originLabel.textContent=origin.toLocaleString();
@@ -1490,13 +1490,13 @@ originInput.addEventListener('input',e=>{
  const value=+e.target.value;originLabel.textContent=value.toLocaleString();
  if(document.getElementById('viewMode').value==='apex'){
    origin=value;selected=origin;document.getElementById('find').value=origin;
-   focusPoint={x:0,y:-1.25,z:0};build();
+   focusPoint={x:0,y:0,z:0};build();
  } else {
    const n=Math.min(maxN,Math.max(origin,value));
    originLabel.textContent=n.toLocaleString();inspect(n);document.getElementById('find').value=n;
  }
 });
-document.getElementById('reset').onclick=()=>{yaw=-.55;pitch=.12;verticalOffset=0;verticalInput.value=0;verticalLabel.textContent='0 px';setZoom(1);trackEl.value='all';origin=1;originMinInput.value=1;originMaxInput.value=100000;originInput.min=1;originInput.max=100000;originInput.value=1;originLabel.textContent='1';document.getElementById('viewMode').value='apex';focusPoint={x:0,y:-1.25,z:0};build();document.getElementById('find').value=1;inspect(1);draw()};tiersEl.onchange=build;trackEl.onchange=draw;build();document.getElementById('find').max=maxN;
+document.getElementById('reset').onclick=()=>{yaw=-.55;pitch=.12;verticalOffset=0;verticalInput.value=0;verticalLabel.textContent='0 px';setZoom(1);trackEl.value='all';origin=1;originMinInput.value=1;originMaxInput.value=100000;originInput.min=1;originInput.max=100000;originInput.value=1;originLabel.textContent='1';document.getElementById('viewMode').value='apex';focusPoint={x:0,y:0,z:0};build();document.getElementById('find').value=1;inspect(1);draw()};tiersEl.onchange=build;trackEl.onchange=draw;build();document.getElementById('find').max=maxN;
 
 window.ppFindStartPoint=function(strategy,baseCol){
  let best=null,checked=0;
