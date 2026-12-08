@@ -1476,7 +1476,7 @@ document.getElementById('showPrimeRichTrack').onclick=()=>{
  draw();
 };document.getElementById('locate').onclick=()=>{const n=+document.getElementById('find').value;inspect(n)};
 document.getElementById('viewSelected').onclick=()=>{const n=selected;document.getElementById('viewMode').value='location';focusOnNumber(n)};
-document.getElementById('viewMode').addEventListener('change',e=>{if(e.target.value==='apex'){focusPoint={x:0,y:0,z:0};draw()}});document.getElementById('find').addEventListener('keydown',e=>{if(e.key==='Enter'){inspect(+e.target.value)}});function syncOriginRange(){
+document.getElementById('viewMode').addEventListener('change',e=>{if(e.target.value==='apex'){focusPoint={x:0,y:0,z:0};draw()}});const findInput=document.getElementById('find');if(findInput)findInput.addEventListener('keydown',e=>{if(e.key==='Enter'){inspect(+e.target.value)}});function syncOriginRange(){
  let lo=Math.max(1,Math.floor(+originMinInput.value||1)),hi=Math.max(lo,Math.floor(+originMaxInput.value||lo));
  originMinInput.value=lo;originMaxInput.value=hi;originInput.min=lo;originInput.max=hi;
  origin=Math.min(hi,Math.max(lo,origin));originInput.value=origin;originLabel.textContent=origin.toLocaleString();
