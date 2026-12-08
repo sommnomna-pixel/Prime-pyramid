@@ -2224,8 +2224,8 @@ button{min-height:42px}
 </style>
 <style id="ios-touch-scroll-lock">
 /* iOS Safari may initiate document pan during pointer-based camera gestures. */
-#view,#pyramid,#view,#view *{touch-action:none!important;-webkit-user-select:none;user-select:none}
-#view{overscroll-behavior:contain;overflow:hidden}
+#view,#pyramid{touch-action:none!important;-webkit-user-select:none;user-select:none}
+#view{overscroll-behavior:contain}
 #find,#locate,#findInteger,#locateInteger{display:none!important;visibility:hidden!important;pointer-events:none!important}
 label:has(#find),.find-integer,.findInteger,.locate-control{display:none!important}
 </style>
@@ -2246,15 +2246,16 @@ label:has(#find),.find-integer,.findInteger,.locate-control{display:none!importa
  const clear=()=>{viewportTouch=false};
  view.addEventListener('touchend',clear,{passive:true,capture:true});
  view.addEventListener('touchcancel',clear,{passive:true,capture:true});
- // Defensive cleanup: remove legacy controls wherever an older layout placed them.
- const removeLegacyFind=()=>{
+ // Keep legacy control nodes in the DOM because core initialization binds
+ // handlers to them. Hide them with CSS only; removing them breaks app startup.
+ const hideLegacyFind=()=>{
   const input=document.getElementById('find');
   const locateButton=document.getElementById('locate');
-  if(input){const label=input.closest('label');if(label)label.remove();else input.remove();}
-  if(locateButton)locateButton.remove();
+  if(input){const label=input.closest('label');if(label)label.style.display='none';input.style.display='none';}
+  if(locateButton)locateButton.style.display='none';
  };
- removeLegacyFind();
- document.addEventListener('DOMContentLoaded',removeLegacyFind,{once:true});
+ hideLegacyFind();
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hideLegacyFind,{once:true});
 })();
 </script>
 <script id="touch-camera-gesture-fix">
