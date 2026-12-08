@@ -3109,7 +3109,7 @@ self.onmessage=async function(event){
  const $=id=>document.getElementById(id),panel=$('ppxAtlas'),toggle=$('ppxAtlasToggle'),out=$('ppxReadout');
  let active=false,selected=null,route=[],minP=1279;
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
- function tierRadius(p){const logRing=Math.max(1,(p-1)/2-Math.log2(6)/2);return .24+.70*clamp(logRing/((136279841-1)/2-Math.log2(6)/2),0,1)}
+ function tierRadius(p){const logRing=Math.max(1,(p-1)/2-Math.log2(6)/2),visible=route.length?route.map(a=>a.p):[minP,p],lo=Math.max(1,(Math.min(...visible)-1)/2-Math.log2(6)/2),hi=Math.max(lo+1,(Math.max(...visible)-1)/2-Math.log2(6)/2);return .24+.70*clamp((logRing-lo)/(hi-lo),0,1)}
  function exact(p){if(!Number.isSafeInteger(p)||p<2||p>core.MAX_EXPONENT)throw new RangeError('Exponent outside supported address range');return core.address(p,api.origin)}
  function describe(a){const digits=Math.floor(a.p*Math.LOG10E*Math.LN2)+1;return '<b>M('+a.p.toLocaleString()+') = 2^p − 1</b><br>Ring: '+core.scientific(a.ring,Math.ceil(a.p/2))+'<br>Exact slot: '+core.scientific(a.slot,Math.ceil(a.p/2)+3)+' / '+core.scientific(a.count,Math.ceil(a.p/2)+3)+'<br>Face '+(a.face+1)+' · '+(a.u*100).toFixed(8)+'% along face<br>Decimal length: '+digits.toLocaleString()+' digits<br>Tier shell: '+(tierRadius(a.p)*100).toFixed(2)+'% (logarithmic)'+(catalogue.set.has(a.p)?'<br><b style="color:#8fe9bf">Included in known-prime snapshot</b>':'<br><b style="color:#ffc987">Not listed in snapshot; primality not established</b>')}
  function setOpen(v){active=v;panel.hidden=!v;toggle.setAttribute('aria-expanded',String(v));toggle.textContent=v?'HIDE PYRAMID X':'PYRAMID X · MULTISCALE';if(v)panel.style.display='block';api.draw()}
