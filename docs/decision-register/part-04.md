@@ -1,0 +1,1034 @@
+# Prime Pyramid — 5,000-decision register, part 04
+
+This part contains decisions 3001–4000. Each decision is a design commitment or acceptance requirement for the named subsystem; it is not a claim that the capability has already shipped. Implementation status must be verified separately.
+
+## 31. Web Worker computation runtime
+
+- **D3001** — For **Web Worker computation runtime**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D3002** — For **Web Worker computation runtime**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D3003** — For **Web Worker computation runtime**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D3004** — For **Web Worker computation runtime**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D3005** — For **Web Worker computation runtime**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D3006** — For **Web Worker computation runtime**: Document the invariant that must remain true before and after every operation.
+- **D3007** — For **Web Worker computation runtime**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D3008** — For **Web Worker computation runtime**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D3009** — For **Web Worker computation runtime**: Never infer a mathematical result from a visual pattern or colour.
+- **D3010** — For **Web Worker computation runtime**: Separate computation from presentation so the result can be tested without a user interface.
+- **D3011** — For **Web Worker computation runtime**: Give every public operation a stable, documented input and output contract.
+- **D3012** — For **Web Worker computation runtime**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D3013** — For **Web Worker computation runtime**: Validate configuration at the point it enters the subsystem.
+- **D3014** — For **Web Worker computation runtime**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D3015** — For **Web Worker computation runtime**: Make ordering rules explicit and independent of object iteration order.
+- **D3016** — For **Web Worker computation runtime**: Define how the subsystem behaves when its input is empty.
+- **D3017** — For **Web Worker computation runtime**: Define how the subsystem behaves when only one valid item exists.
+- **D3018** — For **Web Worker computation runtime**: Preserve source precision and provenance when values move between layers.
+- **D3019** — For **Web Worker computation runtime**: Never silently truncate a value, collection, or computation.
+- **D3020** — For **Web Worker computation runtime**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D3021** — For **Web Worker computation runtime**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D3022** — For **Web Worker computation runtime**: Expose a concise explanation of why an operation succeeded or failed.
+- **D3023** — For **Web Worker computation runtime**: Return structured errors that can be handled without parsing human-readable messages.
+- **D3024** — For **Web Worker computation runtime**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D3025** — For **Web Worker computation runtime**: Keep recovery paths available after a recoverable error.
+- **D3026** — For **Web Worker computation runtime**: Make expensive operations cancellable when cancellation is meaningful.
+- **D3027** — For **Web Worker computation runtime**: Do not publish partial output as a completed result.
+- **D3028** — For **Web Worker computation runtime**: Mark provisional results and show what remains to be verified.
+- **D3029** — For **Web Worker computation runtime**: Attach a version to persistent records whose interpretation may change.
+- **D3030** — For **Web Worker computation runtime**: Validate imported or externally supplied records against a schema before use.
+- **D3031** — For **Web Worker computation runtime**: Keep derived values reproducible from their canonical inputs.
+- **D3032** — For **Web Worker computation runtime**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D3033** — For **Web Worker computation runtime**: Cache only when the cache key includes every input that affects the result.
+- **D3034** — For **Web Worker computation runtime**: Invalidate cached results whenever a dependency changes.
+- **D3035** — For **Web Worker computation runtime**: Bound cache size and define an eviction policy.
+- **D3036** — For **Web Worker computation runtime**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D3037** — For **Web Worker computation runtime**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D3038** — For **Web Worker computation runtime**: Keep long-running work off the main interaction thread.
+- **D3039** — For **Web Worker computation runtime**: Report progress in units that correspond to actual completed work.
+- **D3040** — For **Web Worker computation runtime**: Make progress monotonic unless a restart is explicitly announced.
+- **D3041** — For **Web Worker computation runtime**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D3042** — For **Web Worker computation runtime**: Validate checkpoint integrity before resuming a task.
+- **D3043** — For **Web Worker computation runtime**: Ensure cancellation leaves persistent state consistent.
+- **D3044** — For **Web Worker computation runtime**: Use deterministic seeds for any algorithm that includes randomness.
+- **D3045** — For **Web Worker computation runtime**: Record algorithm name and version when results depend on implementation details.
+- **D3046** — For **Web Worker computation runtime**: Cross-check critical calculations with an independent implementation or identity.
+- **D3047** — For **Web Worker computation runtime**: Include known-answer test vectors for canonical cases.
+- **D3048** — For **Web Worker computation runtime**: Add regression tests for every discovered defect.
+- **D3049** — For **Web Worker computation runtime**: Use property-based tests for invariants that span broad input ranges.
+- **D3050** — For **Web Worker computation runtime**: Test exact boundary cases rather than relying only on random examples.
+- **D3051** — For **Web Worker computation runtime**: Test invalid inputs as deliberately as valid inputs.
+- **D3052** — For **Web Worker computation runtime**: Test non-default configuration and origin settings.
+- **D3053** — For **Web Worker computation runtime**: Test very large inputs without converting them to unsafe numeric types.
+- **D3054** — For **Web Worker computation runtime**: Test the smallest supported runtime and the current supported runtime.
+- **D3055** — For **Web Worker computation runtime**: Keep test fixtures independent from production implementation details.
+- **D3056** — For **Web Worker computation runtime**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D3057** — For **Web Worker computation runtime**: Make the test command reproducible in local development and continuous integration.
+- **D3058** — For **Web Worker computation runtime**: Keep the subsystem usable when optional network services are unavailable.
+- **D3059** — For **Web Worker computation runtime**: Do not require an account or external service for core offline mathematics.
+- **D3060** — For **Web Worker computation runtime**: Treat network responses as untrusted data and validate them before use.
+- **D3061** — For **Web Worker computation runtime**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D3062** — For **Web Worker computation runtime**: Never retry a non-idempotent action without an idempotency strategy.
+- **D3063** — For **Web Worker computation runtime**: Do not send private user research or saved work to external services by default.
+- **D3064** — For **Web Worker computation runtime**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D3065** — For **Web Worker computation runtime**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D3066** — For **Web Worker computation runtime**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D3067** — For **Web Worker computation runtime**: Use least-privilege permissions for any connected service.
+- **D3068** — For **Web Worker computation runtime**: Escape untrusted text before inserting it into a document or user interface.
+- **D3069** — For **Web Worker computation runtime**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D3070** — For **Web Worker computation runtime**: Keep data retention and cleanup rules explicit.
+- **D3071** — For **Web Worker computation runtime**: Use accessible names for interactive controls.
+- **D3072** — For **Web Worker computation runtime**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D3073** — For **Web Worker computation runtime**: Show keyboard focus clearly without relying on colour alone.
+- **D3074** — For **Web Worker computation runtime**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D3075** — For **Web Worker computation runtime**: Respect reduced-motion preferences for nonessential animation.
+- **D3076** — For **Web Worker computation runtime**: Maintain readable contrast across the supported themes.
+- **D3077** — For **Web Worker computation runtime**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D3078** — For **Web Worker computation runtime**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D3079** — For **Web Worker computation runtime**: Keep controls large enough for reliable touch interaction.
+- **D3080** — For **Web Worker computation runtime**: Do not let overlays permanently obscure essential navigation or status.
+- **D3081** — For **Web Worker computation runtime**: Preserve user context when opening and closing detail panels.
+- **D3082** — For **Web Worker computation runtime**: Keep selection state separate from hover state.
+- **D3083** — For **Web Worker computation runtime**: Keep focus state separate from mathematical classification.
+- **D3084** — For **Web Worker computation runtime**: Make hit regions forgiving without changing the true underlying geometry.
+- **D3085** — For **Web Worker computation runtime**: Ensure zoom and camera changes do not change mathematical identity.
+- **D3086** — For **Web Worker computation runtime**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D3087** — For **Web Worker computation runtime**: Keep visual effects subordinate to the information they explain.
+- **D3088** — For **Web Worker computation runtime**: Use animation only when it communicates a meaningful state transition.
+- **D3089** — For **Web Worker computation runtime**: Provide a static or reduced-motion representation of animated information.
+- **D3090** — For **Web Worker computation runtime**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D3091** — For **Web Worker computation runtime**: Keep visual legends and scales consistent across related views.
+- **D3092** — For **Web Worker computation runtime**: Make every visual encoding traceable to a documented data field.
+- **D3093** — For **Web Worker computation runtime**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D3094** — For **Web Worker computation runtime**: Keep saved records independent from transient interface state.
+- **D3095** — For **Web Worker computation runtime**: Make export formats documented, versioned, and round-trip testable.
+- **D3096** — For **Web Worker computation runtime**: Include enough metadata in exports to reproduce the displayed result.
+- **D3097** — For **Web Worker computation runtime**: Do not silently overwrite a user's saved work.
+- **D3098** — For **Web Worker computation runtime**: Provide explicit conflict handling when two versions of a record differ.
+- **D3099** — For **Web Worker computation runtime**: Keep reference data separate from user-created data.
+- **D3100** — For **Web Worker computation runtime**: Record the source and retrieval date for external reference datasets.
+
+## 32. Long-running task scheduler
+
+- **D3101** — For **Long-running task scheduler**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D3102** — For **Long-running task scheduler**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D3103** — For **Long-running task scheduler**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D3104** — For **Long-running task scheduler**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D3105** — For **Long-running task scheduler**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D3106** — For **Long-running task scheduler**: Document the invariant that must remain true before and after every operation.
+- **D3107** — For **Long-running task scheduler**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D3108** — For **Long-running task scheduler**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D3109** — For **Long-running task scheduler**: Never infer a mathematical result from a visual pattern or colour.
+- **D3110** — For **Long-running task scheduler**: Separate computation from presentation so the result can be tested without a user interface.
+- **D3111** — For **Long-running task scheduler**: Give every public operation a stable, documented input and output contract.
+- **D3112** — For **Long-running task scheduler**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D3113** — For **Long-running task scheduler**: Validate configuration at the point it enters the subsystem.
+- **D3114** — For **Long-running task scheduler**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D3115** — For **Long-running task scheduler**: Make ordering rules explicit and independent of object iteration order.
+- **D3116** — For **Long-running task scheduler**: Define how the subsystem behaves when its input is empty.
+- **D3117** — For **Long-running task scheduler**: Define how the subsystem behaves when only one valid item exists.
+- **D3118** — For **Long-running task scheduler**: Preserve source precision and provenance when values move between layers.
+- **D3119** — For **Long-running task scheduler**: Never silently truncate a value, collection, or computation.
+- **D3120** — For **Long-running task scheduler**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D3121** — For **Long-running task scheduler**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D3122** — For **Long-running task scheduler**: Expose a concise explanation of why an operation succeeded or failed.
+- **D3123** — For **Long-running task scheduler**: Return structured errors that can be handled without parsing human-readable messages.
+- **D3124** — For **Long-running task scheduler**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D3125** — For **Long-running task scheduler**: Keep recovery paths available after a recoverable error.
+- **D3126** — For **Long-running task scheduler**: Make expensive operations cancellable when cancellation is meaningful.
+- **D3127** — For **Long-running task scheduler**: Do not publish partial output as a completed result.
+- **D3128** — For **Long-running task scheduler**: Mark provisional results and show what remains to be verified.
+- **D3129** — For **Long-running task scheduler**: Attach a version to persistent records whose interpretation may change.
+- **D3130** — For **Long-running task scheduler**: Validate imported or externally supplied records against a schema before use.
+- **D3131** — For **Long-running task scheduler**: Keep derived values reproducible from their canonical inputs.
+- **D3132** — For **Long-running task scheduler**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D3133** — For **Long-running task scheduler**: Cache only when the cache key includes every input that affects the result.
+- **D3134** — For **Long-running task scheduler**: Invalidate cached results whenever a dependency changes.
+- **D3135** — For **Long-running task scheduler**: Bound cache size and define an eviction policy.
+- **D3136** — For **Long-running task scheduler**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D3137** — For **Long-running task scheduler**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D3138** — For **Long-running task scheduler**: Keep long-running work off the main interaction thread.
+- **D3139** — For **Long-running task scheduler**: Report progress in units that correspond to actual completed work.
+- **D3140** — For **Long-running task scheduler**: Make progress monotonic unless a restart is explicitly announced.
+- **D3141** — For **Long-running task scheduler**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D3142** — For **Long-running task scheduler**: Validate checkpoint integrity before resuming a task.
+- **D3143** — For **Long-running task scheduler**: Ensure cancellation leaves persistent state consistent.
+- **D3144** — For **Long-running task scheduler**: Use deterministic seeds for any algorithm that includes randomness.
+- **D3145** — For **Long-running task scheduler**: Record algorithm name and version when results depend on implementation details.
+- **D3146** — For **Long-running task scheduler**: Cross-check critical calculations with an independent implementation or identity.
+- **D3147** — For **Long-running task scheduler**: Include known-answer test vectors for canonical cases.
+- **D3148** — For **Long-running task scheduler**: Add regression tests for every discovered defect.
+- **D3149** — For **Long-running task scheduler**: Use property-based tests for invariants that span broad input ranges.
+- **D3150** — For **Long-running task scheduler**: Test exact boundary cases rather than relying only on random examples.
+- **D3151** — For **Long-running task scheduler**: Test invalid inputs as deliberately as valid inputs.
+- **D3152** — For **Long-running task scheduler**: Test non-default configuration and origin settings.
+- **D3153** — For **Long-running task scheduler**: Test very large inputs without converting them to unsafe numeric types.
+- **D3154** — For **Long-running task scheduler**: Test the smallest supported runtime and the current supported runtime.
+- **D3155** — For **Long-running task scheduler**: Keep test fixtures independent from production implementation details.
+- **D3156** — For **Long-running task scheduler**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D3157** — For **Long-running task scheduler**: Make the test command reproducible in local development and continuous integration.
+- **D3158** — For **Long-running task scheduler**: Keep the subsystem usable when optional network services are unavailable.
+- **D3159** — For **Long-running task scheduler**: Do not require an account or external service for core offline mathematics.
+- **D3160** — For **Long-running task scheduler**: Treat network responses as untrusted data and validate them before use.
+- **D3161** — For **Long-running task scheduler**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D3162** — For **Long-running task scheduler**: Never retry a non-idempotent action without an idempotency strategy.
+- **D3163** — For **Long-running task scheduler**: Do not send private user research or saved work to external services by default.
+- **D3164** — For **Long-running task scheduler**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D3165** — For **Long-running task scheduler**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D3166** — For **Long-running task scheduler**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D3167** — For **Long-running task scheduler**: Use least-privilege permissions for any connected service.
+- **D3168** — For **Long-running task scheduler**: Escape untrusted text before inserting it into a document or user interface.
+- **D3169** — For **Long-running task scheduler**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D3170** — For **Long-running task scheduler**: Keep data retention and cleanup rules explicit.
+- **D3171** — For **Long-running task scheduler**: Use accessible names for interactive controls.
+- **D3172** — For **Long-running task scheduler**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D3173** — For **Long-running task scheduler**: Show keyboard focus clearly without relying on colour alone.
+- **D3174** — For **Long-running task scheduler**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D3175** — For **Long-running task scheduler**: Respect reduced-motion preferences for nonessential animation.
+- **D3176** — For **Long-running task scheduler**: Maintain readable contrast across the supported themes.
+- **D3177** — For **Long-running task scheduler**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D3178** — For **Long-running task scheduler**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D3179** — For **Long-running task scheduler**: Keep controls large enough for reliable touch interaction.
+- **D3180** — For **Long-running task scheduler**: Do not let overlays permanently obscure essential navigation or status.
+- **D3181** — For **Long-running task scheduler**: Preserve user context when opening and closing detail panels.
+- **D3182** — For **Long-running task scheduler**: Keep selection state separate from hover state.
+- **D3183** — For **Long-running task scheduler**: Keep focus state separate from mathematical classification.
+- **D3184** — For **Long-running task scheduler**: Make hit regions forgiving without changing the true underlying geometry.
+- **D3185** — For **Long-running task scheduler**: Ensure zoom and camera changes do not change mathematical identity.
+- **D3186** — For **Long-running task scheduler**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D3187** — For **Long-running task scheduler**: Keep visual effects subordinate to the information they explain.
+- **D3188** — For **Long-running task scheduler**: Use animation only when it communicates a meaningful state transition.
+- **D3189** — For **Long-running task scheduler**: Provide a static or reduced-motion representation of animated information.
+- **D3190** — For **Long-running task scheduler**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D3191** — For **Long-running task scheduler**: Keep visual legends and scales consistent across related views.
+- **D3192** — For **Long-running task scheduler**: Make every visual encoding traceable to a documented data field.
+- **D3193** — For **Long-running task scheduler**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D3194** — For **Long-running task scheduler**: Keep saved records independent from transient interface state.
+- **D3195** — For **Long-running task scheduler**: Make export formats documented, versioned, and round-trip testable.
+- **D3196** — For **Long-running task scheduler**: Include enough metadata in exports to reproduce the displayed result.
+- **D3197** — For **Long-running task scheduler**: Do not silently overwrite a user's saved work.
+- **D3198** — For **Long-running task scheduler**: Provide explicit conflict handling when two versions of a record differ.
+- **D3199** — For **Long-running task scheduler**: Keep reference data separate from user-created data.
+- **D3200** — For **Long-running task scheduler**: Record the source and retrieval date for external reference datasets.
+
+## 33. Progress, cancellation and checkpoints
+
+- **D3201** — For **Progress, cancellation and checkpoints**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D3202** — For **Progress, cancellation and checkpoints**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D3203** — For **Progress, cancellation and checkpoints**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D3204** — For **Progress, cancellation and checkpoints**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D3205** — For **Progress, cancellation and checkpoints**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D3206** — For **Progress, cancellation and checkpoints**: Document the invariant that must remain true before and after every operation.
+- **D3207** — For **Progress, cancellation and checkpoints**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D3208** — For **Progress, cancellation and checkpoints**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D3209** — For **Progress, cancellation and checkpoints**: Never infer a mathematical result from a visual pattern or colour.
+- **D3210** — For **Progress, cancellation and checkpoints**: Separate computation from presentation so the result can be tested without a user interface.
+- **D3211** — For **Progress, cancellation and checkpoints**: Give every public operation a stable, documented input and output contract.
+- **D3212** — For **Progress, cancellation and checkpoints**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D3213** — For **Progress, cancellation and checkpoints**: Validate configuration at the point it enters the subsystem.
+- **D3214** — For **Progress, cancellation and checkpoints**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D3215** — For **Progress, cancellation and checkpoints**: Make ordering rules explicit and independent of object iteration order.
+- **D3216** — For **Progress, cancellation and checkpoints**: Define how the subsystem behaves when its input is empty.
+- **D3217** — For **Progress, cancellation and checkpoints**: Define how the subsystem behaves when only one valid item exists.
+- **D3218** — For **Progress, cancellation and checkpoints**: Preserve source precision and provenance when values move between layers.
+- **D3219** — For **Progress, cancellation and checkpoints**: Never silently truncate a value, collection, or computation.
+- **D3220** — For **Progress, cancellation and checkpoints**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D3221** — For **Progress, cancellation and checkpoints**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D3222** — For **Progress, cancellation and checkpoints**: Expose a concise explanation of why an operation succeeded or failed.
+- **D3223** — For **Progress, cancellation and checkpoints**: Return structured errors that can be handled without parsing human-readable messages.
+- **D3224** — For **Progress, cancellation and checkpoints**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D3225** — For **Progress, cancellation and checkpoints**: Keep recovery paths available after a recoverable error.
+- **D3226** — For **Progress, cancellation and checkpoints**: Make expensive operations cancellable when cancellation is meaningful.
+- **D3227** — For **Progress, cancellation and checkpoints**: Do not publish partial output as a completed result.
+- **D3228** — For **Progress, cancellation and checkpoints**: Mark provisional results and show what remains to be verified.
+- **D3229** — For **Progress, cancellation and checkpoints**: Attach a version to persistent records whose interpretation may change.
+- **D3230** — For **Progress, cancellation and checkpoints**: Validate imported or externally supplied records against a schema before use.
+- **D3231** — For **Progress, cancellation and checkpoints**: Keep derived values reproducible from their canonical inputs.
+- **D3232** — For **Progress, cancellation and checkpoints**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D3233** — For **Progress, cancellation and checkpoints**: Cache only when the cache key includes every input that affects the result.
+- **D3234** — For **Progress, cancellation and checkpoints**: Invalidate cached results whenever a dependency changes.
+- **D3235** — For **Progress, cancellation and checkpoints**: Bound cache size and define an eviction policy.
+- **D3236** — For **Progress, cancellation and checkpoints**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D3237** — For **Progress, cancellation and checkpoints**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D3238** — For **Progress, cancellation and checkpoints**: Keep long-running work off the main interaction thread.
+- **D3239** — For **Progress, cancellation and checkpoints**: Report progress in units that correspond to actual completed work.
+- **D3240** — For **Progress, cancellation and checkpoints**: Make progress monotonic unless a restart is explicitly announced.
+- **D3241** — For **Progress, cancellation and checkpoints**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D3242** — For **Progress, cancellation and checkpoints**: Validate checkpoint integrity before resuming a task.
+- **D3243** — For **Progress, cancellation and checkpoints**: Ensure cancellation leaves persistent state consistent.
+- **D3244** — For **Progress, cancellation and checkpoints**: Use deterministic seeds for any algorithm that includes randomness.
+- **D3245** — For **Progress, cancellation and checkpoints**: Record algorithm name and version when results depend on implementation details.
+- **D3246** — For **Progress, cancellation and checkpoints**: Cross-check critical calculations with an independent implementation or identity.
+- **D3247** — For **Progress, cancellation and checkpoints**: Include known-answer test vectors for canonical cases.
+- **D3248** — For **Progress, cancellation and checkpoints**: Add regression tests for every discovered defect.
+- **D3249** — For **Progress, cancellation and checkpoints**: Use property-based tests for invariants that span broad input ranges.
+- **D3250** — For **Progress, cancellation and checkpoints**: Test exact boundary cases rather than relying only on random examples.
+- **D3251** — For **Progress, cancellation and checkpoints**: Test invalid inputs as deliberately as valid inputs.
+- **D3252** — For **Progress, cancellation and checkpoints**: Test non-default configuration and origin settings.
+- **D3253** — For **Progress, cancellation and checkpoints**: Test very large inputs without converting them to unsafe numeric types.
+- **D3254** — For **Progress, cancellation and checkpoints**: Test the smallest supported runtime and the current supported runtime.
+- **D3255** — For **Progress, cancellation and checkpoints**: Keep test fixtures independent from production implementation details.
+- **D3256** — For **Progress, cancellation and checkpoints**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D3257** — For **Progress, cancellation and checkpoints**: Make the test command reproducible in local development and continuous integration.
+- **D3258** — For **Progress, cancellation and checkpoints**: Keep the subsystem usable when optional network services are unavailable.
+- **D3259** — For **Progress, cancellation and checkpoints**: Do not require an account or external service for core offline mathematics.
+- **D3260** — For **Progress, cancellation and checkpoints**: Treat network responses as untrusted data and validate them before use.
+- **D3261** — For **Progress, cancellation and checkpoints**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D3262** — For **Progress, cancellation and checkpoints**: Never retry a non-idempotent action without an idempotency strategy.
+- **D3263** — For **Progress, cancellation and checkpoints**: Do not send private user research or saved work to external services by default.
+- **D3264** — For **Progress, cancellation and checkpoints**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D3265** — For **Progress, cancellation and checkpoints**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D3266** — For **Progress, cancellation and checkpoints**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D3267** — For **Progress, cancellation and checkpoints**: Use least-privilege permissions for any connected service.
+- **D3268** — For **Progress, cancellation and checkpoints**: Escape untrusted text before inserting it into a document or user interface.
+- **D3269** — For **Progress, cancellation and checkpoints**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D3270** — For **Progress, cancellation and checkpoints**: Keep data retention and cleanup rules explicit.
+- **D3271** — For **Progress, cancellation and checkpoints**: Use accessible names for interactive controls.
+- **D3272** — For **Progress, cancellation and checkpoints**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D3273** — For **Progress, cancellation and checkpoints**: Show keyboard focus clearly without relying on colour alone.
+- **D3274** — For **Progress, cancellation and checkpoints**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D3275** — For **Progress, cancellation and checkpoints**: Respect reduced-motion preferences for nonessential animation.
+- **D3276** — For **Progress, cancellation and checkpoints**: Maintain readable contrast across the supported themes.
+- **D3277** — For **Progress, cancellation and checkpoints**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D3278** — For **Progress, cancellation and checkpoints**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D3279** — For **Progress, cancellation and checkpoints**: Keep controls large enough for reliable touch interaction.
+- **D3280** — For **Progress, cancellation and checkpoints**: Do not let overlays permanently obscure essential navigation or status.
+- **D3281** — For **Progress, cancellation and checkpoints**: Preserve user context when opening and closing detail panels.
+- **D3282** — For **Progress, cancellation and checkpoints**: Keep selection state separate from hover state.
+- **D3283** — For **Progress, cancellation and checkpoints**: Keep focus state separate from mathematical classification.
+- **D3284** — For **Progress, cancellation and checkpoints**: Make hit regions forgiving without changing the true underlying geometry.
+- **D3285** — For **Progress, cancellation and checkpoints**: Ensure zoom and camera changes do not change mathematical identity.
+- **D3286** — For **Progress, cancellation and checkpoints**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D3287** — For **Progress, cancellation and checkpoints**: Keep visual effects subordinate to the information they explain.
+- **D3288** — For **Progress, cancellation and checkpoints**: Use animation only when it communicates a meaningful state transition.
+- **D3289** — For **Progress, cancellation and checkpoints**: Provide a static or reduced-motion representation of animated information.
+- **D3290** — For **Progress, cancellation and checkpoints**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D3291** — For **Progress, cancellation and checkpoints**: Keep visual legends and scales consistent across related views.
+- **D3292** — For **Progress, cancellation and checkpoints**: Make every visual encoding traceable to a documented data field.
+- **D3293** — For **Progress, cancellation and checkpoints**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D3294** — For **Progress, cancellation and checkpoints**: Keep saved records independent from transient interface state.
+- **D3295** — For **Progress, cancellation and checkpoints**: Make export formats documented, versioned, and round-trip testable.
+- **D3296** — For **Progress, cancellation and checkpoints**: Include enough metadata in exports to reproduce the displayed result.
+- **D3297** — For **Progress, cancellation and checkpoints**: Do not silently overwrite a user's saved work.
+- **D3298** — For **Progress, cancellation and checkpoints**: Provide explicit conflict handling when two versions of a record differ.
+- **D3299** — For **Progress, cancellation and checkpoints**: Keep reference data separate from user-created data.
+- **D3300** — For **Progress, cancellation and checkpoints**: Record the source and retrieval date for external reference datasets.
+
+## 34. Performance profiling and memory budgets
+
+- **D3301** — For **Performance profiling and memory budgets**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D3302** — For **Performance profiling and memory budgets**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D3303** — For **Performance profiling and memory budgets**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D3304** — For **Performance profiling and memory budgets**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D3305** — For **Performance profiling and memory budgets**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D3306** — For **Performance profiling and memory budgets**: Document the invariant that must remain true before and after every operation.
+- **D3307** — For **Performance profiling and memory budgets**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D3308** — For **Performance profiling and memory budgets**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D3309** — For **Performance profiling and memory budgets**: Never infer a mathematical result from a visual pattern or colour.
+- **D3310** — For **Performance profiling and memory budgets**: Separate computation from presentation so the result can be tested without a user interface.
+- **D3311** — For **Performance profiling and memory budgets**: Give every public operation a stable, documented input and output contract.
+- **D3312** — For **Performance profiling and memory budgets**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D3313** — For **Performance profiling and memory budgets**: Validate configuration at the point it enters the subsystem.
+- **D3314** — For **Performance profiling and memory budgets**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D3315** — For **Performance profiling and memory budgets**: Make ordering rules explicit and independent of object iteration order.
+- **D3316** — For **Performance profiling and memory budgets**: Define how the subsystem behaves when its input is empty.
+- **D3317** — For **Performance profiling and memory budgets**: Define how the subsystem behaves when only one valid item exists.
+- **D3318** — For **Performance profiling and memory budgets**: Preserve source precision and provenance when values move between layers.
+- **D3319** — For **Performance profiling and memory budgets**: Never silently truncate a value, collection, or computation.
+- **D3320** — For **Performance profiling and memory budgets**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D3321** — For **Performance profiling and memory budgets**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D3322** — For **Performance profiling and memory budgets**: Expose a concise explanation of why an operation succeeded or failed.
+- **D3323** — For **Performance profiling and memory budgets**: Return structured errors that can be handled without parsing human-readable messages.
+- **D3324** — For **Performance profiling and memory budgets**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D3325** — For **Performance profiling and memory budgets**: Keep recovery paths available after a recoverable error.
+- **D3326** — For **Performance profiling and memory budgets**: Make expensive operations cancellable when cancellation is meaningful.
+- **D3327** — For **Performance profiling and memory budgets**: Do not publish partial output as a completed result.
+- **D3328** — For **Performance profiling and memory budgets**: Mark provisional results and show what remains to be verified.
+- **D3329** — For **Performance profiling and memory budgets**: Attach a version to persistent records whose interpretation may change.
+- **D3330** — For **Performance profiling and memory budgets**: Validate imported or externally supplied records against a schema before use.
+- **D3331** — For **Performance profiling and memory budgets**: Keep derived values reproducible from their canonical inputs.
+- **D3332** — For **Performance profiling and memory budgets**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D3333** — For **Performance profiling and memory budgets**: Cache only when the cache key includes every input that affects the result.
+- **D3334** — For **Performance profiling and memory budgets**: Invalidate cached results whenever a dependency changes.
+- **D3335** — For **Performance profiling and memory budgets**: Bound cache size and define an eviction policy.
+- **D3336** — For **Performance profiling and memory budgets**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D3337** — For **Performance profiling and memory budgets**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D3338** — For **Performance profiling and memory budgets**: Keep long-running work off the main interaction thread.
+- **D3339** — For **Performance profiling and memory budgets**: Report progress in units that correspond to actual completed work.
+- **D3340** — For **Performance profiling and memory budgets**: Make progress monotonic unless a restart is explicitly announced.
+- **D3341** — For **Performance profiling and memory budgets**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D3342** — For **Performance profiling and memory budgets**: Validate checkpoint integrity before resuming a task.
+- **D3343** — For **Performance profiling and memory budgets**: Ensure cancellation leaves persistent state consistent.
+- **D3344** — For **Performance profiling and memory budgets**: Use deterministic seeds for any algorithm that includes randomness.
+- **D3345** — For **Performance profiling and memory budgets**: Record algorithm name and version when results depend on implementation details.
+- **D3346** — For **Performance profiling and memory budgets**: Cross-check critical calculations with an independent implementation or identity.
+- **D3347** — For **Performance profiling and memory budgets**: Include known-answer test vectors for canonical cases.
+- **D3348** — For **Performance profiling and memory budgets**: Add regression tests for every discovered defect.
+- **D3349** — For **Performance profiling and memory budgets**: Use property-based tests for invariants that span broad input ranges.
+- **D3350** — For **Performance profiling and memory budgets**: Test exact boundary cases rather than relying only on random examples.
+- **D3351** — For **Performance profiling and memory budgets**: Test invalid inputs as deliberately as valid inputs.
+- **D3352** — For **Performance profiling and memory budgets**: Test non-default configuration and origin settings.
+- **D3353** — For **Performance profiling and memory budgets**: Test very large inputs without converting them to unsafe numeric types.
+- **D3354** — For **Performance profiling and memory budgets**: Test the smallest supported runtime and the current supported runtime.
+- **D3355** — For **Performance profiling and memory budgets**: Keep test fixtures independent from production implementation details.
+- **D3356** — For **Performance profiling and memory budgets**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D3357** — For **Performance profiling and memory budgets**: Make the test command reproducible in local development and continuous integration.
+- **D3358** — For **Performance profiling and memory budgets**: Keep the subsystem usable when optional network services are unavailable.
+- **D3359** — For **Performance profiling and memory budgets**: Do not require an account or external service for core offline mathematics.
+- **D3360** — For **Performance profiling and memory budgets**: Treat network responses as untrusted data and validate them before use.
+- **D3361** — For **Performance profiling and memory budgets**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D3362** — For **Performance profiling and memory budgets**: Never retry a non-idempotent action without an idempotency strategy.
+- **D3363** — For **Performance profiling and memory budgets**: Do not send private user research or saved work to external services by default.
+- **D3364** — For **Performance profiling and memory budgets**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D3365** — For **Performance profiling and memory budgets**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D3366** — For **Performance profiling and memory budgets**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D3367** — For **Performance profiling and memory budgets**: Use least-privilege permissions for any connected service.
+- **D3368** — For **Performance profiling and memory budgets**: Escape untrusted text before inserting it into a document or user interface.
+- **D3369** — For **Performance profiling and memory budgets**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D3370** — For **Performance profiling and memory budgets**: Keep data retention and cleanup rules explicit.
+- **D3371** — For **Performance profiling and memory budgets**: Use accessible names for interactive controls.
+- **D3372** — For **Performance profiling and memory budgets**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D3373** — For **Performance profiling and memory budgets**: Show keyboard focus clearly without relying on colour alone.
+- **D3374** — For **Performance profiling and memory budgets**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D3375** — For **Performance profiling and memory budgets**: Respect reduced-motion preferences for nonessential animation.
+- **D3376** — For **Performance profiling and memory budgets**: Maintain readable contrast across the supported themes.
+- **D3377** — For **Performance profiling and memory budgets**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D3378** — For **Performance profiling and memory budgets**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D3379** — For **Performance profiling and memory budgets**: Keep controls large enough for reliable touch interaction.
+- **D3380** — For **Performance profiling and memory budgets**: Do not let overlays permanently obscure essential navigation or status.
+- **D3381** — For **Performance profiling and memory budgets**: Preserve user context when opening and closing detail panels.
+- **D3382** — For **Performance profiling and memory budgets**: Keep selection state separate from hover state.
+- **D3383** — For **Performance profiling and memory budgets**: Keep focus state separate from mathematical classification.
+- **D3384** — For **Performance profiling and memory budgets**: Make hit regions forgiving without changing the true underlying geometry.
+- **D3385** — For **Performance profiling and memory budgets**: Ensure zoom and camera changes do not change mathematical identity.
+- **D3386** — For **Performance profiling and memory budgets**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D3387** — For **Performance profiling and memory budgets**: Keep visual effects subordinate to the information they explain.
+- **D3388** — For **Performance profiling and memory budgets**: Use animation only when it communicates a meaningful state transition.
+- **D3389** — For **Performance profiling and memory budgets**: Provide a static or reduced-motion representation of animated information.
+- **D3390** — For **Performance profiling and memory budgets**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D3391** — For **Performance profiling and memory budgets**: Keep visual legends and scales consistent across related views.
+- **D3392** — For **Performance profiling and memory budgets**: Make every visual encoding traceable to a documented data field.
+- **D3393** — For **Performance profiling and memory budgets**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D3394** — For **Performance profiling and memory budgets**: Keep saved records independent from transient interface state.
+- **D3395** — For **Performance profiling and memory budgets**: Make export formats documented, versioned, and round-trip testable.
+- **D3396** — For **Performance profiling and memory budgets**: Include enough metadata in exports to reproduce the displayed result.
+- **D3397** — For **Performance profiling and memory budgets**: Do not silently overwrite a user's saved work.
+- **D3398** — For **Performance profiling and memory budgets**: Provide explicit conflict handling when two versions of a record differ.
+- **D3399** — For **Performance profiling and memory budgets**: Keep reference data separate from user-created data.
+- **D3400** — For **Performance profiling and memory budgets**: Record the source and retrieval date for external reference datasets.
+
+## 35. Caching and incremental recomputation
+
+- **D3401** — For **Caching and incremental recomputation**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D3402** — For **Caching and incremental recomputation**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D3403** — For **Caching and incremental recomputation**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D3404** — For **Caching and incremental recomputation**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D3405** — For **Caching and incremental recomputation**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D3406** — For **Caching and incremental recomputation**: Document the invariant that must remain true before and after every operation.
+- **D3407** — For **Caching and incremental recomputation**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D3408** — For **Caching and incremental recomputation**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D3409** — For **Caching and incremental recomputation**: Never infer a mathematical result from a visual pattern or colour.
+- **D3410** — For **Caching and incremental recomputation**: Separate computation from presentation so the result can be tested without a user interface.
+- **D3411** — For **Caching and incremental recomputation**: Give every public operation a stable, documented input and output contract.
+- **D3412** — For **Caching and incremental recomputation**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D3413** — For **Caching and incremental recomputation**: Validate configuration at the point it enters the subsystem.
+- **D3414** — For **Caching and incremental recomputation**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D3415** — For **Caching and incremental recomputation**: Make ordering rules explicit and independent of object iteration order.
+- **D3416** — For **Caching and incremental recomputation**: Define how the subsystem behaves when its input is empty.
+- **D3417** — For **Caching and incremental recomputation**: Define how the subsystem behaves when only one valid item exists.
+- **D3418** — For **Caching and incremental recomputation**: Preserve source precision and provenance when values move between layers.
+- **D3419** — For **Caching and incremental recomputation**: Never silently truncate a value, collection, or computation.
+- **D3420** — For **Caching and incremental recomputation**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D3421** — For **Caching and incremental recomputation**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D3422** — For **Caching and incremental recomputation**: Expose a concise explanation of why an operation succeeded or failed.
+- **D3423** — For **Caching and incremental recomputation**: Return structured errors that can be handled without parsing human-readable messages.
+- **D3424** — For **Caching and incremental recomputation**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D3425** — For **Caching and incremental recomputation**: Keep recovery paths available after a recoverable error.
+- **D3426** — For **Caching and incremental recomputation**: Make expensive operations cancellable when cancellation is meaningful.
+- **D3427** — For **Caching and incremental recomputation**: Do not publish partial output as a completed result.
+- **D3428** — For **Caching and incremental recomputation**: Mark provisional results and show what remains to be verified.
+- **D3429** — For **Caching and incremental recomputation**: Attach a version to persistent records whose interpretation may change.
+- **D3430** — For **Caching and incremental recomputation**: Validate imported or externally supplied records against a schema before use.
+- **D3431** — For **Caching and incremental recomputation**: Keep derived values reproducible from their canonical inputs.
+- **D3432** — For **Caching and incremental recomputation**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D3433** — For **Caching and incremental recomputation**: Cache only when the cache key includes every input that affects the result.
+- **D3434** — For **Caching and incremental recomputation**: Invalidate cached results whenever a dependency changes.
+- **D3435** — For **Caching and incremental recomputation**: Bound cache size and define an eviction policy.
+- **D3436** — For **Caching and incremental recomputation**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D3437** — For **Caching and incremental recomputation**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D3438** — For **Caching and incremental recomputation**: Keep long-running work off the main interaction thread.
+- **D3439** — For **Caching and incremental recomputation**: Report progress in units that correspond to actual completed work.
+- **D3440** — For **Caching and incremental recomputation**: Make progress monotonic unless a restart is explicitly announced.
+- **D3441** — For **Caching and incremental recomputation**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D3442** — For **Caching and incremental recomputation**: Validate checkpoint integrity before resuming a task.
+- **D3443** — For **Caching and incremental recomputation**: Ensure cancellation leaves persistent state consistent.
+- **D3444** — For **Caching and incremental recomputation**: Use deterministic seeds for any algorithm that includes randomness.
+- **D3445** — For **Caching and incremental recomputation**: Record algorithm name and version when results depend on implementation details.
+- **D3446** — For **Caching and incremental recomputation**: Cross-check critical calculations with an independent implementation or identity.
+- **D3447** — For **Caching and incremental recomputation**: Include known-answer test vectors for canonical cases.
+- **D3448** — For **Caching and incremental recomputation**: Add regression tests for every discovered defect.
+- **D3449** — For **Caching and incremental recomputation**: Use property-based tests for invariants that span broad input ranges.
+- **D3450** — For **Caching and incremental recomputation**: Test exact boundary cases rather than relying only on random examples.
+- **D3451** — For **Caching and incremental recomputation**: Test invalid inputs as deliberately as valid inputs.
+- **D3452** — For **Caching and incremental recomputation**: Test non-default configuration and origin settings.
+- **D3453** — For **Caching and incremental recomputation**: Test very large inputs without converting them to unsafe numeric types.
+- **D3454** — For **Caching and incremental recomputation**: Test the smallest supported runtime and the current supported runtime.
+- **D3455** — For **Caching and incremental recomputation**: Keep test fixtures independent from production implementation details.
+- **D3456** — For **Caching and incremental recomputation**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D3457** — For **Caching and incremental recomputation**: Make the test command reproducible in local development and continuous integration.
+- **D3458** — For **Caching and incremental recomputation**: Keep the subsystem usable when optional network services are unavailable.
+- **D3459** — For **Caching and incremental recomputation**: Do not require an account or external service for core offline mathematics.
+- **D3460** — For **Caching and incremental recomputation**: Treat network responses as untrusted data and validate them before use.
+- **D3461** — For **Caching and incremental recomputation**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D3462** — For **Caching and incremental recomputation**: Never retry a non-idempotent action without an idempotency strategy.
+- **D3463** — For **Caching and incremental recomputation**: Do not send private user research or saved work to external services by default.
+- **D3464** — For **Caching and incremental recomputation**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D3465** — For **Caching and incremental recomputation**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D3466** — For **Caching and incremental recomputation**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D3467** — For **Caching and incremental recomputation**: Use least-privilege permissions for any connected service.
+- **D3468** — For **Caching and incremental recomputation**: Escape untrusted text before inserting it into a document or user interface.
+- **D3469** — For **Caching and incremental recomputation**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D3470** — For **Caching and incremental recomputation**: Keep data retention and cleanup rules explicit.
+- **D3471** — For **Caching and incremental recomputation**: Use accessible names for interactive controls.
+- **D3472** — For **Caching and incremental recomputation**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D3473** — For **Caching and incremental recomputation**: Show keyboard focus clearly without relying on colour alone.
+- **D3474** — For **Caching and incremental recomputation**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D3475** — For **Caching and incremental recomputation**: Respect reduced-motion preferences for nonessential animation.
+- **D3476** — For **Caching and incremental recomputation**: Maintain readable contrast across the supported themes.
+- **D3477** — For **Caching and incremental recomputation**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D3478** — For **Caching and incremental recomputation**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D3479** — For **Caching and incremental recomputation**: Keep controls large enough for reliable touch interaction.
+- **D3480** — For **Caching and incremental recomputation**: Do not let overlays permanently obscure essential navigation or status.
+- **D3481** — For **Caching and incremental recomputation**: Preserve user context when opening and closing detail panels.
+- **D3482** — For **Caching and incremental recomputation**: Keep selection state separate from hover state.
+- **D3483** — For **Caching and incremental recomputation**: Keep focus state separate from mathematical classification.
+- **D3484** — For **Caching and incremental recomputation**: Make hit regions forgiving without changing the true underlying geometry.
+- **D3485** — For **Caching and incremental recomputation**: Ensure zoom and camera changes do not change mathematical identity.
+- **D3486** — For **Caching and incremental recomputation**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D3487** — For **Caching and incremental recomputation**: Keep visual effects subordinate to the information they explain.
+- **D3488** — For **Caching and incremental recomputation**: Use animation only when it communicates a meaningful state transition.
+- **D3489** — For **Caching and incremental recomputation**: Provide a static or reduced-motion representation of animated information.
+- **D3490** — For **Caching and incremental recomputation**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D3491** — For **Caching and incremental recomputation**: Keep visual legends and scales consistent across related views.
+- **D3492** — For **Caching and incremental recomputation**: Make every visual encoding traceable to a documented data field.
+- **D3493** — For **Caching and incremental recomputation**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D3494** — For **Caching and incremental recomputation**: Keep saved records independent from transient interface state.
+- **D3495** — For **Caching and incremental recomputation**: Make export formats documented, versioned, and round-trip testable.
+- **D3496** — For **Caching and incremental recomputation**: Include enough metadata in exports to reproduce the displayed result.
+- **D3497** — For **Caching and incremental recomputation**: Do not silently overwrite a user's saved work.
+- **D3498** — For **Caching and incremental recomputation**: Provide explicit conflict handling when two versions of a record differ.
+- **D3499** — For **Caching and incremental recomputation**: Keep reference data separate from user-created data.
+- **D3500** — For **Caching and incremental recomputation**: Record the source and retrieval date for external reference datasets.
+
+## 36. Browser compatibility and resilience
+
+- **D3501** — For **Browser compatibility and resilience**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D3502** — For **Browser compatibility and resilience**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D3503** — For **Browser compatibility and resilience**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D3504** — For **Browser compatibility and resilience**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D3505** — For **Browser compatibility and resilience**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D3506** — For **Browser compatibility and resilience**: Document the invariant that must remain true before and after every operation.
+- **D3507** — For **Browser compatibility and resilience**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D3508** — For **Browser compatibility and resilience**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D3509** — For **Browser compatibility and resilience**: Never infer a mathematical result from a visual pattern or colour.
+- **D3510** — For **Browser compatibility and resilience**: Separate computation from presentation so the result can be tested without a user interface.
+- **D3511** — For **Browser compatibility and resilience**: Give every public operation a stable, documented input and output contract.
+- **D3512** — For **Browser compatibility and resilience**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D3513** — For **Browser compatibility and resilience**: Validate configuration at the point it enters the subsystem.
+- **D3514** — For **Browser compatibility and resilience**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D3515** — For **Browser compatibility and resilience**: Make ordering rules explicit and independent of object iteration order.
+- **D3516** — For **Browser compatibility and resilience**: Define how the subsystem behaves when its input is empty.
+- **D3517** — For **Browser compatibility and resilience**: Define how the subsystem behaves when only one valid item exists.
+- **D3518** — For **Browser compatibility and resilience**: Preserve source precision and provenance when values move between layers.
+- **D3519** — For **Browser compatibility and resilience**: Never silently truncate a value, collection, or computation.
+- **D3520** — For **Browser compatibility and resilience**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D3521** — For **Browser compatibility and resilience**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D3522** — For **Browser compatibility and resilience**: Expose a concise explanation of why an operation succeeded or failed.
+- **D3523** — For **Browser compatibility and resilience**: Return structured errors that can be handled without parsing human-readable messages.
+- **D3524** — For **Browser compatibility and resilience**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D3525** — For **Browser compatibility and resilience**: Keep recovery paths available after a recoverable error.
+- **D3526** — For **Browser compatibility and resilience**: Make expensive operations cancellable when cancellation is meaningful.
+- **D3527** — For **Browser compatibility and resilience**: Do not publish partial output as a completed result.
+- **D3528** — For **Browser compatibility and resilience**: Mark provisional results and show what remains to be verified.
+- **D3529** — For **Browser compatibility and resilience**: Attach a version to persistent records whose interpretation may change.
+- **D3530** — For **Browser compatibility and resilience**: Validate imported or externally supplied records against a schema before use.
+- **D3531** — For **Browser compatibility and resilience**: Keep derived values reproducible from their canonical inputs.
+- **D3532** — For **Browser compatibility and resilience**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D3533** — For **Browser compatibility and resilience**: Cache only when the cache key includes every input that affects the result.
+- **D3534** — For **Browser compatibility and resilience**: Invalidate cached results whenever a dependency changes.
+- **D3535** — For **Browser compatibility and resilience**: Bound cache size and define an eviction policy.
+- **D3536** — For **Browser compatibility and resilience**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D3537** — For **Browser compatibility and resilience**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D3538** — For **Browser compatibility and resilience**: Keep long-running work off the main interaction thread.
+- **D3539** — For **Browser compatibility and resilience**: Report progress in units that correspond to actual completed work.
+- **D3540** — For **Browser compatibility and resilience**: Make progress monotonic unless a restart is explicitly announced.
+- **D3541** — For **Browser compatibility and resilience**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D3542** — For **Browser compatibility and resilience**: Validate checkpoint integrity before resuming a task.
+- **D3543** — For **Browser compatibility and resilience**: Ensure cancellation leaves persistent state consistent.
+- **D3544** — For **Browser compatibility and resilience**: Use deterministic seeds for any algorithm that includes randomness.
+- **D3545** — For **Browser compatibility and resilience**: Record algorithm name and version when results depend on implementation details.
+- **D3546** — For **Browser compatibility and resilience**: Cross-check critical calculations with an independent implementation or identity.
+- **D3547** — For **Browser compatibility and resilience**: Include known-answer test vectors for canonical cases.
+- **D3548** — For **Browser compatibility and resilience**: Add regression tests for every discovered defect.
+- **D3549** — For **Browser compatibility and resilience**: Use property-based tests for invariants that span broad input ranges.
+- **D3550** — For **Browser compatibility and resilience**: Test exact boundary cases rather than relying only on random examples.
+- **D3551** — For **Browser compatibility and resilience**: Test invalid inputs as deliberately as valid inputs.
+- **D3552** — For **Browser compatibility and resilience**: Test non-default configuration and origin settings.
+- **D3553** — For **Browser compatibility and resilience**: Test very large inputs without converting them to unsafe numeric types.
+- **D3554** — For **Browser compatibility and resilience**: Test the smallest supported runtime and the current supported runtime.
+- **D3555** — For **Browser compatibility and resilience**: Keep test fixtures independent from production implementation details.
+- **D3556** — For **Browser compatibility and resilience**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D3557** — For **Browser compatibility and resilience**: Make the test command reproducible in local development and continuous integration.
+- **D3558** — For **Browser compatibility and resilience**: Keep the subsystem usable when optional network services are unavailable.
+- **D3559** — For **Browser compatibility and resilience**: Do not require an account or external service for core offline mathematics.
+- **D3560** — For **Browser compatibility and resilience**: Treat network responses as untrusted data and validate them before use.
+- **D3561** — For **Browser compatibility and resilience**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D3562** — For **Browser compatibility and resilience**: Never retry a non-idempotent action without an idempotency strategy.
+- **D3563** — For **Browser compatibility and resilience**: Do not send private user research or saved work to external services by default.
+- **D3564** — For **Browser compatibility and resilience**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D3565** — For **Browser compatibility and resilience**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D3566** — For **Browser compatibility and resilience**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D3567** — For **Browser compatibility and resilience**: Use least-privilege permissions for any connected service.
+- **D3568** — For **Browser compatibility and resilience**: Escape untrusted text before inserting it into a document or user interface.
+- **D3569** — For **Browser compatibility and resilience**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D3570** — For **Browser compatibility and resilience**: Keep data retention and cleanup rules explicit.
+- **D3571** — For **Browser compatibility and resilience**: Use accessible names for interactive controls.
+- **D3572** — For **Browser compatibility and resilience**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D3573** — For **Browser compatibility and resilience**: Show keyboard focus clearly without relying on colour alone.
+- **D3574** — For **Browser compatibility and resilience**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D3575** — For **Browser compatibility and resilience**: Respect reduced-motion preferences for nonessential animation.
+- **D3576** — For **Browser compatibility and resilience**: Maintain readable contrast across the supported themes.
+- **D3577** — For **Browser compatibility and resilience**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D3578** — For **Browser compatibility and resilience**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D3579** — For **Browser compatibility and resilience**: Keep controls large enough for reliable touch interaction.
+- **D3580** — For **Browser compatibility and resilience**: Do not let overlays permanently obscure essential navigation or status.
+- **D3581** — For **Browser compatibility and resilience**: Preserve user context when opening and closing detail panels.
+- **D3582** — For **Browser compatibility and resilience**: Keep selection state separate from hover state.
+- **D3583** — For **Browser compatibility and resilience**: Keep focus state separate from mathematical classification.
+- **D3584** — For **Browser compatibility and resilience**: Make hit regions forgiving without changing the true underlying geometry.
+- **D3585** — For **Browser compatibility and resilience**: Ensure zoom and camera changes do not change mathematical identity.
+- **D3586** — For **Browser compatibility and resilience**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D3587** — For **Browser compatibility and resilience**: Keep visual effects subordinate to the information they explain.
+- **D3588** — For **Browser compatibility and resilience**: Use animation only when it communicates a meaningful state transition.
+- **D3589** — For **Browser compatibility and resilience**: Provide a static or reduced-motion representation of animated information.
+- **D3590** — For **Browser compatibility and resilience**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D3591** — For **Browser compatibility and resilience**: Keep visual legends and scales consistent across related views.
+- **D3592** — For **Browser compatibility and resilience**: Make every visual encoding traceable to a documented data field.
+- **D3593** — For **Browser compatibility and resilience**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D3594** — For **Browser compatibility and resilience**: Keep saved records independent from transient interface state.
+- **D3595** — For **Browser compatibility and resilience**: Make export formats documented, versioned, and round-trip testable.
+- **D3596** — For **Browser compatibility and resilience**: Include enough metadata in exports to reproduce the displayed result.
+- **D3597** — For **Browser compatibility and resilience**: Do not silently overwrite a user's saved work.
+- **D3598** — For **Browser compatibility and resilience**: Provide explicit conflict handling when two versions of a record differ.
+- **D3599** — For **Browser compatibility and resilience**: Keep reference data separate from user-created data.
+- **D3600** — For **Browser compatibility and resilience**: Record the source and retrieval date for external reference datasets.
+
+## 37. Offline-first runtime and local storage
+
+- **D3601** — For **Offline-first runtime and local storage**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D3602** — For **Offline-first runtime and local storage**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D3603** — For **Offline-first runtime and local storage**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D3604** — For **Offline-first runtime and local storage**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D3605** — For **Offline-first runtime and local storage**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D3606** — For **Offline-first runtime and local storage**: Document the invariant that must remain true before and after every operation.
+- **D3607** — For **Offline-first runtime and local storage**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D3608** — For **Offline-first runtime and local storage**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D3609** — For **Offline-first runtime and local storage**: Never infer a mathematical result from a visual pattern or colour.
+- **D3610** — For **Offline-first runtime and local storage**: Separate computation from presentation so the result can be tested without a user interface.
+- **D3611** — For **Offline-first runtime and local storage**: Give every public operation a stable, documented input and output contract.
+- **D3612** — For **Offline-first runtime and local storage**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D3613** — For **Offline-first runtime and local storage**: Validate configuration at the point it enters the subsystem.
+- **D3614** — For **Offline-first runtime and local storage**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D3615** — For **Offline-first runtime and local storage**: Make ordering rules explicit and independent of object iteration order.
+- **D3616** — For **Offline-first runtime and local storage**: Define how the subsystem behaves when its input is empty.
+- **D3617** — For **Offline-first runtime and local storage**: Define how the subsystem behaves when only one valid item exists.
+- **D3618** — For **Offline-first runtime and local storage**: Preserve source precision and provenance when values move between layers.
+- **D3619** — For **Offline-first runtime and local storage**: Never silently truncate a value, collection, or computation.
+- **D3620** — For **Offline-first runtime and local storage**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D3621** — For **Offline-first runtime and local storage**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D3622** — For **Offline-first runtime and local storage**: Expose a concise explanation of why an operation succeeded or failed.
+- **D3623** — For **Offline-first runtime and local storage**: Return structured errors that can be handled without parsing human-readable messages.
+- **D3624** — For **Offline-first runtime and local storage**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D3625** — For **Offline-first runtime and local storage**: Keep recovery paths available after a recoverable error.
+- **D3626** — For **Offline-first runtime and local storage**: Make expensive operations cancellable when cancellation is meaningful.
+- **D3627** — For **Offline-first runtime and local storage**: Do not publish partial output as a completed result.
+- **D3628** — For **Offline-first runtime and local storage**: Mark provisional results and show what remains to be verified.
+- **D3629** — For **Offline-first runtime and local storage**: Attach a version to persistent records whose interpretation may change.
+- **D3630** — For **Offline-first runtime and local storage**: Validate imported or externally supplied records against a schema before use.
+- **D3631** — For **Offline-first runtime and local storage**: Keep derived values reproducible from their canonical inputs.
+- **D3632** — For **Offline-first runtime and local storage**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D3633** — For **Offline-first runtime and local storage**: Cache only when the cache key includes every input that affects the result.
+- **D3634** — For **Offline-first runtime and local storage**: Invalidate cached results whenever a dependency changes.
+- **D3635** — For **Offline-first runtime and local storage**: Bound cache size and define an eviction policy.
+- **D3636** — For **Offline-first runtime and local storage**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D3637** — For **Offline-first runtime and local storage**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D3638** — For **Offline-first runtime and local storage**: Keep long-running work off the main interaction thread.
+- **D3639** — For **Offline-first runtime and local storage**: Report progress in units that correspond to actual completed work.
+- **D3640** — For **Offline-first runtime and local storage**: Make progress monotonic unless a restart is explicitly announced.
+- **D3641** — For **Offline-first runtime and local storage**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D3642** — For **Offline-first runtime and local storage**: Validate checkpoint integrity before resuming a task.
+- **D3643** — For **Offline-first runtime and local storage**: Ensure cancellation leaves persistent state consistent.
+- **D3644** — For **Offline-first runtime and local storage**: Use deterministic seeds for any algorithm that includes randomness.
+- **D3645** — For **Offline-first runtime and local storage**: Record algorithm name and version when results depend on implementation details.
+- **D3646** — For **Offline-first runtime and local storage**: Cross-check critical calculations with an independent implementation or identity.
+- **D3647** — For **Offline-first runtime and local storage**: Include known-answer test vectors for canonical cases.
+- **D3648** — For **Offline-first runtime and local storage**: Add regression tests for every discovered defect.
+- **D3649** — For **Offline-first runtime and local storage**: Use property-based tests for invariants that span broad input ranges.
+- **D3650** — For **Offline-first runtime and local storage**: Test exact boundary cases rather than relying only on random examples.
+- **D3651** — For **Offline-first runtime and local storage**: Test invalid inputs as deliberately as valid inputs.
+- **D3652** — For **Offline-first runtime and local storage**: Test non-default configuration and origin settings.
+- **D3653** — For **Offline-first runtime and local storage**: Test very large inputs without converting them to unsafe numeric types.
+- **D3654** — For **Offline-first runtime and local storage**: Test the smallest supported runtime and the current supported runtime.
+- **D3655** — For **Offline-first runtime and local storage**: Keep test fixtures independent from production implementation details.
+- **D3656** — For **Offline-first runtime and local storage**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D3657** — For **Offline-first runtime and local storage**: Make the test command reproducible in local development and continuous integration.
+- **D3658** — For **Offline-first runtime and local storage**: Keep the subsystem usable when optional network services are unavailable.
+- **D3659** — For **Offline-first runtime and local storage**: Do not require an account or external service for core offline mathematics.
+- **D3660** — For **Offline-first runtime and local storage**: Treat network responses as untrusted data and validate them before use.
+- **D3661** — For **Offline-first runtime and local storage**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D3662** — For **Offline-first runtime and local storage**: Never retry a non-idempotent action without an idempotency strategy.
+- **D3663** — For **Offline-first runtime and local storage**: Do not send private user research or saved work to external services by default.
+- **D3664** — For **Offline-first runtime and local storage**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D3665** — For **Offline-first runtime and local storage**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D3666** — For **Offline-first runtime and local storage**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D3667** — For **Offline-first runtime and local storage**: Use least-privilege permissions for any connected service.
+- **D3668** — For **Offline-first runtime and local storage**: Escape untrusted text before inserting it into a document or user interface.
+- **D3669** — For **Offline-first runtime and local storage**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D3670** — For **Offline-first runtime and local storage**: Keep data retention and cleanup rules explicit.
+- **D3671** — For **Offline-first runtime and local storage**: Use accessible names for interactive controls.
+- **D3672** — For **Offline-first runtime and local storage**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D3673** — For **Offline-first runtime and local storage**: Show keyboard focus clearly without relying on colour alone.
+- **D3674** — For **Offline-first runtime and local storage**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D3675** — For **Offline-first runtime and local storage**: Respect reduced-motion preferences for nonessential animation.
+- **D3676** — For **Offline-first runtime and local storage**: Maintain readable contrast across the supported themes.
+- **D3677** — For **Offline-first runtime and local storage**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D3678** — For **Offline-first runtime and local storage**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D3679** — For **Offline-first runtime and local storage**: Keep controls large enough for reliable touch interaction.
+- **D3680** — For **Offline-first runtime and local storage**: Do not let overlays permanently obscure essential navigation or status.
+- **D3681** — For **Offline-first runtime and local storage**: Preserve user context when opening and closing detail panels.
+- **D3682** — For **Offline-first runtime and local storage**: Keep selection state separate from hover state.
+- **D3683** — For **Offline-first runtime and local storage**: Keep focus state separate from mathematical classification.
+- **D3684** — For **Offline-first runtime and local storage**: Make hit regions forgiving without changing the true underlying geometry.
+- **D3685** — For **Offline-first runtime and local storage**: Ensure zoom and camera changes do not change mathematical identity.
+- **D3686** — For **Offline-first runtime and local storage**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D3687** — For **Offline-first runtime and local storage**: Keep visual effects subordinate to the information they explain.
+- **D3688** — For **Offline-first runtime and local storage**: Use animation only when it communicates a meaningful state transition.
+- **D3689** — For **Offline-first runtime and local storage**: Provide a static or reduced-motion representation of animated information.
+- **D3690** — For **Offline-first runtime and local storage**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D3691** — For **Offline-first runtime and local storage**: Keep visual legends and scales consistent across related views.
+- **D3692** — For **Offline-first runtime and local storage**: Make every visual encoding traceable to a documented data field.
+- **D3693** — For **Offline-first runtime and local storage**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D3694** — For **Offline-first runtime and local storage**: Keep saved records independent from transient interface state.
+- **D3695** — For **Offline-first runtime and local storage**: Make export formats documented, versioned, and round-trip testable.
+- **D3696** — For **Offline-first runtime and local storage**: Include enough metadata in exports to reproduce the displayed result.
+- **D3697** — For **Offline-first runtime and local storage**: Do not silently overwrite a user's saved work.
+- **D3698** — For **Offline-first runtime and local storage**: Provide explicit conflict handling when two versions of a record differ.
+- **D3699** — For **Offline-first runtime and local storage**: Keep reference data separate from user-created data.
+- **D3700** — For **Offline-first runtime and local storage**: Record the source and retrieval date for external reference datasets.
+
+## 38. Import, export and interchange formats
+
+- **D3701** — For **Import, export and interchange formats**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D3702** — For **Import, export and interchange formats**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D3703** — For **Import, export and interchange formats**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D3704** — For **Import, export and interchange formats**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D3705** — For **Import, export and interchange formats**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D3706** — For **Import, export and interchange formats**: Document the invariant that must remain true before and after every operation.
+- **D3707** — For **Import, export and interchange formats**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D3708** — For **Import, export and interchange formats**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D3709** — For **Import, export and interchange formats**: Never infer a mathematical result from a visual pattern or colour.
+- **D3710** — For **Import, export and interchange formats**: Separate computation from presentation so the result can be tested without a user interface.
+- **D3711** — For **Import, export and interchange formats**: Give every public operation a stable, documented input and output contract.
+- **D3712** — For **Import, export and interchange formats**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D3713** — For **Import, export and interchange formats**: Validate configuration at the point it enters the subsystem.
+- **D3714** — For **Import, export and interchange formats**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D3715** — For **Import, export and interchange formats**: Make ordering rules explicit and independent of object iteration order.
+- **D3716** — For **Import, export and interchange formats**: Define how the subsystem behaves when its input is empty.
+- **D3717** — For **Import, export and interchange formats**: Define how the subsystem behaves when only one valid item exists.
+- **D3718** — For **Import, export and interchange formats**: Preserve source precision and provenance when values move between layers.
+- **D3719** — For **Import, export and interchange formats**: Never silently truncate a value, collection, or computation.
+- **D3720** — For **Import, export and interchange formats**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D3721** — For **Import, export and interchange formats**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D3722** — For **Import, export and interchange formats**: Expose a concise explanation of why an operation succeeded or failed.
+- **D3723** — For **Import, export and interchange formats**: Return structured errors that can be handled without parsing human-readable messages.
+- **D3724** — For **Import, export and interchange formats**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D3725** — For **Import, export and interchange formats**: Keep recovery paths available after a recoverable error.
+- **D3726** — For **Import, export and interchange formats**: Make expensive operations cancellable when cancellation is meaningful.
+- **D3727** — For **Import, export and interchange formats**: Do not publish partial output as a completed result.
+- **D3728** — For **Import, export and interchange formats**: Mark provisional results and show what remains to be verified.
+- **D3729** — For **Import, export and interchange formats**: Attach a version to persistent records whose interpretation may change.
+- **D3730** — For **Import, export and interchange formats**: Validate imported or externally supplied records against a schema before use.
+- **D3731** — For **Import, export and interchange formats**: Keep derived values reproducible from their canonical inputs.
+- **D3732** — For **Import, export and interchange formats**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D3733** — For **Import, export and interchange formats**: Cache only when the cache key includes every input that affects the result.
+- **D3734** — For **Import, export and interchange formats**: Invalidate cached results whenever a dependency changes.
+- **D3735** — For **Import, export and interchange formats**: Bound cache size and define an eviction policy.
+- **D3736** — For **Import, export and interchange formats**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D3737** — For **Import, export and interchange formats**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D3738** — For **Import, export and interchange formats**: Keep long-running work off the main interaction thread.
+- **D3739** — For **Import, export and interchange formats**: Report progress in units that correspond to actual completed work.
+- **D3740** — For **Import, export and interchange formats**: Make progress monotonic unless a restart is explicitly announced.
+- **D3741** — For **Import, export and interchange formats**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D3742** — For **Import, export and interchange formats**: Validate checkpoint integrity before resuming a task.
+- **D3743** — For **Import, export and interchange formats**: Ensure cancellation leaves persistent state consistent.
+- **D3744** — For **Import, export and interchange formats**: Use deterministic seeds for any algorithm that includes randomness.
+- **D3745** — For **Import, export and interchange formats**: Record algorithm name and version when results depend on implementation details.
+- **D3746** — For **Import, export and interchange formats**: Cross-check critical calculations with an independent implementation or identity.
+- **D3747** — For **Import, export and interchange formats**: Include known-answer test vectors for canonical cases.
+- **D3748** — For **Import, export and interchange formats**: Add regression tests for every discovered defect.
+- **D3749** — For **Import, export and interchange formats**: Use property-based tests for invariants that span broad input ranges.
+- **D3750** — For **Import, export and interchange formats**: Test exact boundary cases rather than relying only on random examples.
+- **D3751** — For **Import, export and interchange formats**: Test invalid inputs as deliberately as valid inputs.
+- **D3752** — For **Import, export and interchange formats**: Test non-default configuration and origin settings.
+- **D3753** — For **Import, export and interchange formats**: Test very large inputs without converting them to unsafe numeric types.
+- **D3754** — For **Import, export and interchange formats**: Test the smallest supported runtime and the current supported runtime.
+- **D3755** — For **Import, export and interchange formats**: Keep test fixtures independent from production implementation details.
+- **D3756** — For **Import, export and interchange formats**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D3757** — For **Import, export and interchange formats**: Make the test command reproducible in local development and continuous integration.
+- **D3758** — For **Import, export and interchange formats**: Keep the subsystem usable when optional network services are unavailable.
+- **D3759** — For **Import, export and interchange formats**: Do not require an account or external service for core offline mathematics.
+- **D3760** — For **Import, export and interchange formats**: Treat network responses as untrusted data and validate them before use.
+- **D3761** — For **Import, export and interchange formats**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D3762** — For **Import, export and interchange formats**: Never retry a non-idempotent action without an idempotency strategy.
+- **D3763** — For **Import, export and interchange formats**: Do not send private user research or saved work to external services by default.
+- **D3764** — For **Import, export and interchange formats**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D3765** — For **Import, export and interchange formats**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D3766** — For **Import, export and interchange formats**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D3767** — For **Import, export and interchange formats**: Use least-privilege permissions for any connected service.
+- **D3768** — For **Import, export and interchange formats**: Escape untrusted text before inserting it into a document or user interface.
+- **D3769** — For **Import, export and interchange formats**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D3770** — For **Import, export and interchange formats**: Keep data retention and cleanup rules explicit.
+- **D3771** — For **Import, export and interchange formats**: Use accessible names for interactive controls.
+- **D3772** — For **Import, export and interchange formats**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D3773** — For **Import, export and interchange formats**: Show keyboard focus clearly without relying on colour alone.
+- **D3774** — For **Import, export and interchange formats**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D3775** — For **Import, export and interchange formats**: Respect reduced-motion preferences for nonessential animation.
+- **D3776** — For **Import, export and interchange formats**: Maintain readable contrast across the supported themes.
+- **D3777** — For **Import, export and interchange formats**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D3778** — For **Import, export and interchange formats**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D3779** — For **Import, export and interchange formats**: Keep controls large enough for reliable touch interaction.
+- **D3780** — For **Import, export and interchange formats**: Do not let overlays permanently obscure essential navigation or status.
+- **D3781** — For **Import, export and interchange formats**: Preserve user context when opening and closing detail panels.
+- **D3782** — For **Import, export and interchange formats**: Keep selection state separate from hover state.
+- **D3783** — For **Import, export and interchange formats**: Keep focus state separate from mathematical classification.
+- **D3784** — For **Import, export and interchange formats**: Make hit regions forgiving without changing the true underlying geometry.
+- **D3785** — For **Import, export and interchange formats**: Ensure zoom and camera changes do not change mathematical identity.
+- **D3786** — For **Import, export and interchange formats**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D3787** — For **Import, export and interchange formats**: Keep visual effects subordinate to the information they explain.
+- **D3788** — For **Import, export and interchange formats**: Use animation only when it communicates a meaningful state transition.
+- **D3789** — For **Import, export and interchange formats**: Provide a static or reduced-motion representation of animated information.
+- **D3790** — For **Import, export and interchange formats**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D3791** — For **Import, export and interchange formats**: Keep visual legends and scales consistent across related views.
+- **D3792** — For **Import, export and interchange formats**: Make every visual encoding traceable to a documented data field.
+- **D3793** — For **Import, export and interchange formats**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D3794** — For **Import, export and interchange formats**: Keep saved records independent from transient interface state.
+- **D3795** — For **Import, export and interchange formats**: Make export formats documented, versioned, and round-trip testable.
+- **D3796** — For **Import, export and interchange formats**: Include enough metadata in exports to reproduce the displayed result.
+- **D3797** — For **Import, export and interchange formats**: Do not silently overwrite a user's saved work.
+- **D3798** — For **Import, export and interchange formats**: Provide explicit conflict handling when two versions of a record differ.
+- **D3799** — For **Import, export and interchange formats**: Keep reference data separate from user-created data.
+- **D3800** — For **Import, export and interchange formats**: Record the source and retrieval date for external reference datasets.
+
+## 39. Reference data and snapshot updates
+
+- **D3801** — For **Reference data and snapshot updates**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D3802** — For **Reference data and snapshot updates**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D3803** — For **Reference data and snapshot updates**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D3804** — For **Reference data and snapshot updates**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D3805** — For **Reference data and snapshot updates**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D3806** — For **Reference data and snapshot updates**: Document the invariant that must remain true before and after every operation.
+- **D3807** — For **Reference data and snapshot updates**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D3808** — For **Reference data and snapshot updates**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D3809** — For **Reference data and snapshot updates**: Never infer a mathematical result from a visual pattern or colour.
+- **D3810** — For **Reference data and snapshot updates**: Separate computation from presentation so the result can be tested without a user interface.
+- **D3811** — For **Reference data and snapshot updates**: Give every public operation a stable, documented input and output contract.
+- **D3812** — For **Reference data and snapshot updates**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D3813** — For **Reference data and snapshot updates**: Validate configuration at the point it enters the subsystem.
+- **D3814** — For **Reference data and snapshot updates**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D3815** — For **Reference data and snapshot updates**: Make ordering rules explicit and independent of object iteration order.
+- **D3816** — For **Reference data and snapshot updates**: Define how the subsystem behaves when its input is empty.
+- **D3817** — For **Reference data and snapshot updates**: Define how the subsystem behaves when only one valid item exists.
+- **D3818** — For **Reference data and snapshot updates**: Preserve source precision and provenance when values move between layers.
+- **D3819** — For **Reference data and snapshot updates**: Never silently truncate a value, collection, or computation.
+- **D3820** — For **Reference data and snapshot updates**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D3821** — For **Reference data and snapshot updates**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D3822** — For **Reference data and snapshot updates**: Expose a concise explanation of why an operation succeeded or failed.
+- **D3823** — For **Reference data and snapshot updates**: Return structured errors that can be handled without parsing human-readable messages.
+- **D3824** — For **Reference data and snapshot updates**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D3825** — For **Reference data and snapshot updates**: Keep recovery paths available after a recoverable error.
+- **D3826** — For **Reference data and snapshot updates**: Make expensive operations cancellable when cancellation is meaningful.
+- **D3827** — For **Reference data and snapshot updates**: Do not publish partial output as a completed result.
+- **D3828** — For **Reference data and snapshot updates**: Mark provisional results and show what remains to be verified.
+- **D3829** — For **Reference data and snapshot updates**: Attach a version to persistent records whose interpretation may change.
+- **D3830** — For **Reference data and snapshot updates**: Validate imported or externally supplied records against a schema before use.
+- **D3831** — For **Reference data and snapshot updates**: Keep derived values reproducible from their canonical inputs.
+- **D3832** — For **Reference data and snapshot updates**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D3833** — For **Reference data and snapshot updates**: Cache only when the cache key includes every input that affects the result.
+- **D3834** — For **Reference data and snapshot updates**: Invalidate cached results whenever a dependency changes.
+- **D3835** — For **Reference data and snapshot updates**: Bound cache size and define an eviction policy.
+- **D3836** — For **Reference data and snapshot updates**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D3837** — For **Reference data and snapshot updates**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D3838** — For **Reference data and snapshot updates**: Keep long-running work off the main interaction thread.
+- **D3839** — For **Reference data and snapshot updates**: Report progress in units that correspond to actual completed work.
+- **D3840** — For **Reference data and snapshot updates**: Make progress monotonic unless a restart is explicitly announced.
+- **D3841** — For **Reference data and snapshot updates**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D3842** — For **Reference data and snapshot updates**: Validate checkpoint integrity before resuming a task.
+- **D3843** — For **Reference data and snapshot updates**: Ensure cancellation leaves persistent state consistent.
+- **D3844** — For **Reference data and snapshot updates**: Use deterministic seeds for any algorithm that includes randomness.
+- **D3845** — For **Reference data and snapshot updates**: Record algorithm name and version when results depend on implementation details.
+- **D3846** — For **Reference data and snapshot updates**: Cross-check critical calculations with an independent implementation or identity.
+- **D3847** — For **Reference data and snapshot updates**: Include known-answer test vectors for canonical cases.
+- **D3848** — For **Reference data and snapshot updates**: Add regression tests for every discovered defect.
+- **D3849** — For **Reference data and snapshot updates**: Use property-based tests for invariants that span broad input ranges.
+- **D3850** — For **Reference data and snapshot updates**: Test exact boundary cases rather than relying only on random examples.
+- **D3851** — For **Reference data and snapshot updates**: Test invalid inputs as deliberately as valid inputs.
+- **D3852** — For **Reference data and snapshot updates**: Test non-default configuration and origin settings.
+- **D3853** — For **Reference data and snapshot updates**: Test very large inputs without converting them to unsafe numeric types.
+- **D3854** — For **Reference data and snapshot updates**: Test the smallest supported runtime and the current supported runtime.
+- **D3855** — For **Reference data and snapshot updates**: Keep test fixtures independent from production implementation details.
+- **D3856** — For **Reference data and snapshot updates**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D3857** — For **Reference data and snapshot updates**: Make the test command reproducible in local development and continuous integration.
+- **D3858** — For **Reference data and snapshot updates**: Keep the subsystem usable when optional network services are unavailable.
+- **D3859** — For **Reference data and snapshot updates**: Do not require an account or external service for core offline mathematics.
+- **D3860** — For **Reference data and snapshot updates**: Treat network responses as untrusted data and validate them before use.
+- **D3861** — For **Reference data and snapshot updates**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D3862** — For **Reference data and snapshot updates**: Never retry a non-idempotent action without an idempotency strategy.
+- **D3863** — For **Reference data and snapshot updates**: Do not send private user research or saved work to external services by default.
+- **D3864** — For **Reference data and snapshot updates**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D3865** — For **Reference data and snapshot updates**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D3866** — For **Reference data and snapshot updates**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D3867** — For **Reference data and snapshot updates**: Use least-privilege permissions for any connected service.
+- **D3868** — For **Reference data and snapshot updates**: Escape untrusted text before inserting it into a document or user interface.
+- **D3869** — For **Reference data and snapshot updates**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D3870** — For **Reference data and snapshot updates**: Keep data retention and cleanup rules explicit.
+- **D3871** — For **Reference data and snapshot updates**: Use accessible names for interactive controls.
+- **D3872** — For **Reference data and snapshot updates**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D3873** — For **Reference data and snapshot updates**: Show keyboard focus clearly without relying on colour alone.
+- **D3874** — For **Reference data and snapshot updates**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D3875** — For **Reference data and snapshot updates**: Respect reduced-motion preferences for nonessential animation.
+- **D3876** — For **Reference data and snapshot updates**: Maintain readable contrast across the supported themes.
+- **D3877** — For **Reference data and snapshot updates**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D3878** — For **Reference data and snapshot updates**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D3879** — For **Reference data and snapshot updates**: Keep controls large enough for reliable touch interaction.
+- **D3880** — For **Reference data and snapshot updates**: Do not let overlays permanently obscure essential navigation or status.
+- **D3881** — For **Reference data and snapshot updates**: Preserve user context when opening and closing detail panels.
+- **D3882** — For **Reference data and snapshot updates**: Keep selection state separate from hover state.
+- **D3883** — For **Reference data and snapshot updates**: Keep focus state separate from mathematical classification.
+- **D3884** — For **Reference data and snapshot updates**: Make hit regions forgiving without changing the true underlying geometry.
+- **D3885** — For **Reference data and snapshot updates**: Ensure zoom and camera changes do not change mathematical identity.
+- **D3886** — For **Reference data and snapshot updates**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D3887** — For **Reference data and snapshot updates**: Keep visual effects subordinate to the information they explain.
+- **D3888** — For **Reference data and snapshot updates**: Use animation only when it communicates a meaningful state transition.
+- **D3889** — For **Reference data and snapshot updates**: Provide a static or reduced-motion representation of animated information.
+- **D3890** — For **Reference data and snapshot updates**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D3891** — For **Reference data and snapshot updates**: Keep visual legends and scales consistent across related views.
+- **D3892** — For **Reference data and snapshot updates**: Make every visual encoding traceable to a documented data field.
+- **D3893** — For **Reference data and snapshot updates**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D3894** — For **Reference data and snapshot updates**: Keep saved records independent from transient interface state.
+- **D3895** — For **Reference data and snapshot updates**: Make export formats documented, versioned, and round-trip testable.
+- **D3896** — For **Reference data and snapshot updates**: Include enough metadata in exports to reproduce the displayed result.
+- **D3897** — For **Reference data and snapshot updates**: Do not silently overwrite a user's saved work.
+- **D3898** — For **Reference data and snapshot updates**: Provide explicit conflict handling when two versions of a record differ.
+- **D3899** — For **Reference data and snapshot updates**: Keep reference data separate from user-created data.
+- **D3900** — For **Reference data and snapshot updates**: Record the source and retrieval date for external reference datasets.
+
+## 40. Schema evolution and migrations
+
+- **D3901** — For **Schema evolution and migrations**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D3902** — For **Schema evolution and migrations**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D3903** — For **Schema evolution and migrations**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D3904** — For **Schema evolution and migrations**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D3905** — For **Schema evolution and migrations**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D3906** — For **Schema evolution and migrations**: Document the invariant that must remain true before and after every operation.
+- **D3907** — For **Schema evolution and migrations**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D3908** — For **Schema evolution and migrations**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D3909** — For **Schema evolution and migrations**: Never infer a mathematical result from a visual pattern or colour.
+- **D3910** — For **Schema evolution and migrations**: Separate computation from presentation so the result can be tested without a user interface.
+- **D3911** — For **Schema evolution and migrations**: Give every public operation a stable, documented input and output contract.
+- **D3912** — For **Schema evolution and migrations**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D3913** — For **Schema evolution and migrations**: Validate configuration at the point it enters the subsystem.
+- **D3914** — For **Schema evolution and migrations**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D3915** — For **Schema evolution and migrations**: Make ordering rules explicit and independent of object iteration order.
+- **D3916** — For **Schema evolution and migrations**: Define how the subsystem behaves when its input is empty.
+- **D3917** — For **Schema evolution and migrations**: Define how the subsystem behaves when only one valid item exists.
+- **D3918** — For **Schema evolution and migrations**: Preserve source precision and provenance when values move between layers.
+- **D3919** — For **Schema evolution and migrations**: Never silently truncate a value, collection, or computation.
+- **D3920** — For **Schema evolution and migrations**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D3921** — For **Schema evolution and migrations**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D3922** — For **Schema evolution and migrations**: Expose a concise explanation of why an operation succeeded or failed.
+- **D3923** — For **Schema evolution and migrations**: Return structured errors that can be handled without parsing human-readable messages.
+- **D3924** — For **Schema evolution and migrations**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D3925** — For **Schema evolution and migrations**: Keep recovery paths available after a recoverable error.
+- **D3926** — For **Schema evolution and migrations**: Make expensive operations cancellable when cancellation is meaningful.
+- **D3927** — For **Schema evolution and migrations**: Do not publish partial output as a completed result.
+- **D3928** — For **Schema evolution and migrations**: Mark provisional results and show what remains to be verified.
+- **D3929** — For **Schema evolution and migrations**: Attach a version to persistent records whose interpretation may change.
+- **D3930** — For **Schema evolution and migrations**: Validate imported or externally supplied records against a schema before use.
+- **D3931** — For **Schema evolution and migrations**: Keep derived values reproducible from their canonical inputs.
+- **D3932** — For **Schema evolution and migrations**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D3933** — For **Schema evolution and migrations**: Cache only when the cache key includes every input that affects the result.
+- **D3934** — For **Schema evolution and migrations**: Invalidate cached results whenever a dependency changes.
+- **D3935** — For **Schema evolution and migrations**: Bound cache size and define an eviction policy.
+- **D3936** — For **Schema evolution and migrations**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D3937** — For **Schema evolution and migrations**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D3938** — For **Schema evolution and migrations**: Keep long-running work off the main interaction thread.
+- **D3939** — For **Schema evolution and migrations**: Report progress in units that correspond to actual completed work.
+- **D3940** — For **Schema evolution and migrations**: Make progress monotonic unless a restart is explicitly announced.
+- **D3941** — For **Schema evolution and migrations**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D3942** — For **Schema evolution and migrations**: Validate checkpoint integrity before resuming a task.
+- **D3943** — For **Schema evolution and migrations**: Ensure cancellation leaves persistent state consistent.
+- **D3944** — For **Schema evolution and migrations**: Use deterministic seeds for any algorithm that includes randomness.
+- **D3945** — For **Schema evolution and migrations**: Record algorithm name and version when results depend on implementation details.
+- **D3946** — For **Schema evolution and migrations**: Cross-check critical calculations with an independent implementation or identity.
+- **D3947** — For **Schema evolution and migrations**: Include known-answer test vectors for canonical cases.
+- **D3948** — For **Schema evolution and migrations**: Add regression tests for every discovered defect.
+- **D3949** — For **Schema evolution and migrations**: Use property-based tests for invariants that span broad input ranges.
+- **D3950** — For **Schema evolution and migrations**: Test exact boundary cases rather than relying only on random examples.
+- **D3951** — For **Schema evolution and migrations**: Test invalid inputs as deliberately as valid inputs.
+- **D3952** — For **Schema evolution and migrations**: Test non-default configuration and origin settings.
+- **D3953** — For **Schema evolution and migrations**: Test very large inputs without converting them to unsafe numeric types.
+- **D3954** — For **Schema evolution and migrations**: Test the smallest supported runtime and the current supported runtime.
+- **D3955** — For **Schema evolution and migrations**: Keep test fixtures independent from production implementation details.
+- **D3956** — For **Schema evolution and migrations**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D3957** — For **Schema evolution and migrations**: Make the test command reproducible in local development and continuous integration.
+- **D3958** — For **Schema evolution and migrations**: Keep the subsystem usable when optional network services are unavailable.
+- **D3959** — For **Schema evolution and migrations**: Do not require an account or external service for core offline mathematics.
+- **D3960** — For **Schema evolution and migrations**: Treat network responses as untrusted data and validate them before use.
+- **D3961** — For **Schema evolution and migrations**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D3962** — For **Schema evolution and migrations**: Never retry a non-idempotent action without an idempotency strategy.
+- **D3963** — For **Schema evolution and migrations**: Do not send private user research or saved work to external services by default.
+- **D3964** — For **Schema evolution and migrations**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D3965** — For **Schema evolution and migrations**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D3966** — For **Schema evolution and migrations**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D3967** — For **Schema evolution and migrations**: Use least-privilege permissions for any connected service.
+- **D3968** — For **Schema evolution and migrations**: Escape untrusted text before inserting it into a document or user interface.
+- **D3969** — For **Schema evolution and migrations**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D3970** — For **Schema evolution and migrations**: Keep data retention and cleanup rules explicit.
+- **D3971** — For **Schema evolution and migrations**: Use accessible names for interactive controls.
+- **D3972** — For **Schema evolution and migrations**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D3973** — For **Schema evolution and migrations**: Show keyboard focus clearly without relying on colour alone.
+- **D3974** — For **Schema evolution and migrations**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D3975** — For **Schema evolution and migrations**: Respect reduced-motion preferences for nonessential animation.
+- **D3976** — For **Schema evolution and migrations**: Maintain readable contrast across the supported themes.
+- **D3977** — For **Schema evolution and migrations**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D3978** — For **Schema evolution and migrations**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D3979** — For **Schema evolution and migrations**: Keep controls large enough for reliable touch interaction.
+- **D3980** — For **Schema evolution and migrations**: Do not let overlays permanently obscure essential navigation or status.
+- **D3981** — For **Schema evolution and migrations**: Preserve user context when opening and closing detail panels.
+- **D3982** — For **Schema evolution and migrations**: Keep selection state separate from hover state.
+- **D3983** — For **Schema evolution and migrations**: Keep focus state separate from mathematical classification.
+- **D3984** — For **Schema evolution and migrations**: Make hit regions forgiving without changing the true underlying geometry.
+- **D3985** — For **Schema evolution and migrations**: Ensure zoom and camera changes do not change mathematical identity.
+- **D3986** — For **Schema evolution and migrations**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D3987** — For **Schema evolution and migrations**: Keep visual effects subordinate to the information they explain.
+- **D3988** — For **Schema evolution and migrations**: Use animation only when it communicates a meaningful state transition.
+- **D3989** — For **Schema evolution and migrations**: Provide a static or reduced-motion representation of animated information.
+- **D3990** — For **Schema evolution and migrations**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D3991** — For **Schema evolution and migrations**: Keep visual legends and scales consistent across related views.
+- **D3992** — For **Schema evolution and migrations**: Make every visual encoding traceable to a documented data field.
+- **D3993** — For **Schema evolution and migrations**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D3994** — For **Schema evolution and migrations**: Keep saved records independent from transient interface state.
+- **D3995** — For **Schema evolution and migrations**: Make export formats documented, versioned, and round-trip testable.
+- **D3996** — For **Schema evolution and migrations**: Include enough metadata in exports to reproduce the displayed result.
+- **D3997** — For **Schema evolution and migrations**: Do not silently overwrite a user's saved work.
+- **D3998** — For **Schema evolution and migrations**: Provide explicit conflict handling when two versions of a record differ.
+- **D3999** — For **Schema evolution and migrations**: Keep reference data separate from user-created data.
+- **D4000** — For **Schema evolution and migrations**: Record the source and retrieval date for external reference datasets.
+

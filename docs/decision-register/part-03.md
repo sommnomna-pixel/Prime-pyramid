@@ -1,0 +1,1034 @@
+# Prime Pyramid — 5,000-decision register, part 03
+
+This part contains decisions 2001–3000. Each decision is a design commitment or acceptance requirement for the named subsystem; it is not a claim that the capability has already shipped. Implementation status must be verified separately.
+
+## 21. 3D geometry and mesh generation
+
+- **D2001** — For **3D geometry and mesh generation**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D2002** — For **3D geometry and mesh generation**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D2003** — For **3D geometry and mesh generation**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D2004** — For **3D geometry and mesh generation**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D2005** — For **3D geometry and mesh generation**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D2006** — For **3D geometry and mesh generation**: Document the invariant that must remain true before and after every operation.
+- **D2007** — For **3D geometry and mesh generation**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D2008** — For **3D geometry and mesh generation**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D2009** — For **3D geometry and mesh generation**: Never infer a mathematical result from a visual pattern or colour.
+- **D2010** — For **3D geometry and mesh generation**: Separate computation from presentation so the result can be tested without a user interface.
+- **D2011** — For **3D geometry and mesh generation**: Give every public operation a stable, documented input and output contract.
+- **D2012** — For **3D geometry and mesh generation**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D2013** — For **3D geometry and mesh generation**: Validate configuration at the point it enters the subsystem.
+- **D2014** — For **3D geometry and mesh generation**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D2015** — For **3D geometry and mesh generation**: Make ordering rules explicit and independent of object iteration order.
+- **D2016** — For **3D geometry and mesh generation**: Define how the subsystem behaves when its input is empty.
+- **D2017** — For **3D geometry and mesh generation**: Define how the subsystem behaves when only one valid item exists.
+- **D2018** — For **3D geometry and mesh generation**: Preserve source precision and provenance when values move between layers.
+- **D2019** — For **3D geometry and mesh generation**: Never silently truncate a value, collection, or computation.
+- **D2020** — For **3D geometry and mesh generation**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D2021** — For **3D geometry and mesh generation**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D2022** — For **3D geometry and mesh generation**: Expose a concise explanation of why an operation succeeded or failed.
+- **D2023** — For **3D geometry and mesh generation**: Return structured errors that can be handled without parsing human-readable messages.
+- **D2024** — For **3D geometry and mesh generation**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D2025** — For **3D geometry and mesh generation**: Keep recovery paths available after a recoverable error.
+- **D2026** — For **3D geometry and mesh generation**: Make expensive operations cancellable when cancellation is meaningful.
+- **D2027** — For **3D geometry and mesh generation**: Do not publish partial output as a completed result.
+- **D2028** — For **3D geometry and mesh generation**: Mark provisional results and show what remains to be verified.
+- **D2029** — For **3D geometry and mesh generation**: Attach a version to persistent records whose interpretation may change.
+- **D2030** — For **3D geometry and mesh generation**: Validate imported or externally supplied records against a schema before use.
+- **D2031** — For **3D geometry and mesh generation**: Keep derived values reproducible from their canonical inputs.
+- **D2032** — For **3D geometry and mesh generation**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D2033** — For **3D geometry and mesh generation**: Cache only when the cache key includes every input that affects the result.
+- **D2034** — For **3D geometry and mesh generation**: Invalidate cached results whenever a dependency changes.
+- **D2035** — For **3D geometry and mesh generation**: Bound cache size and define an eviction policy.
+- **D2036** — For **3D geometry and mesh generation**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D2037** — For **3D geometry and mesh generation**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D2038** — For **3D geometry and mesh generation**: Keep long-running work off the main interaction thread.
+- **D2039** — For **3D geometry and mesh generation**: Report progress in units that correspond to actual completed work.
+- **D2040** — For **3D geometry and mesh generation**: Make progress monotonic unless a restart is explicitly announced.
+- **D2041** — For **3D geometry and mesh generation**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D2042** — For **3D geometry and mesh generation**: Validate checkpoint integrity before resuming a task.
+- **D2043** — For **3D geometry and mesh generation**: Ensure cancellation leaves persistent state consistent.
+- **D2044** — For **3D geometry and mesh generation**: Use deterministic seeds for any algorithm that includes randomness.
+- **D2045** — For **3D geometry and mesh generation**: Record algorithm name and version when results depend on implementation details.
+- **D2046** — For **3D geometry and mesh generation**: Cross-check critical calculations with an independent implementation or identity.
+- **D2047** — For **3D geometry and mesh generation**: Include known-answer test vectors for canonical cases.
+- **D2048** — For **3D geometry and mesh generation**: Add regression tests for every discovered defect.
+- **D2049** — For **3D geometry and mesh generation**: Use property-based tests for invariants that span broad input ranges.
+- **D2050** — For **3D geometry and mesh generation**: Test exact boundary cases rather than relying only on random examples.
+- **D2051** — For **3D geometry and mesh generation**: Test invalid inputs as deliberately as valid inputs.
+- **D2052** — For **3D geometry and mesh generation**: Test non-default configuration and origin settings.
+- **D2053** — For **3D geometry and mesh generation**: Test very large inputs without converting them to unsafe numeric types.
+- **D2054** — For **3D geometry and mesh generation**: Test the smallest supported runtime and the current supported runtime.
+- **D2055** — For **3D geometry and mesh generation**: Keep test fixtures independent from production implementation details.
+- **D2056** — For **3D geometry and mesh generation**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D2057** — For **3D geometry and mesh generation**: Make the test command reproducible in local development and continuous integration.
+- **D2058** — For **3D geometry and mesh generation**: Keep the subsystem usable when optional network services are unavailable.
+- **D2059** — For **3D geometry and mesh generation**: Do not require an account or external service for core offline mathematics.
+- **D2060** — For **3D geometry and mesh generation**: Treat network responses as untrusted data and validate them before use.
+- **D2061** — For **3D geometry and mesh generation**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D2062** — For **3D geometry and mesh generation**: Never retry a non-idempotent action without an idempotency strategy.
+- **D2063** — For **3D geometry and mesh generation**: Do not send private user research or saved work to external services by default.
+- **D2064** — For **3D geometry and mesh generation**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D2065** — For **3D geometry and mesh generation**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D2066** — For **3D geometry and mesh generation**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D2067** — For **3D geometry and mesh generation**: Use least-privilege permissions for any connected service.
+- **D2068** — For **3D geometry and mesh generation**: Escape untrusted text before inserting it into a document or user interface.
+- **D2069** — For **3D geometry and mesh generation**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D2070** — For **3D geometry and mesh generation**: Keep data retention and cleanup rules explicit.
+- **D2071** — For **3D geometry and mesh generation**: Use accessible names for interactive controls.
+- **D2072** — For **3D geometry and mesh generation**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D2073** — For **3D geometry and mesh generation**: Show keyboard focus clearly without relying on colour alone.
+- **D2074** — For **3D geometry and mesh generation**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D2075** — For **3D geometry and mesh generation**: Respect reduced-motion preferences for nonessential animation.
+- **D2076** — For **3D geometry and mesh generation**: Maintain readable contrast across the supported themes.
+- **D2077** — For **3D geometry and mesh generation**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D2078** — For **3D geometry and mesh generation**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D2079** — For **3D geometry and mesh generation**: Keep controls large enough for reliable touch interaction.
+- **D2080** — For **3D geometry and mesh generation**: Do not let overlays permanently obscure essential navigation or status.
+- **D2081** — For **3D geometry and mesh generation**: Preserve user context when opening and closing detail panels.
+- **D2082** — For **3D geometry and mesh generation**: Keep selection state separate from hover state.
+- **D2083** — For **3D geometry and mesh generation**: Keep focus state separate from mathematical classification.
+- **D2084** — For **3D geometry and mesh generation**: Make hit regions forgiving without changing the true underlying geometry.
+- **D2085** — For **3D geometry and mesh generation**: Ensure zoom and camera changes do not change mathematical identity.
+- **D2086** — For **3D geometry and mesh generation**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D2087** — For **3D geometry and mesh generation**: Keep visual effects subordinate to the information they explain.
+- **D2088** — For **3D geometry and mesh generation**: Use animation only when it communicates a meaningful state transition.
+- **D2089** — For **3D geometry and mesh generation**: Provide a static or reduced-motion representation of animated information.
+- **D2090** — For **3D geometry and mesh generation**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D2091** — For **3D geometry and mesh generation**: Keep visual legends and scales consistent across related views.
+- **D2092** — For **3D geometry and mesh generation**: Make every visual encoding traceable to a documented data field.
+- **D2093** — For **3D geometry and mesh generation**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D2094** — For **3D geometry and mesh generation**: Keep saved records independent from transient interface state.
+- **D2095** — For **3D geometry and mesh generation**: Make export formats documented, versioned, and round-trip testable.
+- **D2096** — For **3D geometry and mesh generation**: Include enough metadata in exports to reproduce the displayed result.
+- **D2097** — For **3D geometry and mesh generation**: Do not silently overwrite a user's saved work.
+- **D2098** — For **3D geometry and mesh generation**: Provide explicit conflict handling when two versions of a record differ.
+- **D2099** — For **3D geometry and mesh generation**: Keep reference data separate from user-created data.
+- **D2100** — For **3D geometry and mesh generation**: Record the source and retrieval date for external reference datasets.
+
+## 22. Canvas rendering pipeline
+
+- **D2101** — For **Canvas rendering pipeline**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D2102** — For **Canvas rendering pipeline**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D2103** — For **Canvas rendering pipeline**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D2104** — For **Canvas rendering pipeline**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D2105** — For **Canvas rendering pipeline**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D2106** — For **Canvas rendering pipeline**: Document the invariant that must remain true before and after every operation.
+- **D2107** — For **Canvas rendering pipeline**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D2108** — For **Canvas rendering pipeline**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D2109** — For **Canvas rendering pipeline**: Never infer a mathematical result from a visual pattern or colour.
+- **D2110** — For **Canvas rendering pipeline**: Separate computation from presentation so the result can be tested without a user interface.
+- **D2111** — For **Canvas rendering pipeline**: Give every public operation a stable, documented input and output contract.
+- **D2112** — For **Canvas rendering pipeline**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D2113** — For **Canvas rendering pipeline**: Validate configuration at the point it enters the subsystem.
+- **D2114** — For **Canvas rendering pipeline**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D2115** — For **Canvas rendering pipeline**: Make ordering rules explicit and independent of object iteration order.
+- **D2116** — For **Canvas rendering pipeline**: Define how the subsystem behaves when its input is empty.
+- **D2117** — For **Canvas rendering pipeline**: Define how the subsystem behaves when only one valid item exists.
+- **D2118** — For **Canvas rendering pipeline**: Preserve source precision and provenance when values move between layers.
+- **D2119** — For **Canvas rendering pipeline**: Never silently truncate a value, collection, or computation.
+- **D2120** — For **Canvas rendering pipeline**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D2121** — For **Canvas rendering pipeline**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D2122** — For **Canvas rendering pipeline**: Expose a concise explanation of why an operation succeeded or failed.
+- **D2123** — For **Canvas rendering pipeline**: Return structured errors that can be handled without parsing human-readable messages.
+- **D2124** — For **Canvas rendering pipeline**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D2125** — For **Canvas rendering pipeline**: Keep recovery paths available after a recoverable error.
+- **D2126** — For **Canvas rendering pipeline**: Make expensive operations cancellable when cancellation is meaningful.
+- **D2127** — For **Canvas rendering pipeline**: Do not publish partial output as a completed result.
+- **D2128** — For **Canvas rendering pipeline**: Mark provisional results and show what remains to be verified.
+- **D2129** — For **Canvas rendering pipeline**: Attach a version to persistent records whose interpretation may change.
+- **D2130** — For **Canvas rendering pipeline**: Validate imported or externally supplied records against a schema before use.
+- **D2131** — For **Canvas rendering pipeline**: Keep derived values reproducible from their canonical inputs.
+- **D2132** — For **Canvas rendering pipeline**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D2133** — For **Canvas rendering pipeline**: Cache only when the cache key includes every input that affects the result.
+- **D2134** — For **Canvas rendering pipeline**: Invalidate cached results whenever a dependency changes.
+- **D2135** — For **Canvas rendering pipeline**: Bound cache size and define an eviction policy.
+- **D2136** — For **Canvas rendering pipeline**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D2137** — For **Canvas rendering pipeline**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D2138** — For **Canvas rendering pipeline**: Keep long-running work off the main interaction thread.
+- **D2139** — For **Canvas rendering pipeline**: Report progress in units that correspond to actual completed work.
+- **D2140** — For **Canvas rendering pipeline**: Make progress monotonic unless a restart is explicitly announced.
+- **D2141** — For **Canvas rendering pipeline**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D2142** — For **Canvas rendering pipeline**: Validate checkpoint integrity before resuming a task.
+- **D2143** — For **Canvas rendering pipeline**: Ensure cancellation leaves persistent state consistent.
+- **D2144** — For **Canvas rendering pipeline**: Use deterministic seeds for any algorithm that includes randomness.
+- **D2145** — For **Canvas rendering pipeline**: Record algorithm name and version when results depend on implementation details.
+- **D2146** — For **Canvas rendering pipeline**: Cross-check critical calculations with an independent implementation or identity.
+- **D2147** — For **Canvas rendering pipeline**: Include known-answer test vectors for canonical cases.
+- **D2148** — For **Canvas rendering pipeline**: Add regression tests for every discovered defect.
+- **D2149** — For **Canvas rendering pipeline**: Use property-based tests for invariants that span broad input ranges.
+- **D2150** — For **Canvas rendering pipeline**: Test exact boundary cases rather than relying only on random examples.
+- **D2151** — For **Canvas rendering pipeline**: Test invalid inputs as deliberately as valid inputs.
+- **D2152** — For **Canvas rendering pipeline**: Test non-default configuration and origin settings.
+- **D2153** — For **Canvas rendering pipeline**: Test very large inputs without converting them to unsafe numeric types.
+- **D2154** — For **Canvas rendering pipeline**: Test the smallest supported runtime and the current supported runtime.
+- **D2155** — For **Canvas rendering pipeline**: Keep test fixtures independent from production implementation details.
+- **D2156** — For **Canvas rendering pipeline**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D2157** — For **Canvas rendering pipeline**: Make the test command reproducible in local development and continuous integration.
+- **D2158** — For **Canvas rendering pipeline**: Keep the subsystem usable when optional network services are unavailable.
+- **D2159** — For **Canvas rendering pipeline**: Do not require an account or external service for core offline mathematics.
+- **D2160** — For **Canvas rendering pipeline**: Treat network responses as untrusted data and validate them before use.
+- **D2161** — For **Canvas rendering pipeline**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D2162** — For **Canvas rendering pipeline**: Never retry a non-idempotent action without an idempotency strategy.
+- **D2163** — For **Canvas rendering pipeline**: Do not send private user research or saved work to external services by default.
+- **D2164** — For **Canvas rendering pipeline**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D2165** — For **Canvas rendering pipeline**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D2166** — For **Canvas rendering pipeline**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D2167** — For **Canvas rendering pipeline**: Use least-privilege permissions for any connected service.
+- **D2168** — For **Canvas rendering pipeline**: Escape untrusted text before inserting it into a document or user interface.
+- **D2169** — For **Canvas rendering pipeline**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D2170** — For **Canvas rendering pipeline**: Keep data retention and cleanup rules explicit.
+- **D2171** — For **Canvas rendering pipeline**: Use accessible names for interactive controls.
+- **D2172** — For **Canvas rendering pipeline**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D2173** — For **Canvas rendering pipeline**: Show keyboard focus clearly without relying on colour alone.
+- **D2174** — For **Canvas rendering pipeline**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D2175** — For **Canvas rendering pipeline**: Respect reduced-motion preferences for nonessential animation.
+- **D2176** — For **Canvas rendering pipeline**: Maintain readable contrast across the supported themes.
+- **D2177** — For **Canvas rendering pipeline**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D2178** — For **Canvas rendering pipeline**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D2179** — For **Canvas rendering pipeline**: Keep controls large enough for reliable touch interaction.
+- **D2180** — For **Canvas rendering pipeline**: Do not let overlays permanently obscure essential navigation or status.
+- **D2181** — For **Canvas rendering pipeline**: Preserve user context when opening and closing detail panels.
+- **D2182** — For **Canvas rendering pipeline**: Keep selection state separate from hover state.
+- **D2183** — For **Canvas rendering pipeline**: Keep focus state separate from mathematical classification.
+- **D2184** — For **Canvas rendering pipeline**: Make hit regions forgiving without changing the true underlying geometry.
+- **D2185** — For **Canvas rendering pipeline**: Ensure zoom and camera changes do not change mathematical identity.
+- **D2186** — For **Canvas rendering pipeline**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D2187** — For **Canvas rendering pipeline**: Keep visual effects subordinate to the information they explain.
+- **D2188** — For **Canvas rendering pipeline**: Use animation only when it communicates a meaningful state transition.
+- **D2189** — For **Canvas rendering pipeline**: Provide a static or reduced-motion representation of animated information.
+- **D2190** — For **Canvas rendering pipeline**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D2191** — For **Canvas rendering pipeline**: Keep visual legends and scales consistent across related views.
+- **D2192** — For **Canvas rendering pipeline**: Make every visual encoding traceable to a documented data field.
+- **D2193** — For **Canvas rendering pipeline**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D2194** — For **Canvas rendering pipeline**: Keep saved records independent from transient interface state.
+- **D2195** — For **Canvas rendering pipeline**: Make export formats documented, versioned, and round-trip testable.
+- **D2196** — For **Canvas rendering pipeline**: Include enough metadata in exports to reproduce the displayed result.
+- **D2197** — For **Canvas rendering pipeline**: Do not silently overwrite a user's saved work.
+- **D2198** — For **Canvas rendering pipeline**: Provide explicit conflict handling when two versions of a record differ.
+- **D2199** — For **Canvas rendering pipeline**: Keep reference data separate from user-created data.
+- **D2200** — For **Canvas rendering pipeline**: Record the source and retrieval date for external reference datasets.
+
+## 23. Camera, projection and transforms
+
+- **D2201** — For **Camera, projection and transforms**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D2202** — For **Camera, projection and transforms**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D2203** — For **Camera, projection and transforms**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D2204** — For **Camera, projection and transforms**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D2205** — For **Camera, projection and transforms**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D2206** — For **Camera, projection and transforms**: Document the invariant that must remain true before and after every operation.
+- **D2207** — For **Camera, projection and transforms**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D2208** — For **Camera, projection and transforms**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D2209** — For **Camera, projection and transforms**: Never infer a mathematical result from a visual pattern or colour.
+- **D2210** — For **Camera, projection and transforms**: Separate computation from presentation so the result can be tested without a user interface.
+- **D2211** — For **Camera, projection and transforms**: Give every public operation a stable, documented input and output contract.
+- **D2212** — For **Camera, projection and transforms**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D2213** — For **Camera, projection and transforms**: Validate configuration at the point it enters the subsystem.
+- **D2214** — For **Camera, projection and transforms**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D2215** — For **Camera, projection and transforms**: Make ordering rules explicit and independent of object iteration order.
+- **D2216** — For **Camera, projection and transforms**: Define how the subsystem behaves when its input is empty.
+- **D2217** — For **Camera, projection and transforms**: Define how the subsystem behaves when only one valid item exists.
+- **D2218** — For **Camera, projection and transforms**: Preserve source precision and provenance when values move between layers.
+- **D2219** — For **Camera, projection and transforms**: Never silently truncate a value, collection, or computation.
+- **D2220** — For **Camera, projection and transforms**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D2221** — For **Camera, projection and transforms**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D2222** — For **Camera, projection and transforms**: Expose a concise explanation of why an operation succeeded or failed.
+- **D2223** — For **Camera, projection and transforms**: Return structured errors that can be handled without parsing human-readable messages.
+- **D2224** — For **Camera, projection and transforms**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D2225** — For **Camera, projection and transforms**: Keep recovery paths available after a recoverable error.
+- **D2226** — For **Camera, projection and transforms**: Make expensive operations cancellable when cancellation is meaningful.
+- **D2227** — For **Camera, projection and transforms**: Do not publish partial output as a completed result.
+- **D2228** — For **Camera, projection and transforms**: Mark provisional results and show what remains to be verified.
+- **D2229** — For **Camera, projection and transforms**: Attach a version to persistent records whose interpretation may change.
+- **D2230** — For **Camera, projection and transforms**: Validate imported or externally supplied records against a schema before use.
+- **D2231** — For **Camera, projection and transforms**: Keep derived values reproducible from their canonical inputs.
+- **D2232** — For **Camera, projection and transforms**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D2233** — For **Camera, projection and transforms**: Cache only when the cache key includes every input that affects the result.
+- **D2234** — For **Camera, projection and transforms**: Invalidate cached results whenever a dependency changes.
+- **D2235** — For **Camera, projection and transforms**: Bound cache size and define an eviction policy.
+- **D2236** — For **Camera, projection and transforms**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D2237** — For **Camera, projection and transforms**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D2238** — For **Camera, projection and transforms**: Keep long-running work off the main interaction thread.
+- **D2239** — For **Camera, projection and transforms**: Report progress in units that correspond to actual completed work.
+- **D2240** — For **Camera, projection and transforms**: Make progress monotonic unless a restart is explicitly announced.
+- **D2241** — For **Camera, projection and transforms**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D2242** — For **Camera, projection and transforms**: Validate checkpoint integrity before resuming a task.
+- **D2243** — For **Camera, projection and transforms**: Ensure cancellation leaves persistent state consistent.
+- **D2244** — For **Camera, projection and transforms**: Use deterministic seeds for any algorithm that includes randomness.
+- **D2245** — For **Camera, projection and transforms**: Record algorithm name and version when results depend on implementation details.
+- **D2246** — For **Camera, projection and transforms**: Cross-check critical calculations with an independent implementation or identity.
+- **D2247** — For **Camera, projection and transforms**: Include known-answer test vectors for canonical cases.
+- **D2248** — For **Camera, projection and transforms**: Add regression tests for every discovered defect.
+- **D2249** — For **Camera, projection and transforms**: Use property-based tests for invariants that span broad input ranges.
+- **D2250** — For **Camera, projection and transforms**: Test exact boundary cases rather than relying only on random examples.
+- **D2251** — For **Camera, projection and transforms**: Test invalid inputs as deliberately as valid inputs.
+- **D2252** — For **Camera, projection and transforms**: Test non-default configuration and origin settings.
+- **D2253** — For **Camera, projection and transforms**: Test very large inputs without converting them to unsafe numeric types.
+- **D2254** — For **Camera, projection and transforms**: Test the smallest supported runtime and the current supported runtime.
+- **D2255** — For **Camera, projection and transforms**: Keep test fixtures independent from production implementation details.
+- **D2256** — For **Camera, projection and transforms**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D2257** — For **Camera, projection and transforms**: Make the test command reproducible in local development and continuous integration.
+- **D2258** — For **Camera, projection and transforms**: Keep the subsystem usable when optional network services are unavailable.
+- **D2259** — For **Camera, projection and transforms**: Do not require an account or external service for core offline mathematics.
+- **D2260** — For **Camera, projection and transforms**: Treat network responses as untrusted data and validate them before use.
+- **D2261** — For **Camera, projection and transforms**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D2262** — For **Camera, projection and transforms**: Never retry a non-idempotent action without an idempotency strategy.
+- **D2263** — For **Camera, projection and transforms**: Do not send private user research or saved work to external services by default.
+- **D2264** — For **Camera, projection and transforms**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D2265** — For **Camera, projection and transforms**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D2266** — For **Camera, projection and transforms**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D2267** — For **Camera, projection and transforms**: Use least-privilege permissions for any connected service.
+- **D2268** — For **Camera, projection and transforms**: Escape untrusted text before inserting it into a document or user interface.
+- **D2269** — For **Camera, projection and transforms**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D2270** — For **Camera, projection and transforms**: Keep data retention and cleanup rules explicit.
+- **D2271** — For **Camera, projection and transforms**: Use accessible names for interactive controls.
+- **D2272** — For **Camera, projection and transforms**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D2273** — For **Camera, projection and transforms**: Show keyboard focus clearly without relying on colour alone.
+- **D2274** — For **Camera, projection and transforms**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D2275** — For **Camera, projection and transforms**: Respect reduced-motion preferences for nonessential animation.
+- **D2276** — For **Camera, projection and transforms**: Maintain readable contrast across the supported themes.
+- **D2277** — For **Camera, projection and transforms**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D2278** — For **Camera, projection and transforms**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D2279** — For **Camera, projection and transforms**: Keep controls large enough for reliable touch interaction.
+- **D2280** — For **Camera, projection and transforms**: Do not let overlays permanently obscure essential navigation or status.
+- **D2281** — For **Camera, projection and transforms**: Preserve user context when opening and closing detail panels.
+- **D2282** — For **Camera, projection and transforms**: Keep selection state separate from hover state.
+- **D2283** — For **Camera, projection and transforms**: Keep focus state separate from mathematical classification.
+- **D2284** — For **Camera, projection and transforms**: Make hit regions forgiving without changing the true underlying geometry.
+- **D2285** — For **Camera, projection and transforms**: Ensure zoom and camera changes do not change mathematical identity.
+- **D2286** — For **Camera, projection and transforms**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D2287** — For **Camera, projection and transforms**: Keep visual effects subordinate to the information they explain.
+- **D2288** — For **Camera, projection and transforms**: Use animation only when it communicates a meaningful state transition.
+- **D2289** — For **Camera, projection and transforms**: Provide a static or reduced-motion representation of animated information.
+- **D2290** — For **Camera, projection and transforms**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D2291** — For **Camera, projection and transforms**: Keep visual legends and scales consistent across related views.
+- **D2292** — For **Camera, projection and transforms**: Make every visual encoding traceable to a documented data field.
+- **D2293** — For **Camera, projection and transforms**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D2294** — For **Camera, projection and transforms**: Keep saved records independent from transient interface state.
+- **D2295** — For **Camera, projection and transforms**: Make export formats documented, versioned, and round-trip testable.
+- **D2296** — For **Camera, projection and transforms**: Include enough metadata in exports to reproduce the displayed result.
+- **D2297** — For **Camera, projection and transforms**: Do not silently overwrite a user's saved work.
+- **D2298** — For **Camera, projection and transforms**: Provide explicit conflict handling when two versions of a record differ.
+- **D2299** — For **Camera, projection and transforms**: Keep reference data separate from user-created data.
+- **D2300** — For **Camera, projection and transforms**: Record the source and retrieval date for external reference datasets.
+
+## 24. Selection, hit testing and picking
+
+- **D2301** — For **Selection, hit testing and picking**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D2302** — For **Selection, hit testing and picking**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D2303** — For **Selection, hit testing and picking**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D2304** — For **Selection, hit testing and picking**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D2305** — For **Selection, hit testing and picking**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D2306** — For **Selection, hit testing and picking**: Document the invariant that must remain true before and after every operation.
+- **D2307** — For **Selection, hit testing and picking**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D2308** — For **Selection, hit testing and picking**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D2309** — For **Selection, hit testing and picking**: Never infer a mathematical result from a visual pattern or colour.
+- **D2310** — For **Selection, hit testing and picking**: Separate computation from presentation so the result can be tested without a user interface.
+- **D2311** — For **Selection, hit testing and picking**: Give every public operation a stable, documented input and output contract.
+- **D2312** — For **Selection, hit testing and picking**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D2313** — For **Selection, hit testing and picking**: Validate configuration at the point it enters the subsystem.
+- **D2314** — For **Selection, hit testing and picking**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D2315** — For **Selection, hit testing and picking**: Make ordering rules explicit and independent of object iteration order.
+- **D2316** — For **Selection, hit testing and picking**: Define how the subsystem behaves when its input is empty.
+- **D2317** — For **Selection, hit testing and picking**: Define how the subsystem behaves when only one valid item exists.
+- **D2318** — For **Selection, hit testing and picking**: Preserve source precision and provenance when values move between layers.
+- **D2319** — For **Selection, hit testing and picking**: Never silently truncate a value, collection, or computation.
+- **D2320** — For **Selection, hit testing and picking**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D2321** — For **Selection, hit testing and picking**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D2322** — For **Selection, hit testing and picking**: Expose a concise explanation of why an operation succeeded or failed.
+- **D2323** — For **Selection, hit testing and picking**: Return structured errors that can be handled without parsing human-readable messages.
+- **D2324** — For **Selection, hit testing and picking**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D2325** — For **Selection, hit testing and picking**: Keep recovery paths available after a recoverable error.
+- **D2326** — For **Selection, hit testing and picking**: Make expensive operations cancellable when cancellation is meaningful.
+- **D2327** — For **Selection, hit testing and picking**: Do not publish partial output as a completed result.
+- **D2328** — For **Selection, hit testing and picking**: Mark provisional results and show what remains to be verified.
+- **D2329** — For **Selection, hit testing and picking**: Attach a version to persistent records whose interpretation may change.
+- **D2330** — For **Selection, hit testing and picking**: Validate imported or externally supplied records against a schema before use.
+- **D2331** — For **Selection, hit testing and picking**: Keep derived values reproducible from their canonical inputs.
+- **D2332** — For **Selection, hit testing and picking**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D2333** — For **Selection, hit testing and picking**: Cache only when the cache key includes every input that affects the result.
+- **D2334** — For **Selection, hit testing and picking**: Invalidate cached results whenever a dependency changes.
+- **D2335** — For **Selection, hit testing and picking**: Bound cache size and define an eviction policy.
+- **D2336** — For **Selection, hit testing and picking**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D2337** — For **Selection, hit testing and picking**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D2338** — For **Selection, hit testing and picking**: Keep long-running work off the main interaction thread.
+- **D2339** — For **Selection, hit testing and picking**: Report progress in units that correspond to actual completed work.
+- **D2340** — For **Selection, hit testing and picking**: Make progress monotonic unless a restart is explicitly announced.
+- **D2341** — For **Selection, hit testing and picking**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D2342** — For **Selection, hit testing and picking**: Validate checkpoint integrity before resuming a task.
+- **D2343** — For **Selection, hit testing and picking**: Ensure cancellation leaves persistent state consistent.
+- **D2344** — For **Selection, hit testing and picking**: Use deterministic seeds for any algorithm that includes randomness.
+- **D2345** — For **Selection, hit testing and picking**: Record algorithm name and version when results depend on implementation details.
+- **D2346** — For **Selection, hit testing and picking**: Cross-check critical calculations with an independent implementation or identity.
+- **D2347** — For **Selection, hit testing and picking**: Include known-answer test vectors for canonical cases.
+- **D2348** — For **Selection, hit testing and picking**: Add regression tests for every discovered defect.
+- **D2349** — For **Selection, hit testing and picking**: Use property-based tests for invariants that span broad input ranges.
+- **D2350** — For **Selection, hit testing and picking**: Test exact boundary cases rather than relying only on random examples.
+- **D2351** — For **Selection, hit testing and picking**: Test invalid inputs as deliberately as valid inputs.
+- **D2352** — For **Selection, hit testing and picking**: Test non-default configuration and origin settings.
+- **D2353** — For **Selection, hit testing and picking**: Test very large inputs without converting them to unsafe numeric types.
+- **D2354** — For **Selection, hit testing and picking**: Test the smallest supported runtime and the current supported runtime.
+- **D2355** — For **Selection, hit testing and picking**: Keep test fixtures independent from production implementation details.
+- **D2356** — For **Selection, hit testing and picking**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D2357** — For **Selection, hit testing and picking**: Make the test command reproducible in local development and continuous integration.
+- **D2358** — For **Selection, hit testing and picking**: Keep the subsystem usable when optional network services are unavailable.
+- **D2359** — For **Selection, hit testing and picking**: Do not require an account or external service for core offline mathematics.
+- **D2360** — For **Selection, hit testing and picking**: Treat network responses as untrusted data and validate them before use.
+- **D2361** — For **Selection, hit testing and picking**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D2362** — For **Selection, hit testing and picking**: Never retry a non-idempotent action without an idempotency strategy.
+- **D2363** — For **Selection, hit testing and picking**: Do not send private user research or saved work to external services by default.
+- **D2364** — For **Selection, hit testing and picking**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D2365** — For **Selection, hit testing and picking**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D2366** — For **Selection, hit testing and picking**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D2367** — For **Selection, hit testing and picking**: Use least-privilege permissions for any connected service.
+- **D2368** — For **Selection, hit testing and picking**: Escape untrusted text before inserting it into a document or user interface.
+- **D2369** — For **Selection, hit testing and picking**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D2370** — For **Selection, hit testing and picking**: Keep data retention and cleanup rules explicit.
+- **D2371** — For **Selection, hit testing and picking**: Use accessible names for interactive controls.
+- **D2372** — For **Selection, hit testing and picking**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D2373** — For **Selection, hit testing and picking**: Show keyboard focus clearly without relying on colour alone.
+- **D2374** — For **Selection, hit testing and picking**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D2375** — For **Selection, hit testing and picking**: Respect reduced-motion preferences for nonessential animation.
+- **D2376** — For **Selection, hit testing and picking**: Maintain readable contrast across the supported themes.
+- **D2377** — For **Selection, hit testing and picking**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D2378** — For **Selection, hit testing and picking**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D2379** — For **Selection, hit testing and picking**: Keep controls large enough for reliable touch interaction.
+- **D2380** — For **Selection, hit testing and picking**: Do not let overlays permanently obscure essential navigation or status.
+- **D2381** — For **Selection, hit testing and picking**: Preserve user context when opening and closing detail panels.
+- **D2382** — For **Selection, hit testing and picking**: Keep selection state separate from hover state.
+- **D2383** — For **Selection, hit testing and picking**: Keep focus state separate from mathematical classification.
+- **D2384** — For **Selection, hit testing and picking**: Make hit regions forgiving without changing the true underlying geometry.
+- **D2385** — For **Selection, hit testing and picking**: Ensure zoom and camera changes do not change mathematical identity.
+- **D2386** — For **Selection, hit testing and picking**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D2387** — For **Selection, hit testing and picking**: Keep visual effects subordinate to the information they explain.
+- **D2388** — For **Selection, hit testing and picking**: Use animation only when it communicates a meaningful state transition.
+- **D2389** — For **Selection, hit testing and picking**: Provide a static or reduced-motion representation of animated information.
+- **D2390** — For **Selection, hit testing and picking**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D2391** — For **Selection, hit testing and picking**: Keep visual legends and scales consistent across related views.
+- **D2392** — For **Selection, hit testing and picking**: Make every visual encoding traceable to a documented data field.
+- **D2393** — For **Selection, hit testing and picking**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D2394** — For **Selection, hit testing and picking**: Keep saved records independent from transient interface state.
+- **D2395** — For **Selection, hit testing and picking**: Make export formats documented, versioned, and round-trip testable.
+- **D2396** — For **Selection, hit testing and picking**: Include enough metadata in exports to reproduce the displayed result.
+- **D2397** — For **Selection, hit testing and picking**: Do not silently overwrite a user's saved work.
+- **D2398** — For **Selection, hit testing and picking**: Provide explicit conflict handling when two versions of a record differ.
+- **D2399** — For **Selection, hit testing and picking**: Keep reference data separate from user-created data.
+- **D2400** — For **Selection, hit testing and picking**: Record the source and retrieval date for external reference datasets.
+
+## 25. Zoom, pan and rotation controls
+
+- **D2401** — For **Zoom, pan and rotation controls**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D2402** — For **Zoom, pan and rotation controls**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D2403** — For **Zoom, pan and rotation controls**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D2404** — For **Zoom, pan and rotation controls**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D2405** — For **Zoom, pan and rotation controls**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D2406** — For **Zoom, pan and rotation controls**: Document the invariant that must remain true before and after every operation.
+- **D2407** — For **Zoom, pan and rotation controls**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D2408** — For **Zoom, pan and rotation controls**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D2409** — For **Zoom, pan and rotation controls**: Never infer a mathematical result from a visual pattern or colour.
+- **D2410** — For **Zoom, pan and rotation controls**: Separate computation from presentation so the result can be tested without a user interface.
+- **D2411** — For **Zoom, pan and rotation controls**: Give every public operation a stable, documented input and output contract.
+- **D2412** — For **Zoom, pan and rotation controls**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D2413** — For **Zoom, pan and rotation controls**: Validate configuration at the point it enters the subsystem.
+- **D2414** — For **Zoom, pan and rotation controls**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D2415** — For **Zoom, pan and rotation controls**: Make ordering rules explicit and independent of object iteration order.
+- **D2416** — For **Zoom, pan and rotation controls**: Define how the subsystem behaves when its input is empty.
+- **D2417** — For **Zoom, pan and rotation controls**: Define how the subsystem behaves when only one valid item exists.
+- **D2418** — For **Zoom, pan and rotation controls**: Preserve source precision and provenance when values move between layers.
+- **D2419** — For **Zoom, pan and rotation controls**: Never silently truncate a value, collection, or computation.
+- **D2420** — For **Zoom, pan and rotation controls**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D2421** — For **Zoom, pan and rotation controls**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D2422** — For **Zoom, pan and rotation controls**: Expose a concise explanation of why an operation succeeded or failed.
+- **D2423** — For **Zoom, pan and rotation controls**: Return structured errors that can be handled without parsing human-readable messages.
+- **D2424** — For **Zoom, pan and rotation controls**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D2425** — For **Zoom, pan and rotation controls**: Keep recovery paths available after a recoverable error.
+- **D2426** — For **Zoom, pan and rotation controls**: Make expensive operations cancellable when cancellation is meaningful.
+- **D2427** — For **Zoom, pan and rotation controls**: Do not publish partial output as a completed result.
+- **D2428** — For **Zoom, pan and rotation controls**: Mark provisional results and show what remains to be verified.
+- **D2429** — For **Zoom, pan and rotation controls**: Attach a version to persistent records whose interpretation may change.
+- **D2430** — For **Zoom, pan and rotation controls**: Validate imported or externally supplied records against a schema before use.
+- **D2431** — For **Zoom, pan and rotation controls**: Keep derived values reproducible from their canonical inputs.
+- **D2432** — For **Zoom, pan and rotation controls**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D2433** — For **Zoom, pan and rotation controls**: Cache only when the cache key includes every input that affects the result.
+- **D2434** — For **Zoom, pan and rotation controls**: Invalidate cached results whenever a dependency changes.
+- **D2435** — For **Zoom, pan and rotation controls**: Bound cache size and define an eviction policy.
+- **D2436** — For **Zoom, pan and rotation controls**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D2437** — For **Zoom, pan and rotation controls**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D2438** — For **Zoom, pan and rotation controls**: Keep long-running work off the main interaction thread.
+- **D2439** — For **Zoom, pan and rotation controls**: Report progress in units that correspond to actual completed work.
+- **D2440** — For **Zoom, pan and rotation controls**: Make progress monotonic unless a restart is explicitly announced.
+- **D2441** — For **Zoom, pan and rotation controls**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D2442** — For **Zoom, pan and rotation controls**: Validate checkpoint integrity before resuming a task.
+- **D2443** — For **Zoom, pan and rotation controls**: Ensure cancellation leaves persistent state consistent.
+- **D2444** — For **Zoom, pan and rotation controls**: Use deterministic seeds for any algorithm that includes randomness.
+- **D2445** — For **Zoom, pan and rotation controls**: Record algorithm name and version when results depend on implementation details.
+- **D2446** — For **Zoom, pan and rotation controls**: Cross-check critical calculations with an independent implementation or identity.
+- **D2447** — For **Zoom, pan and rotation controls**: Include known-answer test vectors for canonical cases.
+- **D2448** — For **Zoom, pan and rotation controls**: Add regression tests for every discovered defect.
+- **D2449** — For **Zoom, pan and rotation controls**: Use property-based tests for invariants that span broad input ranges.
+- **D2450** — For **Zoom, pan and rotation controls**: Test exact boundary cases rather than relying only on random examples.
+- **D2451** — For **Zoom, pan and rotation controls**: Test invalid inputs as deliberately as valid inputs.
+- **D2452** — For **Zoom, pan and rotation controls**: Test non-default configuration and origin settings.
+- **D2453** — For **Zoom, pan and rotation controls**: Test very large inputs without converting them to unsafe numeric types.
+- **D2454** — For **Zoom, pan and rotation controls**: Test the smallest supported runtime and the current supported runtime.
+- **D2455** — For **Zoom, pan and rotation controls**: Keep test fixtures independent from production implementation details.
+- **D2456** — For **Zoom, pan and rotation controls**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D2457** — For **Zoom, pan and rotation controls**: Make the test command reproducible in local development and continuous integration.
+- **D2458** — For **Zoom, pan and rotation controls**: Keep the subsystem usable when optional network services are unavailable.
+- **D2459** — For **Zoom, pan and rotation controls**: Do not require an account or external service for core offline mathematics.
+- **D2460** — For **Zoom, pan and rotation controls**: Treat network responses as untrusted data and validate them before use.
+- **D2461** — For **Zoom, pan and rotation controls**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D2462** — For **Zoom, pan and rotation controls**: Never retry a non-idempotent action without an idempotency strategy.
+- **D2463** — For **Zoom, pan and rotation controls**: Do not send private user research or saved work to external services by default.
+- **D2464** — For **Zoom, pan and rotation controls**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D2465** — For **Zoom, pan and rotation controls**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D2466** — For **Zoom, pan and rotation controls**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D2467** — For **Zoom, pan and rotation controls**: Use least-privilege permissions for any connected service.
+- **D2468** — For **Zoom, pan and rotation controls**: Escape untrusted text before inserting it into a document or user interface.
+- **D2469** — For **Zoom, pan and rotation controls**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D2470** — For **Zoom, pan and rotation controls**: Keep data retention and cleanup rules explicit.
+- **D2471** — For **Zoom, pan and rotation controls**: Use accessible names for interactive controls.
+- **D2472** — For **Zoom, pan and rotation controls**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D2473** — For **Zoom, pan and rotation controls**: Show keyboard focus clearly without relying on colour alone.
+- **D2474** — For **Zoom, pan and rotation controls**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D2475** — For **Zoom, pan and rotation controls**: Respect reduced-motion preferences for nonessential animation.
+- **D2476** — For **Zoom, pan and rotation controls**: Maintain readable contrast across the supported themes.
+- **D2477** — For **Zoom, pan and rotation controls**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D2478** — For **Zoom, pan and rotation controls**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D2479** — For **Zoom, pan and rotation controls**: Keep controls large enough for reliable touch interaction.
+- **D2480** — For **Zoom, pan and rotation controls**: Do not let overlays permanently obscure essential navigation or status.
+- **D2481** — For **Zoom, pan and rotation controls**: Preserve user context when opening and closing detail panels.
+- **D2482** — For **Zoom, pan and rotation controls**: Keep selection state separate from hover state.
+- **D2483** — For **Zoom, pan and rotation controls**: Keep focus state separate from mathematical classification.
+- **D2484** — For **Zoom, pan and rotation controls**: Make hit regions forgiving without changing the true underlying geometry.
+- **D2485** — For **Zoom, pan and rotation controls**: Ensure zoom and camera changes do not change mathematical identity.
+- **D2486** — For **Zoom, pan and rotation controls**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D2487** — For **Zoom, pan and rotation controls**: Keep visual effects subordinate to the information they explain.
+- **D2488** — For **Zoom, pan and rotation controls**: Use animation only when it communicates a meaningful state transition.
+- **D2489** — For **Zoom, pan and rotation controls**: Provide a static or reduced-motion representation of animated information.
+- **D2490** — For **Zoom, pan and rotation controls**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D2491** — For **Zoom, pan and rotation controls**: Keep visual legends and scales consistent across related views.
+- **D2492** — For **Zoom, pan and rotation controls**: Make every visual encoding traceable to a documented data field.
+- **D2493** — For **Zoom, pan and rotation controls**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D2494** — For **Zoom, pan and rotation controls**: Keep saved records independent from transient interface state.
+- **D2495** — For **Zoom, pan and rotation controls**: Make export formats documented, versioned, and round-trip testable.
+- **D2496** — For **Zoom, pan and rotation controls**: Include enough metadata in exports to reproduce the displayed result.
+- **D2497** — For **Zoom, pan and rotation controls**: Do not silently overwrite a user's saved work.
+- **D2498** — For **Zoom, pan and rotation controls**: Provide explicit conflict handling when two versions of a record differ.
+- **D2499** — For **Zoom, pan and rotation controls**: Keep reference data separate from user-created data.
+- **D2500** — For **Zoom, pan and rotation controls**: Record the source and retrieval date for external reference datasets.
+
+## 26. Mersenne marker and scale lens
+
+- **D2501** — For **Mersenne marker and scale lens**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D2502** — For **Mersenne marker and scale lens**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D2503** — For **Mersenne marker and scale lens**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D2504** — For **Mersenne marker and scale lens**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D2505** — For **Mersenne marker and scale lens**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D2506** — For **Mersenne marker and scale lens**: Document the invariant that must remain true before and after every operation.
+- **D2507** — For **Mersenne marker and scale lens**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D2508** — For **Mersenne marker and scale lens**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D2509** — For **Mersenne marker and scale lens**: Never infer a mathematical result from a visual pattern or colour.
+- **D2510** — For **Mersenne marker and scale lens**: Separate computation from presentation so the result can be tested without a user interface.
+- **D2511** — For **Mersenne marker and scale lens**: Give every public operation a stable, documented input and output contract.
+- **D2512** — For **Mersenne marker and scale lens**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D2513** — For **Mersenne marker and scale lens**: Validate configuration at the point it enters the subsystem.
+- **D2514** — For **Mersenne marker and scale lens**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D2515** — For **Mersenne marker and scale lens**: Make ordering rules explicit and independent of object iteration order.
+- **D2516** — For **Mersenne marker and scale lens**: Define how the subsystem behaves when its input is empty.
+- **D2517** — For **Mersenne marker and scale lens**: Define how the subsystem behaves when only one valid item exists.
+- **D2518** — For **Mersenne marker and scale lens**: Preserve source precision and provenance when values move between layers.
+- **D2519** — For **Mersenne marker and scale lens**: Never silently truncate a value, collection, or computation.
+- **D2520** — For **Mersenne marker and scale lens**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D2521** — For **Mersenne marker and scale lens**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D2522** — For **Mersenne marker and scale lens**: Expose a concise explanation of why an operation succeeded or failed.
+- **D2523** — For **Mersenne marker and scale lens**: Return structured errors that can be handled without parsing human-readable messages.
+- **D2524** — For **Mersenne marker and scale lens**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D2525** — For **Mersenne marker and scale lens**: Keep recovery paths available after a recoverable error.
+- **D2526** — For **Mersenne marker and scale lens**: Make expensive operations cancellable when cancellation is meaningful.
+- **D2527** — For **Mersenne marker and scale lens**: Do not publish partial output as a completed result.
+- **D2528** — For **Mersenne marker and scale lens**: Mark provisional results and show what remains to be verified.
+- **D2529** — For **Mersenne marker and scale lens**: Attach a version to persistent records whose interpretation may change.
+- **D2530** — For **Mersenne marker and scale lens**: Validate imported or externally supplied records against a schema before use.
+- **D2531** — For **Mersenne marker and scale lens**: Keep derived values reproducible from their canonical inputs.
+- **D2532** — For **Mersenne marker and scale lens**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D2533** — For **Mersenne marker and scale lens**: Cache only when the cache key includes every input that affects the result.
+- **D2534** — For **Mersenne marker and scale lens**: Invalidate cached results whenever a dependency changes.
+- **D2535** — For **Mersenne marker and scale lens**: Bound cache size and define an eviction policy.
+- **D2536** — For **Mersenne marker and scale lens**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D2537** — For **Mersenne marker and scale lens**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D2538** — For **Mersenne marker and scale lens**: Keep long-running work off the main interaction thread.
+- **D2539** — For **Mersenne marker and scale lens**: Report progress in units that correspond to actual completed work.
+- **D2540** — For **Mersenne marker and scale lens**: Make progress monotonic unless a restart is explicitly announced.
+- **D2541** — For **Mersenne marker and scale lens**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D2542** — For **Mersenne marker and scale lens**: Validate checkpoint integrity before resuming a task.
+- **D2543** — For **Mersenne marker and scale lens**: Ensure cancellation leaves persistent state consistent.
+- **D2544** — For **Mersenne marker and scale lens**: Use deterministic seeds for any algorithm that includes randomness.
+- **D2545** — For **Mersenne marker and scale lens**: Record algorithm name and version when results depend on implementation details.
+- **D2546** — For **Mersenne marker and scale lens**: Cross-check critical calculations with an independent implementation or identity.
+- **D2547** — For **Mersenne marker and scale lens**: Include known-answer test vectors for canonical cases.
+- **D2548** — For **Mersenne marker and scale lens**: Add regression tests for every discovered defect.
+- **D2549** — For **Mersenne marker and scale lens**: Use property-based tests for invariants that span broad input ranges.
+- **D2550** — For **Mersenne marker and scale lens**: Test exact boundary cases rather than relying only on random examples.
+- **D2551** — For **Mersenne marker and scale lens**: Test invalid inputs as deliberately as valid inputs.
+- **D2552** — For **Mersenne marker and scale lens**: Test non-default configuration and origin settings.
+- **D2553** — For **Mersenne marker and scale lens**: Test very large inputs without converting them to unsafe numeric types.
+- **D2554** — For **Mersenne marker and scale lens**: Test the smallest supported runtime and the current supported runtime.
+- **D2555** — For **Mersenne marker and scale lens**: Keep test fixtures independent from production implementation details.
+- **D2556** — For **Mersenne marker and scale lens**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D2557** — For **Mersenne marker and scale lens**: Make the test command reproducible in local development and continuous integration.
+- **D2558** — For **Mersenne marker and scale lens**: Keep the subsystem usable when optional network services are unavailable.
+- **D2559** — For **Mersenne marker and scale lens**: Do not require an account or external service for core offline mathematics.
+- **D2560** — For **Mersenne marker and scale lens**: Treat network responses as untrusted data and validate them before use.
+- **D2561** — For **Mersenne marker and scale lens**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D2562** — For **Mersenne marker and scale lens**: Never retry a non-idempotent action without an idempotency strategy.
+- **D2563** — For **Mersenne marker and scale lens**: Do not send private user research or saved work to external services by default.
+- **D2564** — For **Mersenne marker and scale lens**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D2565** — For **Mersenne marker and scale lens**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D2566** — For **Mersenne marker and scale lens**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D2567** — For **Mersenne marker and scale lens**: Use least-privilege permissions for any connected service.
+- **D2568** — For **Mersenne marker and scale lens**: Escape untrusted text before inserting it into a document or user interface.
+- **D2569** — For **Mersenne marker and scale lens**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D2570** — For **Mersenne marker and scale lens**: Keep data retention and cleanup rules explicit.
+- **D2571** — For **Mersenne marker and scale lens**: Use accessible names for interactive controls.
+- **D2572** — For **Mersenne marker and scale lens**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D2573** — For **Mersenne marker and scale lens**: Show keyboard focus clearly without relying on colour alone.
+- **D2574** — For **Mersenne marker and scale lens**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D2575** — For **Mersenne marker and scale lens**: Respect reduced-motion preferences for nonessential animation.
+- **D2576** — For **Mersenne marker and scale lens**: Maintain readable contrast across the supported themes.
+- **D2577** — For **Mersenne marker and scale lens**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D2578** — For **Mersenne marker and scale lens**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D2579** — For **Mersenne marker and scale lens**: Keep controls large enough for reliable touch interaction.
+- **D2580** — For **Mersenne marker and scale lens**: Do not let overlays permanently obscure essential navigation or status.
+- **D2581** — For **Mersenne marker and scale lens**: Preserve user context when opening and closing detail panels.
+- **D2582** — For **Mersenne marker and scale lens**: Keep selection state separate from hover state.
+- **D2583** — For **Mersenne marker and scale lens**: Keep focus state separate from mathematical classification.
+- **D2584** — For **Mersenne marker and scale lens**: Make hit regions forgiving without changing the true underlying geometry.
+- **D2585** — For **Mersenne marker and scale lens**: Ensure zoom and camera changes do not change mathematical identity.
+- **D2586** — For **Mersenne marker and scale lens**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D2587** — For **Mersenne marker and scale lens**: Keep visual effects subordinate to the information they explain.
+- **D2588** — For **Mersenne marker and scale lens**: Use animation only when it communicates a meaningful state transition.
+- **D2589** — For **Mersenne marker and scale lens**: Provide a static or reduced-motion representation of animated information.
+- **D2590** — For **Mersenne marker and scale lens**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D2591** — For **Mersenne marker and scale lens**: Keep visual legends and scales consistent across related views.
+- **D2592** — For **Mersenne marker and scale lens**: Make every visual encoding traceable to a documented data field.
+- **D2593** — For **Mersenne marker and scale lens**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D2594** — For **Mersenne marker and scale lens**: Keep saved records independent from transient interface state.
+- **D2595** — For **Mersenne marker and scale lens**: Make export formats documented, versioned, and round-trip testable.
+- **D2596** — For **Mersenne marker and scale lens**: Include enough metadata in exports to reproduce the displayed result.
+- **D2597** — For **Mersenne marker and scale lens**: Do not silently overwrite a user's saved work.
+- **D2598** — For **Mersenne marker and scale lens**: Provide explicit conflict handling when two versions of a record differ.
+- **D2599** — For **Mersenne marker and scale lens**: Keep reference data separate from user-created data.
+- **D2600** — For **Mersenne marker and scale lens**: Record the source and retrieval date for external reference datasets.
+
+## 27. Number detail and inspector panels
+
+- **D2601** — For **Number detail and inspector panels**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D2602** — For **Number detail and inspector panels**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D2603** — For **Number detail and inspector panels**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D2604** — For **Number detail and inspector panels**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D2605** — For **Number detail and inspector panels**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D2606** — For **Number detail and inspector panels**: Document the invariant that must remain true before and after every operation.
+- **D2607** — For **Number detail and inspector panels**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D2608** — For **Number detail and inspector panels**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D2609** — For **Number detail and inspector panels**: Never infer a mathematical result from a visual pattern or colour.
+- **D2610** — For **Number detail and inspector panels**: Separate computation from presentation so the result can be tested without a user interface.
+- **D2611** — For **Number detail and inspector panels**: Give every public operation a stable, documented input and output contract.
+- **D2612** — For **Number detail and inspector panels**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D2613** — For **Number detail and inspector panels**: Validate configuration at the point it enters the subsystem.
+- **D2614** — For **Number detail and inspector panels**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D2615** — For **Number detail and inspector panels**: Make ordering rules explicit and independent of object iteration order.
+- **D2616** — For **Number detail and inspector panels**: Define how the subsystem behaves when its input is empty.
+- **D2617** — For **Number detail and inspector panels**: Define how the subsystem behaves when only one valid item exists.
+- **D2618** — For **Number detail and inspector panels**: Preserve source precision and provenance when values move between layers.
+- **D2619** — For **Number detail and inspector panels**: Never silently truncate a value, collection, or computation.
+- **D2620** — For **Number detail and inspector panels**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D2621** — For **Number detail and inspector panels**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D2622** — For **Number detail and inspector panels**: Expose a concise explanation of why an operation succeeded or failed.
+- **D2623** — For **Number detail and inspector panels**: Return structured errors that can be handled without parsing human-readable messages.
+- **D2624** — For **Number detail and inspector panels**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D2625** — For **Number detail and inspector panels**: Keep recovery paths available after a recoverable error.
+- **D2626** — For **Number detail and inspector panels**: Make expensive operations cancellable when cancellation is meaningful.
+- **D2627** — For **Number detail and inspector panels**: Do not publish partial output as a completed result.
+- **D2628** — For **Number detail and inspector panels**: Mark provisional results and show what remains to be verified.
+- **D2629** — For **Number detail and inspector panels**: Attach a version to persistent records whose interpretation may change.
+- **D2630** — For **Number detail and inspector panels**: Validate imported or externally supplied records against a schema before use.
+- **D2631** — For **Number detail and inspector panels**: Keep derived values reproducible from their canonical inputs.
+- **D2632** — For **Number detail and inspector panels**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D2633** — For **Number detail and inspector panels**: Cache only when the cache key includes every input that affects the result.
+- **D2634** — For **Number detail and inspector panels**: Invalidate cached results whenever a dependency changes.
+- **D2635** — For **Number detail and inspector panels**: Bound cache size and define an eviction policy.
+- **D2636** — For **Number detail and inspector panels**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D2637** — For **Number detail and inspector panels**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D2638** — For **Number detail and inspector panels**: Keep long-running work off the main interaction thread.
+- **D2639** — For **Number detail and inspector panels**: Report progress in units that correspond to actual completed work.
+- **D2640** — For **Number detail and inspector panels**: Make progress monotonic unless a restart is explicitly announced.
+- **D2641** — For **Number detail and inspector panels**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D2642** — For **Number detail and inspector panels**: Validate checkpoint integrity before resuming a task.
+- **D2643** — For **Number detail and inspector panels**: Ensure cancellation leaves persistent state consistent.
+- **D2644** — For **Number detail and inspector panels**: Use deterministic seeds for any algorithm that includes randomness.
+- **D2645** — For **Number detail and inspector panels**: Record algorithm name and version when results depend on implementation details.
+- **D2646** — For **Number detail and inspector panels**: Cross-check critical calculations with an independent implementation or identity.
+- **D2647** — For **Number detail and inspector panels**: Include known-answer test vectors for canonical cases.
+- **D2648** — For **Number detail and inspector panels**: Add regression tests for every discovered defect.
+- **D2649** — For **Number detail and inspector panels**: Use property-based tests for invariants that span broad input ranges.
+- **D2650** — For **Number detail and inspector panels**: Test exact boundary cases rather than relying only on random examples.
+- **D2651** — For **Number detail and inspector panels**: Test invalid inputs as deliberately as valid inputs.
+- **D2652** — For **Number detail and inspector panels**: Test non-default configuration and origin settings.
+- **D2653** — For **Number detail and inspector panels**: Test very large inputs without converting them to unsafe numeric types.
+- **D2654** — For **Number detail and inspector panels**: Test the smallest supported runtime and the current supported runtime.
+- **D2655** — For **Number detail and inspector panels**: Keep test fixtures independent from production implementation details.
+- **D2656** — For **Number detail and inspector panels**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D2657** — For **Number detail and inspector panels**: Make the test command reproducible in local development and continuous integration.
+- **D2658** — For **Number detail and inspector panels**: Keep the subsystem usable when optional network services are unavailable.
+- **D2659** — For **Number detail and inspector panels**: Do not require an account or external service for core offline mathematics.
+- **D2660** — For **Number detail and inspector panels**: Treat network responses as untrusted data and validate them before use.
+- **D2661** — For **Number detail and inspector panels**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D2662** — For **Number detail and inspector panels**: Never retry a non-idempotent action without an idempotency strategy.
+- **D2663** — For **Number detail and inspector panels**: Do not send private user research or saved work to external services by default.
+- **D2664** — For **Number detail and inspector panels**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D2665** — For **Number detail and inspector panels**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D2666** — For **Number detail and inspector panels**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D2667** — For **Number detail and inspector panels**: Use least-privilege permissions for any connected service.
+- **D2668** — For **Number detail and inspector panels**: Escape untrusted text before inserting it into a document or user interface.
+- **D2669** — For **Number detail and inspector panels**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D2670** — For **Number detail and inspector panels**: Keep data retention and cleanup rules explicit.
+- **D2671** — For **Number detail and inspector panels**: Use accessible names for interactive controls.
+- **D2672** — For **Number detail and inspector panels**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D2673** — For **Number detail and inspector panels**: Show keyboard focus clearly without relying on colour alone.
+- **D2674** — For **Number detail and inspector panels**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D2675** — For **Number detail and inspector panels**: Respect reduced-motion preferences for nonessential animation.
+- **D2676** — For **Number detail and inspector panels**: Maintain readable contrast across the supported themes.
+- **D2677** — For **Number detail and inspector panels**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D2678** — For **Number detail and inspector panels**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D2679** — For **Number detail and inspector panels**: Keep controls large enough for reliable touch interaction.
+- **D2680** — For **Number detail and inspector panels**: Do not let overlays permanently obscure essential navigation or status.
+- **D2681** — For **Number detail and inspector panels**: Preserve user context when opening and closing detail panels.
+- **D2682** — For **Number detail and inspector panels**: Keep selection state separate from hover state.
+- **D2683** — For **Number detail and inspector panels**: Keep focus state separate from mathematical classification.
+- **D2684** — For **Number detail and inspector panels**: Make hit regions forgiving without changing the true underlying geometry.
+- **D2685** — For **Number detail and inspector panels**: Ensure zoom and camera changes do not change mathematical identity.
+- **D2686** — For **Number detail and inspector panels**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D2687** — For **Number detail and inspector panels**: Keep visual effects subordinate to the information they explain.
+- **D2688** — For **Number detail and inspector panels**: Use animation only when it communicates a meaningful state transition.
+- **D2689** — For **Number detail and inspector panels**: Provide a static or reduced-motion representation of animated information.
+- **D2690** — For **Number detail and inspector panels**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D2691** — For **Number detail and inspector panels**: Keep visual legends and scales consistent across related views.
+- **D2692** — For **Number detail and inspector panels**: Make every visual encoding traceable to a documented data field.
+- **D2693** — For **Number detail and inspector panels**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D2694** — For **Number detail and inspector panels**: Keep saved records independent from transient interface state.
+- **D2695** — For **Number detail and inspector panels**: Make export formats documented, versioned, and round-trip testable.
+- **D2696** — For **Number detail and inspector panels**: Include enough metadata in exports to reproduce the displayed result.
+- **D2697** — For **Number detail and inspector panels**: Do not silently overwrite a user's saved work.
+- **D2698** — For **Number detail and inspector panels**: Provide explicit conflict handling when two versions of a record differ.
+- **D2699** — For **Number detail and inspector panels**: Keep reference data separate from user-created data.
+- **D2700** — For **Number detail and inspector panels**: Record the source and retrieval date for external reference datasets.
+
+## 28. Cross-highlighting and relationship graph
+
+- **D2701** — For **Cross-highlighting and relationship graph**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D2702** — For **Cross-highlighting and relationship graph**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D2703** — For **Cross-highlighting and relationship graph**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D2704** — For **Cross-highlighting and relationship graph**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D2705** — For **Cross-highlighting and relationship graph**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D2706** — For **Cross-highlighting and relationship graph**: Document the invariant that must remain true before and after every operation.
+- **D2707** — For **Cross-highlighting and relationship graph**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D2708** — For **Cross-highlighting and relationship graph**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D2709** — For **Cross-highlighting and relationship graph**: Never infer a mathematical result from a visual pattern or colour.
+- **D2710** — For **Cross-highlighting and relationship graph**: Separate computation from presentation so the result can be tested without a user interface.
+- **D2711** — For **Cross-highlighting and relationship graph**: Give every public operation a stable, documented input and output contract.
+- **D2712** — For **Cross-highlighting and relationship graph**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D2713** — For **Cross-highlighting and relationship graph**: Validate configuration at the point it enters the subsystem.
+- **D2714** — For **Cross-highlighting and relationship graph**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D2715** — For **Cross-highlighting and relationship graph**: Make ordering rules explicit and independent of object iteration order.
+- **D2716** — For **Cross-highlighting and relationship graph**: Define how the subsystem behaves when its input is empty.
+- **D2717** — For **Cross-highlighting and relationship graph**: Define how the subsystem behaves when only one valid item exists.
+- **D2718** — For **Cross-highlighting and relationship graph**: Preserve source precision and provenance when values move between layers.
+- **D2719** — For **Cross-highlighting and relationship graph**: Never silently truncate a value, collection, or computation.
+- **D2720** — For **Cross-highlighting and relationship graph**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D2721** — For **Cross-highlighting and relationship graph**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D2722** — For **Cross-highlighting and relationship graph**: Expose a concise explanation of why an operation succeeded or failed.
+- **D2723** — For **Cross-highlighting and relationship graph**: Return structured errors that can be handled without parsing human-readable messages.
+- **D2724** — For **Cross-highlighting and relationship graph**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D2725** — For **Cross-highlighting and relationship graph**: Keep recovery paths available after a recoverable error.
+- **D2726** — For **Cross-highlighting and relationship graph**: Make expensive operations cancellable when cancellation is meaningful.
+- **D2727** — For **Cross-highlighting and relationship graph**: Do not publish partial output as a completed result.
+- **D2728** — For **Cross-highlighting and relationship graph**: Mark provisional results and show what remains to be verified.
+- **D2729** — For **Cross-highlighting and relationship graph**: Attach a version to persistent records whose interpretation may change.
+- **D2730** — For **Cross-highlighting and relationship graph**: Validate imported or externally supplied records against a schema before use.
+- **D2731** — For **Cross-highlighting and relationship graph**: Keep derived values reproducible from their canonical inputs.
+- **D2732** — For **Cross-highlighting and relationship graph**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D2733** — For **Cross-highlighting and relationship graph**: Cache only when the cache key includes every input that affects the result.
+- **D2734** — For **Cross-highlighting and relationship graph**: Invalidate cached results whenever a dependency changes.
+- **D2735** — For **Cross-highlighting and relationship graph**: Bound cache size and define an eviction policy.
+- **D2736** — For **Cross-highlighting and relationship graph**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D2737** — For **Cross-highlighting and relationship graph**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D2738** — For **Cross-highlighting and relationship graph**: Keep long-running work off the main interaction thread.
+- **D2739** — For **Cross-highlighting and relationship graph**: Report progress in units that correspond to actual completed work.
+- **D2740** — For **Cross-highlighting and relationship graph**: Make progress monotonic unless a restart is explicitly announced.
+- **D2741** — For **Cross-highlighting and relationship graph**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D2742** — For **Cross-highlighting and relationship graph**: Validate checkpoint integrity before resuming a task.
+- **D2743** — For **Cross-highlighting and relationship graph**: Ensure cancellation leaves persistent state consistent.
+- **D2744** — For **Cross-highlighting and relationship graph**: Use deterministic seeds for any algorithm that includes randomness.
+- **D2745** — For **Cross-highlighting and relationship graph**: Record algorithm name and version when results depend on implementation details.
+- **D2746** — For **Cross-highlighting and relationship graph**: Cross-check critical calculations with an independent implementation or identity.
+- **D2747** — For **Cross-highlighting and relationship graph**: Include known-answer test vectors for canonical cases.
+- **D2748** — For **Cross-highlighting and relationship graph**: Add regression tests for every discovered defect.
+- **D2749** — For **Cross-highlighting and relationship graph**: Use property-based tests for invariants that span broad input ranges.
+- **D2750** — For **Cross-highlighting and relationship graph**: Test exact boundary cases rather than relying only on random examples.
+- **D2751** — For **Cross-highlighting and relationship graph**: Test invalid inputs as deliberately as valid inputs.
+- **D2752** — For **Cross-highlighting and relationship graph**: Test non-default configuration and origin settings.
+- **D2753** — For **Cross-highlighting and relationship graph**: Test very large inputs without converting them to unsafe numeric types.
+- **D2754** — For **Cross-highlighting and relationship graph**: Test the smallest supported runtime and the current supported runtime.
+- **D2755** — For **Cross-highlighting and relationship graph**: Keep test fixtures independent from production implementation details.
+- **D2756** — For **Cross-highlighting and relationship graph**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D2757** — For **Cross-highlighting and relationship graph**: Make the test command reproducible in local development and continuous integration.
+- **D2758** — For **Cross-highlighting and relationship graph**: Keep the subsystem usable when optional network services are unavailable.
+- **D2759** — For **Cross-highlighting and relationship graph**: Do not require an account or external service for core offline mathematics.
+- **D2760** — For **Cross-highlighting and relationship graph**: Treat network responses as untrusted data and validate them before use.
+- **D2761** — For **Cross-highlighting and relationship graph**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D2762** — For **Cross-highlighting and relationship graph**: Never retry a non-idempotent action without an idempotency strategy.
+- **D2763** — For **Cross-highlighting and relationship graph**: Do not send private user research or saved work to external services by default.
+- **D2764** — For **Cross-highlighting and relationship graph**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D2765** — For **Cross-highlighting and relationship graph**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D2766** — For **Cross-highlighting and relationship graph**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D2767** — For **Cross-highlighting and relationship graph**: Use least-privilege permissions for any connected service.
+- **D2768** — For **Cross-highlighting and relationship graph**: Escape untrusted text before inserting it into a document or user interface.
+- **D2769** — For **Cross-highlighting and relationship graph**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D2770** — For **Cross-highlighting and relationship graph**: Keep data retention and cleanup rules explicit.
+- **D2771** — For **Cross-highlighting and relationship graph**: Use accessible names for interactive controls.
+- **D2772** — For **Cross-highlighting and relationship graph**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D2773** — For **Cross-highlighting and relationship graph**: Show keyboard focus clearly without relying on colour alone.
+- **D2774** — For **Cross-highlighting and relationship graph**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D2775** — For **Cross-highlighting and relationship graph**: Respect reduced-motion preferences for nonessential animation.
+- **D2776** — For **Cross-highlighting and relationship graph**: Maintain readable contrast across the supported themes.
+- **D2777** — For **Cross-highlighting and relationship graph**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D2778** — For **Cross-highlighting and relationship graph**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D2779** — For **Cross-highlighting and relationship graph**: Keep controls large enough for reliable touch interaction.
+- **D2780** — For **Cross-highlighting and relationship graph**: Do not let overlays permanently obscure essential navigation or status.
+- **D2781** — For **Cross-highlighting and relationship graph**: Preserve user context when opening and closing detail panels.
+- **D2782** — For **Cross-highlighting and relationship graph**: Keep selection state separate from hover state.
+- **D2783** — For **Cross-highlighting and relationship graph**: Keep focus state separate from mathematical classification.
+- **D2784** — For **Cross-highlighting and relationship graph**: Make hit regions forgiving without changing the true underlying geometry.
+- **D2785** — For **Cross-highlighting and relationship graph**: Ensure zoom and camera changes do not change mathematical identity.
+- **D2786** — For **Cross-highlighting and relationship graph**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D2787** — For **Cross-highlighting and relationship graph**: Keep visual effects subordinate to the information they explain.
+- **D2788** — For **Cross-highlighting and relationship graph**: Use animation only when it communicates a meaningful state transition.
+- **D2789** — For **Cross-highlighting and relationship graph**: Provide a static or reduced-motion representation of animated information.
+- **D2790** — For **Cross-highlighting and relationship graph**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D2791** — For **Cross-highlighting and relationship graph**: Keep visual legends and scales consistent across related views.
+- **D2792** — For **Cross-highlighting and relationship graph**: Make every visual encoding traceable to a documented data field.
+- **D2793** — For **Cross-highlighting and relationship graph**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D2794** — For **Cross-highlighting and relationship graph**: Keep saved records independent from transient interface state.
+- **D2795** — For **Cross-highlighting and relationship graph**: Make export formats documented, versioned, and round-trip testable.
+- **D2796** — For **Cross-highlighting and relationship graph**: Include enough metadata in exports to reproduce the displayed result.
+- **D2797** — For **Cross-highlighting and relationship graph**: Do not silently overwrite a user's saved work.
+- **D2798** — For **Cross-highlighting and relationship graph**: Provide explicit conflict handling when two versions of a record differ.
+- **D2799** — For **Cross-highlighting and relationship graph**: Keep reference data separate from user-created data.
+- **D2800** — For **Cross-highlighting and relationship graph**: Record the source and retrieval date for external reference datasets.
+
+## 29. Navigation, search and address lookup
+
+- **D2801** — For **Navigation, search and address lookup**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D2802** — For **Navigation, search and address lookup**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D2803** — For **Navigation, search and address lookup**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D2804** — For **Navigation, search and address lookup**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D2805** — For **Navigation, search and address lookup**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D2806** — For **Navigation, search and address lookup**: Document the invariant that must remain true before and after every operation.
+- **D2807** — For **Navigation, search and address lookup**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D2808** — For **Navigation, search and address lookup**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D2809** — For **Navigation, search and address lookup**: Never infer a mathematical result from a visual pattern or colour.
+- **D2810** — For **Navigation, search and address lookup**: Separate computation from presentation so the result can be tested without a user interface.
+- **D2811** — For **Navigation, search and address lookup**: Give every public operation a stable, documented input and output contract.
+- **D2812** — For **Navigation, search and address lookup**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D2813** — For **Navigation, search and address lookup**: Validate configuration at the point it enters the subsystem.
+- **D2814** — For **Navigation, search and address lookup**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D2815** — For **Navigation, search and address lookup**: Make ordering rules explicit and independent of object iteration order.
+- **D2816** — For **Navigation, search and address lookup**: Define how the subsystem behaves when its input is empty.
+- **D2817** — For **Navigation, search and address lookup**: Define how the subsystem behaves when only one valid item exists.
+- **D2818** — For **Navigation, search and address lookup**: Preserve source precision and provenance when values move between layers.
+- **D2819** — For **Navigation, search and address lookup**: Never silently truncate a value, collection, or computation.
+- **D2820** — For **Navigation, search and address lookup**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D2821** — For **Navigation, search and address lookup**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D2822** — For **Navigation, search and address lookup**: Expose a concise explanation of why an operation succeeded or failed.
+- **D2823** — For **Navigation, search and address lookup**: Return structured errors that can be handled without parsing human-readable messages.
+- **D2824** — For **Navigation, search and address lookup**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D2825** — For **Navigation, search and address lookup**: Keep recovery paths available after a recoverable error.
+- **D2826** — For **Navigation, search and address lookup**: Make expensive operations cancellable when cancellation is meaningful.
+- **D2827** — For **Navigation, search and address lookup**: Do not publish partial output as a completed result.
+- **D2828** — For **Navigation, search and address lookup**: Mark provisional results and show what remains to be verified.
+- **D2829** — For **Navigation, search and address lookup**: Attach a version to persistent records whose interpretation may change.
+- **D2830** — For **Navigation, search and address lookup**: Validate imported or externally supplied records against a schema before use.
+- **D2831** — For **Navigation, search and address lookup**: Keep derived values reproducible from their canonical inputs.
+- **D2832** — For **Navigation, search and address lookup**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D2833** — For **Navigation, search and address lookup**: Cache only when the cache key includes every input that affects the result.
+- **D2834** — For **Navigation, search and address lookup**: Invalidate cached results whenever a dependency changes.
+- **D2835** — For **Navigation, search and address lookup**: Bound cache size and define an eviction policy.
+- **D2836** — For **Navigation, search and address lookup**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D2837** — For **Navigation, search and address lookup**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D2838** — For **Navigation, search and address lookup**: Keep long-running work off the main interaction thread.
+- **D2839** — For **Navigation, search and address lookup**: Report progress in units that correspond to actual completed work.
+- **D2840** — For **Navigation, search and address lookup**: Make progress monotonic unless a restart is explicitly announced.
+- **D2841** — For **Navigation, search and address lookup**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D2842** — For **Navigation, search and address lookup**: Validate checkpoint integrity before resuming a task.
+- **D2843** — For **Navigation, search and address lookup**: Ensure cancellation leaves persistent state consistent.
+- **D2844** — For **Navigation, search and address lookup**: Use deterministic seeds for any algorithm that includes randomness.
+- **D2845** — For **Navigation, search and address lookup**: Record algorithm name and version when results depend on implementation details.
+- **D2846** — For **Navigation, search and address lookup**: Cross-check critical calculations with an independent implementation or identity.
+- **D2847** — For **Navigation, search and address lookup**: Include known-answer test vectors for canonical cases.
+- **D2848** — For **Navigation, search and address lookup**: Add regression tests for every discovered defect.
+- **D2849** — For **Navigation, search and address lookup**: Use property-based tests for invariants that span broad input ranges.
+- **D2850** — For **Navigation, search and address lookup**: Test exact boundary cases rather than relying only on random examples.
+- **D2851** — For **Navigation, search and address lookup**: Test invalid inputs as deliberately as valid inputs.
+- **D2852** — For **Navigation, search and address lookup**: Test non-default configuration and origin settings.
+- **D2853** — For **Navigation, search and address lookup**: Test very large inputs without converting them to unsafe numeric types.
+- **D2854** — For **Navigation, search and address lookup**: Test the smallest supported runtime and the current supported runtime.
+- **D2855** — For **Navigation, search and address lookup**: Keep test fixtures independent from production implementation details.
+- **D2856** — For **Navigation, search and address lookup**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D2857** — For **Navigation, search and address lookup**: Make the test command reproducible in local development and continuous integration.
+- **D2858** — For **Navigation, search and address lookup**: Keep the subsystem usable when optional network services are unavailable.
+- **D2859** — For **Navigation, search and address lookup**: Do not require an account or external service for core offline mathematics.
+- **D2860** — For **Navigation, search and address lookup**: Treat network responses as untrusted data and validate them before use.
+- **D2861** — For **Navigation, search and address lookup**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D2862** — For **Navigation, search and address lookup**: Never retry a non-idempotent action without an idempotency strategy.
+- **D2863** — For **Navigation, search and address lookup**: Do not send private user research or saved work to external services by default.
+- **D2864** — For **Navigation, search and address lookup**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D2865** — For **Navigation, search and address lookup**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D2866** — For **Navigation, search and address lookup**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D2867** — For **Navigation, search and address lookup**: Use least-privilege permissions for any connected service.
+- **D2868** — For **Navigation, search and address lookup**: Escape untrusted text before inserting it into a document or user interface.
+- **D2869** — For **Navigation, search and address lookup**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D2870** — For **Navigation, search and address lookup**: Keep data retention and cleanup rules explicit.
+- **D2871** — For **Navigation, search and address lookup**: Use accessible names for interactive controls.
+- **D2872** — For **Navigation, search and address lookup**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D2873** — For **Navigation, search and address lookup**: Show keyboard focus clearly without relying on colour alone.
+- **D2874** — For **Navigation, search and address lookup**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D2875** — For **Navigation, search and address lookup**: Respect reduced-motion preferences for nonessential animation.
+- **D2876** — For **Navigation, search and address lookup**: Maintain readable contrast across the supported themes.
+- **D2877** — For **Navigation, search and address lookup**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D2878** — For **Navigation, search and address lookup**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D2879** — For **Navigation, search and address lookup**: Keep controls large enough for reliable touch interaction.
+- **D2880** — For **Navigation, search and address lookup**: Do not let overlays permanently obscure essential navigation or status.
+- **D2881** — For **Navigation, search and address lookup**: Preserve user context when opening and closing detail panels.
+- **D2882** — For **Navigation, search and address lookup**: Keep selection state separate from hover state.
+- **D2883** — For **Navigation, search and address lookup**: Keep focus state separate from mathematical classification.
+- **D2884** — For **Navigation, search and address lookup**: Make hit regions forgiving without changing the true underlying geometry.
+- **D2885** — For **Navigation, search and address lookup**: Ensure zoom and camera changes do not change mathematical identity.
+- **D2886** — For **Navigation, search and address lookup**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D2887** — For **Navigation, search and address lookup**: Keep visual effects subordinate to the information they explain.
+- **D2888** — For **Navigation, search and address lookup**: Use animation only when it communicates a meaningful state transition.
+- **D2889** — For **Navigation, search and address lookup**: Provide a static or reduced-motion representation of animated information.
+- **D2890** — For **Navigation, search and address lookup**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D2891** — For **Navigation, search and address lookup**: Keep visual legends and scales consistent across related views.
+- **D2892** — For **Navigation, search and address lookup**: Make every visual encoding traceable to a documented data field.
+- **D2893** — For **Navigation, search and address lookup**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D2894** — For **Navigation, search and address lookup**: Keep saved records independent from transient interface state.
+- **D2895** — For **Navigation, search and address lookup**: Make export formats documented, versioned, and round-trip testable.
+- **D2896** — For **Navigation, search and address lookup**: Include enough metadata in exports to reproduce the displayed result.
+- **D2897** — For **Navigation, search and address lookup**: Do not silently overwrite a user's saved work.
+- **D2898** — For **Navigation, search and address lookup**: Provide explicit conflict handling when two versions of a record differ.
+- **D2899** — For **Navigation, search and address lookup**: Keep reference data separate from user-created data.
+- **D2900** — For **Navigation, search and address lookup**: Record the source and retrieval date for external reference datasets.
+
+## 30. Timeline, history and saved explorations
+
+- **D2901** — For **Timeline, history and saved explorations**: Define one canonical identity for every mathematical object; presentation labels must never become identifiers.
+- **D2902** — For **Timeline, history and saved explorations**: Specify the accepted input domain, including minimum, maximum, and invalid values.
+- **D2903** — For **Timeline, history and saved explorations**: Reject malformed input before it reaches the calculation or rendering layer.
+- **D2904** — For **Timeline, history and saved explorations**: Use exact integer arithmetic wherever the underlying quantity is integral.
+- **D2905** — For **Timeline, history and saved explorations**: Make every floating-point conversion explicit and document its approximation purpose.
+- **D2906** — For **Timeline, history and saved explorations**: Document the invariant that must remain true before and after every operation.
+- **D2907** — For **Timeline, history and saved explorations**: Specify boundary behaviour at zero, one, the smallest supported value, and the largest supported value.
+- **D2908** — For **Timeline, history and saved explorations**: Keep unknown, unavailable, uncomputed, invalid, and proven states distinct.
+- **D2909** — For **Timeline, history and saved explorations**: Never infer a mathematical result from a visual pattern or colour.
+- **D2910** — For **Timeline, history and saved explorations**: Separate computation from presentation so the result can be tested without a user interface.
+- **D2911** — For **Timeline, history and saved explorations**: Give every public operation a stable, documented input and output contract.
+- **D2912** — For **Timeline, history and saved explorations**: Make default values visible and deterministic; avoid hidden context-dependent defaults.
+- **D2913** — For **Timeline, history and saved explorations**: Validate configuration at the point it enters the subsystem.
+- **D2914** — For **Timeline, history and saved explorations**: Ensure repeated evaluation with identical inputs produces identical results.
+- **D2915** — For **Timeline, history and saved explorations**: Make ordering rules explicit and independent of object iteration order.
+- **D2916** — For **Timeline, history and saved explorations**: Define how the subsystem behaves when its input is empty.
+- **D2917** — For **Timeline, history and saved explorations**: Define how the subsystem behaves when only one valid item exists.
+- **D2918** — For **Timeline, history and saved explorations**: Preserve source precision and provenance when values move between layers.
+- **D2919** — For **Timeline, history and saved explorations**: Never silently truncate a value, collection, or computation.
+- **D2920** — For **Timeline, history and saved explorations**: Use explicit overflow and resource-limit handling rather than relying on runtime failure.
+- **D2921** — For **Timeline, history and saved explorations**: Keep user-facing terminology consistent with the underlying mathematical meaning.
+- **D2922** — For **Timeline, history and saved explorations**: Expose a concise explanation of why an operation succeeded or failed.
+- **D2923** — For **Timeline, history and saved explorations**: Return structured errors that can be handled without parsing human-readable messages.
+- **D2924** — For **Timeline, history and saved explorations**: Do not swallow exceptions; convert them into a visible, actionable failure state.
+- **D2925** — For **Timeline, history and saved explorations**: Keep recovery paths available after a recoverable error.
+- **D2926** — For **Timeline, history and saved explorations**: Make expensive operations cancellable when cancellation is meaningful.
+- **D2927** — For **Timeline, history and saved explorations**: Do not publish partial output as a completed result.
+- **D2928** — For **Timeline, history and saved explorations**: Mark provisional results and show what remains to be verified.
+- **D2929** — For **Timeline, history and saved explorations**: Attach a version to persistent records whose interpretation may change.
+- **D2930** — For **Timeline, history and saved explorations**: Validate imported or externally supplied records against a schema before use.
+- **D2931** — For **Timeline, history and saved explorations**: Keep derived values reproducible from their canonical inputs.
+- **D2932** — For **Timeline, history and saved explorations**: Do not persist a derived value if it can be cheaply and reliably recomputed.
+- **D2933** — For **Timeline, history and saved explorations**: Cache only when the cache key includes every input that affects the result.
+- **D2934** — For **Timeline, history and saved explorations**: Invalidate cached results whenever a dependency changes.
+- **D2935** — For **Timeline, history and saved explorations**: Bound cache size and define an eviction policy.
+- **D2936** — For **Timeline, history and saved explorations**: Measure time and memory for representative small, typical, and worst-case inputs.
+- **D2937** — For **Timeline, history and saved explorations**: Set a resource budget before accepting an unbounded or user-controlled computation.
+- **D2938** — For **Timeline, history and saved explorations**: Keep long-running work off the main interaction thread.
+- **D2939** — For **Timeline, history and saved explorations**: Report progress in units that correspond to actual completed work.
+- **D2940** — For **Timeline, history and saved explorations**: Make progress monotonic unless a restart is explicitly announced.
+- **D2941** — For **Timeline, history and saved explorations**: Checkpoint only at mathematically and operationally safe boundaries.
+- **D2942** — For **Timeline, history and saved explorations**: Validate checkpoint integrity before resuming a task.
+- **D2943** — For **Timeline, history and saved explorations**: Ensure cancellation leaves persistent state consistent.
+- **D2944** — For **Timeline, history and saved explorations**: Use deterministic seeds for any algorithm that includes randomness.
+- **D2945** — For **Timeline, history and saved explorations**: Record algorithm name and version when results depend on implementation details.
+- **D2946** — For **Timeline, history and saved explorations**: Cross-check critical calculations with an independent implementation or identity.
+- **D2947** — For **Timeline, history and saved explorations**: Include known-answer test vectors for canonical cases.
+- **D2948** — For **Timeline, history and saved explorations**: Add regression tests for every discovered defect.
+- **D2949** — For **Timeline, history and saved explorations**: Use property-based tests for invariants that span broad input ranges.
+- **D2950** — For **Timeline, history and saved explorations**: Test exact boundary cases rather than relying only on random examples.
+- **D2951** — For **Timeline, history and saved explorations**: Test invalid inputs as deliberately as valid inputs.
+- **D2952** — For **Timeline, history and saved explorations**: Test non-default configuration and origin settings.
+- **D2953** — For **Timeline, history and saved explorations**: Test very large inputs without converting them to unsafe numeric types.
+- **D2954** — For **Timeline, history and saved explorations**: Test the smallest supported runtime and the current supported runtime.
+- **D2955** — For **Timeline, history and saved explorations**: Keep test fixtures independent from production implementation details.
+- **D2956** — For **Timeline, history and saved explorations**: Ensure tests fail when the relevant invariant is deliberately broken.
+- **D2957** — For **Timeline, history and saved explorations**: Make the test command reproducible in local development and continuous integration.
+- **D2958** — For **Timeline, history and saved explorations**: Keep the subsystem usable when optional network services are unavailable.
+- **D2959** — For **Timeline, history and saved explorations**: Do not require an account or external service for core offline mathematics.
+- **D2960** — For **Timeline, history and saved explorations**: Treat network responses as untrusted data and validate them before use.
+- **D2961** — For **Timeline, history and saved explorations**: Use explicit timeouts and bounded retries for network-dependent operations.
+- **D2962** — For **Timeline, history and saved explorations**: Never retry a non-idempotent action without an idempotency strategy.
+- **D2963** — For **Timeline, history and saved explorations**: Do not send private user research or saved work to external services by default.
+- **D2964** — For **Timeline, history and saved explorations**: Store personal data locally unless a clear feature requirement justifies otherwise.
+- **D2965** — For **Timeline, history and saved explorations**: Explain what is stored, where it is stored, and how it can be exported or deleted.
+- **D2966** — For **Timeline, history and saved explorations**: Keep secrets and credentials out of source code, logs, and exported records.
+- **D2967** — For **Timeline, history and saved explorations**: Use least-privilege permissions for any connected service.
+- **D2968** — For **Timeline, history and saved explorations**: Escape untrusted text before inserting it into a document or user interface.
+- **D2969** — For **Timeline, history and saved explorations**: Do not execute imported code, formulas, or markup as trusted instructions.
+- **D2970** — For **Timeline, history and saved explorations**: Keep data retention and cleanup rules explicit.
+- **D2971** — For **Timeline, history and saved explorations**: Use accessible names for interactive controls.
+- **D2972** — For **Timeline, history and saved explorations**: Ensure every pointer-driven action has a keyboard-accessible alternative.
+- **D2973** — For **Timeline, history and saved explorations**: Show keyboard focus clearly without relying on colour alone.
+- **D2974** — For **Timeline, history and saved explorations**: Do not communicate status by colour alone; pair colour with text or shape.
+- **D2975** — For **Timeline, history and saved explorations**: Respect reduced-motion preferences for nonessential animation.
+- **D2976** — For **Timeline, history and saved explorations**: Maintain readable contrast across the supported themes.
+- **D2977** — For **Timeline, history and saved explorations**: Keep essential content available when the canvas or graphics layer is unavailable.
+- **D2978** — For **Timeline, history and saved explorations**: Make layouts usable at narrow mobile widths without horizontal page scrolling.
+- **D2979** — For **Timeline, history and saved explorations**: Keep controls large enough for reliable touch interaction.
+- **D2980** — For **Timeline, history and saved explorations**: Do not let overlays permanently obscure essential navigation or status.
+- **D2981** — For **Timeline, history and saved explorations**: Preserve user context when opening and closing detail panels.
+- **D2982** — For **Timeline, history and saved explorations**: Keep selection state separate from hover state.
+- **D2983** — For **Timeline, history and saved explorations**: Keep focus state separate from mathematical classification.
+- **D2984** — For **Timeline, history and saved explorations**: Make hit regions forgiving without changing the true underlying geometry.
+- **D2985** — For **Timeline, history and saved explorations**: Ensure zoom and camera changes do not change mathematical identity.
+- **D2986** — For **Timeline, history and saved explorations**: Recompute screen coordinates after resize, zoom, pan, and rotation.
+- **D2987** — For **Timeline, history and saved explorations**: Keep visual effects subordinate to the information they explain.
+- **D2988** — For **Timeline, history and saved explorations**: Use animation only when it communicates a meaningful state transition.
+- **D2989** — For **Timeline, history and saved explorations**: Provide a static or reduced-motion representation of animated information.
+- **D2990** — For **Timeline, history and saved explorations**: Make labels avoid overlap where practical and disclose when labels are suppressed.
+- **D2991** — For **Timeline, history and saved explorations**: Keep visual legends and scales consistent across related views.
+- **D2992** — For **Timeline, history and saved explorations**: Make every visual encoding traceable to a documented data field.
+- **D2993** — For **Timeline, history and saved explorations**: Provide a text equivalent for information shown only in a chart or canvas.
+- **D2994** — For **Timeline, history and saved explorations**: Keep saved records independent from transient interface state.
+- **D2995** — For **Timeline, history and saved explorations**: Make export formats documented, versioned, and round-trip testable.
+- **D2996** — For **Timeline, history and saved explorations**: Include enough metadata in exports to reproduce the displayed result.
+- **D2997** — For **Timeline, history and saved explorations**: Do not silently overwrite a user's saved work.
+- **D2998** — For **Timeline, history and saved explorations**: Provide explicit conflict handling when two versions of a record differ.
+- **D2999** — For **Timeline, history and saved explorations**: Keep reference data separate from user-created data.
+- **D3000** — For **Timeline, history and saved explorations**: Record the source and retrieval date for external reference datasets.
+

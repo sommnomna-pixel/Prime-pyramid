@@ -138,7 +138,12 @@ button{min-height:40px}
 #mersenneMapView .mm-top-actions{display:flex;gap:7px;align-items:center}
 #mersenneModeToggle[aria-pressed=true]{background:#77551c;border-color:#e5b84e;color:#fff1c5}
 @media(max-width:430px){#mersenneMapView{padding:12px 10px 90px}#mersenneMapView .mm-track{grid-template-columns:repeat(2,minmax(0,1fr))}#mersenneMapView .mm-node[aria-current=true]{grid-column:1/-1;order:-1}}
-</style></head>
+</style><style id="pyramid-x-atlas-style">
+#ppxAtlas{position:absolute;z-index:9;left:10px;bottom:10px;width:min(390px,calc(100% - 20px));max-height:48%;overflow:auto;padding:10px 12px;border:1px solid #7bcce8;border-radius:13px;background:linear-gradient(145deg,#10263bf2,#061421f5);box-shadow:0 8px 28px #0009;color:#e9f5ff;font:12px/1.45 system-ui;backdrop-filter:blur(12px)}
+#ppxAtlas[hidden]{display:none}#ppxAtlas header{display:flex;justify-content:space-between;align-items:center;padding:0;text-align:left}#ppxAtlas h3{margin:0;color:#9deaff;font-size:13px;letter-spacing:.08em}#ppxAtlas .ppx-controls{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}#ppxAtlas label{font-size:10px;min-width:0}#ppxAtlas input,#ppxAtlas button{min-width:0;width:100%;box-sizing:border-box}#ppxAtlas .ppx-readout{margin-top:8px;padding:8px;border-radius:8px;background:#071321;border:1px solid #294963;overflow-wrap:anywhere}#ppxAtlas .ppx-readout b{color:#ffe19a}#ppxAtlas .ppx-note{color:#9fb9d1;font-size:10px;margin-top:6px}#ppxAtlasToggle{position:absolute;z-index:10;right:10px;bottom:10px;border:1px solid #75cde8;background:#0b263a;color:#dff8ff;border-radius:10px;padding:10px 12px;font-weight:700}
+@media(max-width:500px){#ppxAtlas{max-height:46%;font-size:11px}#ppxAtlas .ppx-controls{grid-template-columns:1fr 1fr}}
+</style>
+</head>
 <body>
 <header><h1>Prime Number Pyramid</h1><p>Version 5.4 · Rolling-window autopilot · Adaptive learning explorer · train/holdout validation · quadratic, modular and constellation overlays · adaptive autopilot · persistent discovery history · typed-array engine · viewport-aware rendering · Animated discovery effects · glass-like facets · Candidate ranking · validated prime and twin-prime tracks · apex or number-location view · connected prime tracks · column validation</p><p style="color:#73e0b0;font-weight:700">LOCAL EDITION · Calculations run on this device · No server connection required</p><p style="color:#73e0b0;font-weight:700">BRAVE LOCAL EDITION · Runs calculations on this device · No hosting or cloud required</p><p style="color:#73e0b0;font-weight:700">BRAVE LOCAL EDITION · If calculations do not start, the visual fallback should still appear below.</p></header>
 <main>
@@ -176,8 +181,18 @@ button{min-height:40px}
 <div id="braveStaticFallback" aria-label="Static three-dimensional pyramid visual fallback">
  <div class="pyr"><div class="face"></div><div class="face f2"></div><div class="face f3"></div><div class="dots"></div><div class="edge"></div><div class="label">PRIME NUMBER PYRAMID</div></div>
 </div>
-<canvas id="pyramid" width="1120" height="1140" aria-label="Four-face three-dimensional prime pyramid. The selected integer is displayed in the upper-left corner. Tap a numbered position to inspect it."></canvas></div>
-<div id="viewhint">Tap a visible number to inspect it · Drag to rotate · Pinch to zoom · The engine stores compact numeric arrays and renders a zoom-aware sample; every integer remains addressable using Find integer.</div>
+<canvas id="pyramid" width="1120" height="1140" tabindex="0" role="application" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown PageUp PageDown Alt+ArrowLeft Alt+ArrowRight Home Enter Space + -" aria-label="Interactive four-face prime number pyramid. Focus the canvas and use arrow keys to rotate, Page Up and Page Down to change the selected integer, plus and minus to zoom, and Home to reset the camera."></canvas></div>
+<div id="viewhint">Tap a visible number to inspect it · Drag to rotate · Pinch to zoom · The engine stores compact numeric arrays and renders a zoom-aware sample; every integer remains addressable using Find integer.</div><button id="ppxAtlasToggle" type="button" aria-expanded="false">PYRAMID X · MULTISCALE</button>
+<section id="ppxAtlas" hidden aria-label="Prime Pyramid X astronomical scale atlas">
+<header><h3>PRIME PYRAMID X · SCALE ATLAS</h3><button id="ppxAtlasClose" type="button" aria-label="Close atlas" style="width:auto;padding:3px 9px">×</button></header>
+<div class="ppx-controls">
+<label>Known Mersenne exponent p<input id="ppxExponent" type="number" min="2" max="150000000" step="1" value="1279"></label>
+<label>Atlas minimum p<input id="ppxMinExponent" type="number" min="2" max="150000000" step="1" value="1279"></label>
+<button id="ppxPlot" type="button">Plot exact address</button><button id="ppxAtlasReset" type="button">Clear / reset</button>
+</div>
+<div class="ppx-readout" id="ppxReadout" aria-live="polite">High-tier atlas ready. Plot a Mersenne value to inspect its exact ring and slot.</div>
+<div class="ppx-note">Gold/cyan route points use exact BigInt ring, slot, face and within-face coordinates. The radial shell is logarithmic tier compression: it preserves tier order, not physical distances. Rendering the route never implies that all intervening integers are drawn. Known-prime membership comes from the dated catalogue snapshot; it is not a live novelty check.</div>
+</section>
 <div id="trailDashboard" aria-label="Autopilot discovery statistics">
 <div class="trailMetric"><b id="metricSteps">0</b><span>Trail steps</span></div>
 <div class="trailMetric"><b id="metricTests">0</b><span>Exact tests</span></div>
@@ -233,11 +248,405 @@ button{min-height:40px}
 <h3>Model notes</h3><p class="muted">Prime candidates above 5 must be coprime to 30, so only eight residues modulo 30 survive the 2·3·5 wheel. Surviving the wheel does not prove primality; every candidate is checked exactly by trial division.</p>
 </aside>
 </main>
+<script id="mersenne-catalogue-core">
+/* One shared, explicitly snapshot-based catalogue; absence is never evidence of novelty. */
+window.ppMersenneCatalogue=(()=>{
+ 'use strict';
+ const exponents=Object.freeze([2,3,5,7,13,17,19,31,61,89,107,127,521,607,1279,2203,2281,3217,4253,4423,9689,9941,11213,19937,21701,23209,44497,86243,110503,132049,216091,756839,859433,1257787,1398269,2976221,3021377,6972593,13466917,20996011,24036583,25964951,30402457,32582657,37156667,42643801,43112609,57885161,74207281,77232917,82589933,136279841]);
+ const set=new Set(exponents);
+ return Object.freeze({exponents,set,count:exponents.length,source:'GIMPS official known-primes register',sourceUrl:'https://www.mersenne.org/primes/',snapshotCheckedOn:'2026-11-30',lastKnownExponent:136279841,lastKnownDecimalDigits:41024320,rankingNote:'GIMPS marks M136279841 as #52* provisional ranking; not all candidates between M82589933 and M136279841 have been eliminated.',snapshotNote:'52 known Mersenne primes in the checked register; the top ranking is provisional. Always recheck the live register before claiming novelty.'});
+})();
+</script>
+<script id="prime-classification-core">
+/* Deterministic Miller-Rabin for every JavaScript safe integer. */
+window.ppPrimeClassificationCore=(()=>{
+ 'use strict';
+ const small=[2,3,5,7,11,13,17,19,23,29,31,37];
+ const bases=[2n,325n,9375n,28178n,450775n,9780504n,1795265022n];
+ const LIMIT=1n<<64n;
+ function modPow(a,e,m){
+  let result=1n;a%=m;
+  while(e>0n){if(e&1n)result=result*a%m;a=a*a%m;e>>=1n}
+  return result;
+ }
+ function isPrime(n){
+  if(!Number.isSafeInteger(n)||n<2)return false;
+  for(const p of small){if(n===p)return true;if(n%p===0)return false}
+  const N=BigInt(n);
+  if(N>=LIMIT)return false;
+  let d=N-1n,s=0;
+  while((d&1n)===0n){d>>=1n;s++}
+  for(const base of bases){
+   const a=base%N;if(a===0n)continue;
+   let x=modPow(a,d,N);
+   if(x===1n||x===N-1n)continue;
+   let witness=true;
+   for(let r=1;r<s;r++){x=x*x%N;if(x===N-1n){witness=false;break}}
+   if(witness)return false;
+  }
+  return true;
+ }
+ return Object.freeze({isPrime,algorithm:'Deterministic Miller-Rabin',domain:'JavaScript safe integers',bases:bases.map(String)});
+})();
+</script>
+<script id="prime-arithmetic-core">
+/* Shared exact modular arithmetic, wheel-30 and bounded sieve primitives. */
+window.ppArithmeticCore=(()=>{
+ 'use strict';
+ const wheel30=Object.freeze([1,7,11,13,17,19,23,29]);
+ const wheelSet=new Set(wheel30);
+ function mod(n,m){if(!Number.isSafeInteger(n)||!Number.isSafeInteger(m)||m<1)throw new RangeError('mod requires safe integers and a positive modulus');return ((n%m)+m)%m}
+ function passesWheel30(n){if(!Number.isSafeInteger(n)||n<2)return false;if(n===2||n===3||n===5)return true;return wheelSet.has(mod(n,30))}
+ function sieve(limit){
+  if(!Number.isSafeInteger(limit)||limit<0||limit>50000000)throw new RangeError('sieve limit must be an integer from 0 through 50,000,000');
+  const flags=new Uint8Array(limit+1);
+  if(limit<2)return flags;
+  flags.fill(1);flags[0]=0;if(limit>=1)flags[1]=0;
+  for(let p=2;p*p<=limit;p++)if(flags[p])for(let k=p*p;k<=limit;k+=p)flags[k]=0;
+  return flags;
+ }
+ function quadraticPolynomialValue(r,column,origin=1){
+  if(!Number.isSafeInteger(r)||r<0||!Number.isSafeInteger(column)||!Number.isSafeInteger(origin)||origin<1)throw new RangeError('invalid quadratic polynomial coordinates');
+  const value=origin-1+6*r*(r-1)+4+column;
+  if(!Number.isSafeInteger(value))throw new RangeError('quadratic polynomial value exceeds the safe-integer domain');
+  return value;
+ }
+ function quadraticTrackValue(r,column,origin=1){
+  if(!Number.isSafeInteger(r)||r<1)throw new RangeError('invalid quadratic track tier: must be a positive integer');
+  return quadraticPolynomialValue(r,column,origin);
+ }
+ function pyramidStartIndex(r){
+  if(!Number.isSafeInteger(r)||r<1)throw new RangeError('ring must be a positive integer');
+  return 6*(r-1)*(r-1)+1;
+ }
+ function pyramidIndexAtSlot(r,slot){
+  if(!Number.isSafeInteger(slot)||slot<1||slot>12*r-6)throw new RangeError('slot outside pyramid ring');
+  return pyramidStartIndex(r)+slot-1;
+ }
+ function pyramidValueAtSlot(r,slot,origin=1){
+  if(!Number.isSafeInteger(origin)||origin<1)throw new RangeError('origin must be a positive safe integer');
+  const value=origin+pyramidIndexAtSlot(r,slot)-1;
+  if(!Number.isSafeInteger(value))throw new RangeError('pyramid value exceeds the safe-integer domain');
+  return value;
+ }
+ function pyramidAddress(n,origin=1){
+  if(!Number.isSafeInteger(n)||!Number.isSafeInteger(origin)||origin<1)return null;
+  const index=n-origin+1;if(index<1)return null;
+  let r=Math.max(1,Math.ceil(Math.sqrt(index/6)));
+  while(6*r*r<index)r++;
+  while(r>1&&6*(r-1)*(r-1)>=index)r--;
+  const start=pyramidStartIndex(r);
+  return {r,slot:index-start+1,start:origin+start-1,end:origin+6*r*r-1};
+ }
+ function columnSlot(r,column){
+  if(!Number.isSafeInteger(r)||r<1||!Number.isSafeInteger(column))return null;
+  const offset=6*r-3+column;
+  return offset>=0&&offset<12*r-6?offset+1:null;
+ }
+ function columnStart(column){
+  if(!Number.isSafeInteger(column))throw new RangeError('column must be a safe integer');
+  return column<0?Math.max(1,Math.ceil((-column+3)/6)):Math.max(1,Math.ceil((column+4)/6));
+ }
+ function residueSignature(n,moduli=[6,30,210]){
+  if(!Number.isSafeInteger(n)||!Array.isArray(moduli)||moduli.some(m=>!Number.isSafeInteger(m)||m<1))throw new TypeError('invalid residue signature input');
+  return moduli.map(modulus=>({modulus,residue:mod(n,modulus)}));
+ }
+ function quadraticResidueProfile(column,origin=1,moduli=[2,3,5,7,11,13,17,19,23,29,31],offsets=[0]){
+  if(!Number.isSafeInteger(column)||!Number.isSafeInteger(origin)||origin<1||!Array.isArray(moduli)||!moduli.length||!Array.isArray(offsets)||!offsets.length)throw new TypeError('invalid quadratic residue profile input');
+  if(offsets.some(x=>!Number.isSafeInteger(x))||new Set(offsets).size!==offsets.length)throw new TypeError('offsets must be unique safe integers');
+  if(moduli.some(q=>!Number.isSafeInteger(q)||q<2)||new Set(moduli).size!==moduli.length)throw new TypeError('moduli must be unique integers greater than one');
+  let singularProduct=1,admissible=true;
+  const records=moduli.map(q=>{
+   const roots=[];
+   for(let r=0;r<q;r++){
+    let hit=false;
+    for(const offset of offsets)if(mod(quadraticPolynomialValue(r,column+offset,origin),q)===0){hit=true;break}
+    if(hit)roots.push(r);
+   }
+   const allowed=q-roots.length;
+   const localFactor=allowed===0?0:(1-roots.length/q)/Math.pow(1-1/q,offsets.length);
+   if(allowed===0)admissible=false;
+   singularProduct*=localFactor;
+   return {modulus:q,roots,allowed,localFactor};
+  });
+  return {column,origin,offsets:offsets.slice(),records,singularProduct,admissible,smallPrimeCutoff:Math.max(...moduli)};
+ }
+ return Object.freeze({wheel30,sieve,mod,passesWheel30,quadraticPolynomialValue,quadraticTrackValue,pyramidStartIndex,pyramidIndexAtSlot,pyramidValueAtSlot,pyramidAddress,columnSlot,columnStart,residueSignature,quadraticResidueProfile});
+})();
+</script>
+<script id="prime-factor-core">
+/* Deterministic factor verification plus bounded Pollard-rho splitting for safe integers. */
+window.ppFactorCore=(()=>{
+ 'use strict';
+ const small=[2n,3n,5n,7n,11n,13n,17n,19n,23n,29n,31n,37n];
+ const bases=[2n,325n,9375n,28178n,450775n,9780504n,1795265022n];
+ const LIMIT=1n<<64n;
+ const gcd=(a,b)=>{while(b){const t=a%b;a=b;b=t}return a};
+ const modPow=(a,e,m)=>{let r=1n;a%=m;while(e>0n){if(e&1n)r=r*a%m;a=a*a%m;e>>=1n}return r};
+ function isPrimeBig(n){
+  if(n<2n)return false;
+  for(const p of small){if(n===p)return true;if(n%p===0n)return false}
+  if(n>=LIMIT)throw new RangeError('factor core is limited to integers below 2^64');
+  let d=n-1n,s=0;while((d&1n)===0n){d>>=1n;s++}
+  for(const base of bases){const a=base%n;if(a===0n)continue;let x=modPow(a,d,n);if(x===1n||x===n-1n)continue;let witness=true;for(let r=1;r<s;r++){x=x*x%n;if(x===n-1n){witness=false;break}}if(witness)return false}
+  return true;
+ }
+ function rho(n){
+  if(n%2n===0n)return 2n;
+  if(n%3n===0n)return 3n;
+  for(let c=1n;c<=16n;c++){
+   const f=x=>(x*x+c)%n;
+   let x=2n+c,y=x,d=1n,steps=0;
+   while(d===1n&&steps<250000){x=f(x);y=f(f(y));const delta=x>y?x-y:y-x;d=gcd(delta,n);steps++}
+   if(d>1n&&d<n)return d;
+  }
+  throw new Error('Pollard-rho factor search reached its work limit; unresolved cofactor retained.');
+ }
+ function factor(n){
+  if(typeof n!=='bigint'||n<1n||n>=LIMIT)throw new RangeError('factor input must be a positive integer below 2^64');
+  const raw=[];
+  function split(value,depth){
+   if(value===1n)return;
+   if(depth>64)throw new Error('Factor recursion limit reached.');
+   if(isPrimeBig(value)){raw.push(value);return}
+   const divisor=rho(value);
+   split(divisor,depth+1);split(value/divisor,depth+1);
+  }
+  split(n,0);raw.sort((a,b)=>a<b?-1:a>b?1:0);
+  const factors=[];
+  for(const prime of raw){const last=factors[factors.length-1];if(last&&last.prime===prime.toString())last.power++;else factors.push({prime:prime.toString(),power:1})}
+  const product=factors.reduce((v,f)=>v*BigInt(f.prime)**BigInt(f.power),1n);
+  if(product!==n||factors.some(f=>!isPrimeBig(BigInt(f.prime))))throw new Error('Factor product or prime-factor verification failed.');
+  return {factors,product:product.toString(),verified:true};
+ }
+ return Object.freeze({factor,isPrimeBig,gcd,modPow});
+})();
+</script>
+<script id="prime-history-core">
+/* Pure bounded selection-history transitions; persistence stays in the application layer. */
+window.ppHistoryCore=(()=>{
+ 'use strict';
+ const empty=()=>({items:[],index:-1});
+ function from(values,limit=500){
+  if(!Array.isArray(values)||!Number.isSafeInteger(limit)||limit<1)return empty();
+  const items=values.filter(Number.isSafeInteger).filter(n=>n>=1).slice(-limit);
+  return {items,index:items.length-1};
+ }
+ function append(state,value,limit=500){
+  if(!Number.isSafeInteger(value)||value<1)throw new RangeError('history value must be a positive safe integer');
+  const current=state&&Array.isArray(state.items)?state:empty();
+  const items=current.items.slice(0,Math.max(0,current.index+1));
+  if(items.length&&items[items.length-1]===value)return {items,index:items.length-1};
+  items.push(value);if(items.length>limit)items.shift();
+  return {items,index:items.length-1};
+ }
+ function move(state,direction){
+  if(!state||!Array.isArray(state.items)||!Number.isInteger(direction)||Math.abs(direction)!==1)return null;
+  const index=state.index+direction;
+  if(index<0||index>=state.items.length)return null;
+  return {items:state.items.slice(),index,value:state.items[index]};
+ }
+ function serialize(state){
+  if(!state||!Array.isArray(state.items)||state.items.some(n=>!Number.isSafeInteger(n)||n<1))throw new TypeError('invalid selection history state');
+  return JSON.stringify({schema:'prime-pyramid.selection-history',version:1,items:state.items});
+ }
+ function parse(source,limit=500){
+  const data=typeof source==='string'?JSON.parse(source):source;
+  if(!data||data.schema!=='prime-pyramid.selection-history'||data.version!==1||!Array.isArray(data.items))throw new TypeError('unsupported selection history format');
+  if(data.items.length>10000||data.items.some(n=>!Number.isSafeInteger(n)||n<1))throw new TypeError('selection history contains invalid or excessive values');
+  return from(data.items,limit);
+ }
+ return Object.freeze({empty,from,append,move,serialize,parse});
+})();
+</script>
+<script id="prime-geometry-core">
+/* Four-face pyramid geometry and canonical ring-slot to face mapping. */
+window.ppGeometryCore=(()=>{
+ 'use strict';
+ const apex=Object.freeze({x:0,y:-1.25,z:0});
+ const base=Object.freeze([
+  Object.freeze({x:-1,y:1,z:-1}),Object.freeze({x:1,y:1,z:-1}),
+  Object.freeze({x:1,y:1,z:1}),Object.freeze({x:-1,y:1,z:1})
+ ]);
+ function slotAddressPacked(r,slot){
+  if(!Number.isSafeInteger(r)||r<1||!Number.isSafeInteger(slot)||slot<1||slot>12*r-6)throw new RangeError('ring/slot outside pyramid bounds');
+  let face=0,offset=slot-1,side=3*r-1;
+  if(offset>=side){offset-=side;face=1;side=3*r-2}
+  if(offset>=side){offset-=side;face=2;side=3*r-1}
+  if(offset>=side){offset-=side;face=3;side=3*r-2}
+  return face+(offset+.5)/side;
+ }
+ function slotAddress(r,slot){
+  const packed=slotAddressPacked(r,slot),face=Math.floor(packed),u=packed-face;
+  const sides=[3*r-1,3*r-2,3*r-1,3*r-2];
+  let offset=slot-1;for(let f=0;f<face;f++)offset-=sides[f];
+  return {ring:r,slot,face,offset,sideCount:sides[face],u};
+ }
+ function facePoint(face,t,u){
+  if(!Number.isInteger(face)||face<0||face>3||!Number.isFinite(t)||t<0||t>1||!Number.isFinite(u)||u<0||u>1)throw new RangeError('invalid face coordinate');
+  const b1=base[face],b2=base[(face+1)%4];
+  const edge={x:b1.x+(b2.x-b1.x)*u,y:1,z:b1.z+(b2.z-b1.z)*u};
+  return {x:apex.x+(edge.x-apex.x)*t,y:apex.y+(edge.y-apex.y)*t,z:apex.z+(edge.z-apex.z)*t};
+ }
+ function slotPoint(r,slot,t){const address=slotAddress(r,slot);return {...address,point:facePoint(address.face,t,address.u)}}
+ function projectPoint(point,focus,yaw,pitch,zoom,verticalOffset,width,height){
+  const px=point.x-focus.x,py=point.y-focus.y,pz=point.z-focus.z;
+  const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  const x=px*cy-pz*sy,z=px*sy+pz*cy,y=py*cp-z*sp,z2=py*sp+z*cp;
+  const k=1/(1.75+z2*.16);
+  return {x:width/2+(x*330*k)*zoom,y:height/2+(y*275*k)*zoom+verticalOffset,z:z2};
+ }
+ function pickNearest(x,y,screenX,screenY,screenIndex,count,origin,radius=25){
+  let best=-1,bestDistance=radius*radius;
+  for(let k=0;k<count;k++){
+   const dx=screenX[k]-x,dy=screenY[k]-y,distance=dx*dx+dy*dy;
+   if(distance<bestDistance){bestDistance=distance;best=screenIndex[k]}
+  }
+  return best<0?null:origin+best;
+ }
+ function writeSlotPoint(r,slot,t,xArray,yArray,zArray,index){
+  const packed=slotAddressPacked(r,slot),face=Math.floor(packed),u=packed-face,b1=base[face],b2=base[(face+1)%4];
+  const edgeX=b1.x+(b2.x-b1.x)*u,edgeZ=b1.z+(b2.z-b1.z)*u;
+  xArray[index]=apex.x+(edgeX-apex.x)*t;
+  yArray[index]=apex.y+(1-apex.y)*t;
+  zArray[index]=apex.z+(edgeZ-apex.z)*t;
+ }
+ return Object.freeze({apex,base,slotAddress,slotAddressPacked,facePoint,slotPoint,writeSlotPoint,projectPoint,pickNearest});
+})();
+</script>
+<script id="prime-mersenne-address-core">
+/* Exact M_p integer and pyramid address arithmetic; no full binary-string conversion. */
+window.ppMersenneAddressCore=(()=>{
+ 'use strict';
+ const MAX_EXPONENT=150000000,MAX_SAFE=BigInt(Number.MAX_SAFE_INTEGER);
+ function sqrtFloor(n,initialBits){
+  if(n<0n)throw new RangeError('negative square root');
+  if(n<2n)return n;
+  let x=1n<<BigInt(Math.max(1,initialBits));
+  for(;;){const y=(x+n/x)>>1n;if(y>=x)return x;x=y}
+ }
+ function ceilSqrt(n,initialBits){const s=sqrtFloor(n,initialBits);return s*s===n?s:s+1n}
+ function bitLength(n,guess){
+  let bits=Math.max(1,guess),power=1n<<BigInt(bits);
+  while(n>=power){bits++;power<<=1n}
+  while(bits>1&&n<(power>>1n)){bits--;power>>=1n}
+  return bits;
+ }
+ function ratio(a,b){if(b===0n)return 0;const scale=1000000000000n;return Number((a*scale)/b)/1e12}
+ function address(p,origin=1){
+  if(!Number.isSafeInteger(p)||p<2||p>MAX_EXPONENT)return null;
+  const base=typeof origin==='bigint'?origin:BigInt(origin);
+  if(base<1n)return null;
+  const value=(1n<<BigInt(p))-1n,index=value-base+1n;
+  if(index<1n)return null;
+  const ring=ceilSqrt((index+5n)/6n,Math.max(1,Math.ceil((p-2)/2))),prior=ring-1n;
+  const start=6n*prior*prior+1n,slot=index-start+1n,count=12n*ring-6n;
+  let face=0,offset=slot-1n,side=3n*ring-1n;
+  if(offset>=side){offset-=side;face=1;side=3n*ring-2n}
+  if(offset>=side){offset-=side;face=2;side=3n*ring-1n}
+  if(offset>=side){offset-=side;face=3;side=3n*ring-2n}
+  const u=ratio(offset*2n+1n,side*2n);
+  return {p,value,index,ring,slot,count,face,offset,u,exact:value<=MAX_SAFE};
+ }
+ function scientific(n,guessBits){
+  const bits=bitLength(n,guessBits),shift=Math.max(0,bits-53),top=Number(n>>BigInt(shift));
+  const exponent=bits-1,mantissa=top/Math.pow(2,Math.min(52,exponent-shift));
+  return '≈ '+mantissa.toFixed(4)+' × 2^'+exponent.toLocaleString();
+ }
+ return Object.freeze({address,bitLength,scientific,MAX_EXPONENT});
+})();
+</script>
+<script id="prime-constellation-core">
+/* Exact finite prime-pair/triplet enumeration over supplied verified-prime data. */
+window.ppConstellationCore=(()=>{
+ 'use strict';
+ function normalise(values,min=1,max=Number.MAX_SAFE_INTEGER){
+  if(!Array.isArray(values)||!Number.isSafeInteger(min)||!Number.isSafeInteger(max)||min<1||max<min)throw new TypeError('invalid constellation input');
+  const set=new Set();
+  for(const value of values){if(!Number.isSafeInteger(value)||value<1)throw new TypeError('prime values must be positive safe integers');if(value>=min&&value<=max)set.add(value)}
+  return [...set].sort((a,b)=>a-b);
+ }
+ function enumerate(values,min=1,max=Number.MAX_SAFE_INTEGER){
+  const verified=new Set(normalise(values,min,max)),ordered=[...verified],edges=[];
+  for(const p of ordered){
+   if(p+2<=max&&verified.has(p+2))edges.push({a:p,b:p+2,kind:'twin'});
+   if(p+6<=max&&verified.has(p+2)&&verified.has(p+6))edges.push({a:p,b:p+2,c:p+6,kind:'tripletA'});
+   if(p+6<=max&&verified.has(p+4)&&verified.has(p+6))edges.push({a:p,b:p+4,c:p+6,kind:'tripletB'});
+  }
+  return edges;
+ }
+ function classify(selected,knownValues=[]){
+  const all=new Set(normalise(knownValues));
+  for(const p of normalise(selected))all.add(p);
+  let twin=false,tripletA=false,tripletB=false;
+  for(const n of selected){
+   if(all.has(n+2)||all.has(n-2))twin=true;
+   if(all.has(n+2)&&all.has(n+6))tripletA=true;
+   if(all.has(n+4)&&all.has(n+6))tripletB=true;
+   if(all.has(n-4)&&all.has(n-6))tripletA=true;
+   if(all.has(n-2)&&all.has(n-6))tripletB=true;
+  }
+  if(tripletA&&tripletB)return 'prime triplets (both patterns)';
+  if(tripletA)return 'prime triplet (+2, +6)';
+  if(tripletB)return 'prime triplet (+4, +6)';
+  return twin?'twin-prime pair':null;
+ }
+ return Object.freeze({normalise,enumerate,classify});
+})();
+</script>
+<script id="prime-relationship-core">
+/* Typed relationship graph data for selection, cross-highlighting and the future 3D inspector. */
+window.ppRelationshipCore=(()=>{
+ 'use strict';
+ function analyze(n,origin=1,trackRadius=2,primeSearchLimit=10000){
+  if(!Number.isSafeInteger(n)||n<origin||n<1||!Number.isSafeInteger(origin)||origin<1||!Number.isSafeInteger(trackRadius)||trackRadius<0||trackRadius>1000||!Number.isSafeInteger(primeSearchLimit)||primeSearchLimit<1)return null;
+  const address=window.ppArithmeticCore.pyramidAddress(n,origin);
+  if(!address)return null;
+  const column=address.slot-6*address.r+2;
+  const track=[];
+  const first=Math.max(window.ppArithmeticCore.columnStart(column),address.r-trackRadius);
+  for(let ring=first;ring<=address.r+trackRadius;ring++){
+   const slot=window.ppArithmeticCore.columnSlot(ring,column);
+   if(slot===null)continue;
+   const value=window.ppArithmeticCore.pyramidValueAtSlot(ring,slot,origin);
+   track.push({value,ring,slot,offset:ring-address.r,selected:value===n,prime:window.ppPrimeClassificationCore.isPrime(value)});
+  }
+  let previousPrime=null,nextPrime=null;
+  for(let distance=1;distance<=primeSearchLimit&&(!previousPrime||!nextPrime);distance++){
+   if(previousPrime===null&&n-distance>=2&&window.ppPrimeClassificationCore.isPrime(n-distance))previousPrime=n-distance;
+   if(nextPrime===null&&n+distance<=Number.MAX_SAFE_INTEGER&&window.ppPrimeClassificationCore.isPrime(n+distance))nextPrime=n+distance;
+  }
+  const factorization=window.ppFactorCore.factor(BigInt(n));
+  const residues=window.ppArithmeticCore.residueSignature(n);
+  let mersenne=null;
+  const power=BigInt(n)+1n;
+  if(power>1n&&(power&(power-1n))===0n){
+   const exponent=power.toString(2).length-1;
+   if(window.ppPrimeClassificationCore.isPrime(exponent))mersenne={exponent,expression:'2^'+exponent+'-1',isKnown:window.ppMersenneCatalogue.set.has(exponent)};
+  }
+  const nodes=[{id:'selected:'+n,value:n,kind:'selected'}],edges=[];
+  for(const peer of track)if(peer.value!==n){const id='track:'+peer.value;nodes.push({id,value:peer.value,kind:'quadratic-track',prime:peer.prime});edges.push({from:'selected:'+n,to:id,kind:'same-quadratic-track',tierOffset:peer.offset})}
+  for(const factor of factorization.factors){const id='factor:'+factor.prime;nodes.push({id,value:Number(factor.prime),kind:'prime-factor',power:factor.power});edges.push({from:'selected:'+n,to:id,kind:'prime-factor',power:factor.power})}
+  for(const [value,kind] of [[previousPrime,'previous-prime'],[nextPrime,'next-prime']])if(value!==null){const id=kind+':'+value;nodes.push({id,value,kind});edges.push({from:'selected:'+n,to:id,kind})}
+  return {selected:{value:n,prime:window.ppPrimeClassificationCore.isPrime(n),address},column,track,primeNeighbors:{previous:previousPrime,next:nextPrime,gap:previousPrime!==null&&nextPrime!==null?nextPrime-previousPrime:null},factorization,residues,mersenne,nodes,edges};
+ }
+ return Object.freeze({analyze});
+})();
+</script>
 <script>(()=>{
 const canvas=document.getElementById('pyramid'),ctx=canvas.getContext('2d'),tiersEl=document.getElementById('tiers'),trackEl=document.getElementById('track');
 const W=canvas.width,H=canvas.height,apex={x:0,y:-1.25,z:0},base=[{x:-1,y:1,z:-1},{x:1,y:1,z:-1},{x:1,y:1,z:1},{x:-1,y:1,z:1}];
-let T=10,maxN=600,origin=1,selected=1,selectedCol=0,nodes={length:0},screenNodes=[],yaw=-.55,pitch=.12,zoom=1,focusPoint={x:0,y:-1.25,z:0},verticalOffset=0,drag=null,primes=[],primeFlags,deepFlags=null,deepLimit=0;
+let T=10,maxN=600,origin=1,selected=1,selectedCol=0,selectedRelationships=null,nodes={length:0},screenNodes=[],drawHooks=[],lastCanvasClick=null,yaw=-.55,pitch=.12,zoom=1,focusPoint={x:0,y:-1.25,z:0},verticalOffset=0,drag=null,primes=[],primeFlags,deepFlags=null,deepLimit=0;
 let posX=new Float32Array(0),posY=new Float32Array(0),posZ=new Float32Array(0),colData=new Int16Array(0),primeState=new Uint8Array(0),screenX=new Float32Array(0),screenY=new Float32Array(0),screenIndex=new Int32Array(0),screenCount=0;
+let selectionHistoryState=window.ppHistoryCore.empty();
+try{selectionHistoryState=window.ppHistoryCore.from(JSON.parse(localStorage.getItem('primePyramidSelectionHistory')||'[]'))}catch(e){}
+function persistSelectionHistory(){try{localStorage.setItem('primePyramidSelectionHistory',JSON.stringify(selectionHistoryState.items))}catch(e){}}
+function recordSelection(n){selectionHistoryState=window.ppHistoryCore.append(selectionHistoryState,n,500);persistSelectionHistory()}
+function moveSelectionHistory(direction){
+ const next=window.ppHistoryCore.move(selectionHistoryState,direction);
+ if(!next||next.value<origin||next.value>maxN)return false;
+ selectionHistoryState={items:next.items,index:next.index};persistSelectionHistory();inspect(next.value,true);return true;
+}
 const wheel30=[1,7,11,13,17,19,23,29];
 function sieve(limit){let a=new Uint8Array(limit+1);a.fill(1);a[0]=a[1]=0;for(let p=2;p*p<=limit;p++)if(a[p])for(let k=p*p;k<=limit;k+=p)a[k]=0;return a}
 const predictionPrimes=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97];
@@ -256,7 +665,7 @@ function candidateScore(n,c,r,stage){return scoreFromLift(n,stage,priorTrackLift
 function priorTrackStats(c,r){
  let hits=0,expected=0,terms=0,start=columnStart(c);
  for(let rr=start;rr<r;rr++){
-  const v=origin-1+6*rr*(rr-1)+4+c;
+  const v=window.ppArithmeticCore.quadraticTrackValue(rr,c,origin);
   if(v>2){terms++;expected+=1/Math.log(v);if(isPrimeExact(v))hits++}
  }
  const lift=(hits+2)/(expected+2);
@@ -270,32 +679,22 @@ function modPowBig(a,e,m){let r=1n;a%=m;while(e>0n){if(e&1n)r=r*a%m;a=a*a%m;e>>=
 function isPrimeExact(n){
  if(!Number.isSafeInteger(n)||n<2)return false;
  if(primeFlags&&n<primeFlags.length)return !!primeFlags[n];
- const small=[2,3,5,7,11,13,17,19,23,29,31,37];
- for(const p of small){if(n===p)return true;if(n%p===0)return false}
- if(n>=18446744073709551616)return false;
- const N=BigInt(n);let d=N-1n,s=0;while((d&1n)===0n){d>>=1n;s++}
- for(const a0 of [2n,325n,9375n,28178n,450775n,9780504n,1795265022n]){
-  const a=a0%N;if(a===0n)continue;let x=modPowBig(a,d,N);if(x===1n||x===N-1n)continue;
-  let witness=true;for(let r=1;r<s;r++){x=x*x%N;if(x===N-1n){witness=false;break}}
-  if(witness)return false;
- }
- return true
+ return window.ppPrimeClassificationCore.isPrime(n);
 }
 function isPrime(n){return isPrimeExact(n)}
 function factor(n){
- let parts=[],x=n;
- if(n<=100000000){
-  for(let p=2;p*p<=x;p+=(p===2?1:2))while(x%p===0){parts.push(p);x/=p}
-  if(x>1)parts.push(x);
-  return {parts,complete:true};
+ if(!Number.isSafeInteger(n)||n<1)return {parts:[],complete:false};
+ try{
+  const result=window.ppFactorCore.factor(BigInt(n));
+  const parts=[];for(const f of result.factors)for(let i=0;i<f.power;i++)parts.push(Number(f.prime));
+  return {parts,complete:true,verified:true};
+ }catch(error){
+  return {parts:[`unresolved cofactor ${n.toLocaleString()}`],complete:false,error:String(error&&error.message||error)};
  }
- for(const p of predictionPrimes)while(x%p===0&&x>1){parts.push(p);x/=p}
- if(x>1)parts.push(`unresolved cofactor ${x.toLocaleString()}`);
- return {parts,complete:false};
 }
-function address(n){const index=n-origin+1;if(index<1)return null;let r=Math.max(1,Math.ceil(Math.sqrt(index/6)));while(6*r*r<index)r++;while(r>1&&6*(r-1)*(r-1)>=index)r--;let start=6*(r-1)*(r-1)+1;return{r,slot:index-start+1,start:origin+start-1,end:origin+6*r*r-1}}
-function project(p){p={x:p.x-focusPoint.x,y:p.y-focusPoint.y,z:p.z-focusPoint.z};let cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);let x=p.x*cy-p.z*sy,z=p.x*sy+p.z*cy,y=p.y*cp-z*sp,z2=p.y*sp+z*cp;let k=1/(1.75+z2*.16);return{x:W/2+(x*330*k)*zoom,y:570+(y*275*k)*zoom+verticalOffset,z:z2}}
-function facePoint(face,t,u){let b1=base[face],b2=base[(face+1)%4],edge={x:b1.x+(b2.x-b1.x)*u,y:1,z:b1.z+(b2.z-b1.z)*u};return{x:apex.x+(edge.x-apex.x)*t,y:apex.y+(edge.y-apex.y)*t,z:apex.z+(edge.z-apex.z)*t}}
+function address(n){return window.ppArithmeticCore.pyramidAddress(n,origin)}
+function project(p){return window.ppGeometryCore.projectPoint(p,focusPoint,yaw,pitch,zoom,verticalOffset,W,H)}
+function facePoint(face,t,u){return window.ppGeometryCore.facePoint(face,t,u)}
 function build(){
  T=+tiersEl.value;maxN=origin+6*T*T-1;
  // Compact geometry only: no per-integer JS objects, no full-range primality pass.
@@ -308,15 +707,9 @@ function build(){
  if(primeFlags){for(let v=2;v<primeFlags.length;v++)if(primeFlags[v])primes.push(v)}
  let idx=0;
  for(let r=1;r<=T;r++){
-  const count=12*r-6,start=6*(r-1)*(r-1)+1,t=count/(12*T-6);
-  const sideCounts=[3*r-1,3*r-2,3*r-1,3*r-2];
-  const sideStarts=[0,sideCounts[0],sideCounts[0]+sideCounts[1],sideCounts[0]+sideCounts[1]+sideCounts[2]];
+  const count=12*r-6,start=window.ppArithmeticCore.pyramidStartIndex(r),t=count/(12*T-6);
   for(let j=0;j<count;j++,idx++){
-   let face=0;while(face<3&&j>=sideStarts[face]+sideCounts[face])face++;
-   const local=j-sideStarts[face],u=(local+.5)/sideCounts[face];
-   const b1=base[face],b2=base[(face+1)%4];
-   const ex=b1.x+(b2.x-b1.x)*u,ez=b1.z+(b2.z-b1.z)*u;
-   posX[idx]=apex.x+(ex-apex.x)*t;posY[idx]=apex.y+(1-apex.y)*t;posZ[idx]=apex.z+(ez-apex.z)*t;
+   window.ppGeometryCore.writeSlotPoint(r,j+1,t,posX,posY,posZ,idx);
    colData[idx]=j-(6*r-3);
   }
  }
@@ -335,20 +728,8 @@ function burstDiscovery(x,y){
  if(discoveryParticles.length>260)discoveryParticles.splice(0,discoveryParticles.length-260);
 }
 function classifyPrimeRelationship(primes){
- const all=new Set([...testedCandidates].filter(([,v])=>v==='prime').map(([n])=>n));
- for(const p of primes)all.add(p);
- let twin=false,tripletA=false,tripletB=false;
- for(const n of primes){
-  if(all.has(n+2)||all.has(n-2))twin=true;
-  if(all.has(n+2)&&all.has(n+6))tripletA=true;
-  if(all.has(n+4)&&all.has(n+6))tripletB=true;
-  if(all.has(n-4)&&all.has(n-6))tripletA=true;
-  if(all.has(n-2)&&all.has(n-6))tripletB=true;
- }
- if(tripletA&&tripletB)return 'prime triplets (both patterns)';
- if(tripletA)return 'prime triplet (+2, +6)';
- if(tripletB)return 'prime triplet (+4, +6)';
- return twin?'twin-prime pair':null;
+ const known=[...testedCandidates].filter(([,v])=>v==='prime').map(([n])=>n);
+ return window.ppConstellationCore.classify(primes,known);
 }
 let constellationCacheKey='',constellationCacheEdges=[];
 function getVerifiedConstellationEdges(){
@@ -357,12 +738,7 @@ function getVerifiedConstellationEdges(){
  const verified=new Set();
  if(primeFlags){for(const p of primes)if(p>=origin&&p<=maxN)verified.add(p)}
  for(const [n,result] of testedCandidates)if(result==='prime'&&n>=origin&&n<=maxN)verified.add(n);
- const ordered=[...verified].sort((a,b)=>a-b),edges=[];
- for(const p of ordered){
-  if(p+2<=maxN&&verified.has(p+2))edges.push({a:p,b:p+2,kind:'twin'});
-  if(p+6<=maxN&&verified.has(p+2)&&verified.has(p+6))edges.push({a:p,b:p+2,c:p+6,kind:'tripletA'});
-  if(p+6<=maxN&&verified.has(p+4)&&verified.has(p+6))edges.push({a:p,b:p+4,c:p+6,kind:'tripletB'});
- }
+ const edges=window.ppConstellationCore.enumerate([...verified],origin,maxN);
  constellationCacheKey=key;constellationCacheEdges=edges;return edges;
 }
 function burstRelationship(x,y,kind){
@@ -467,7 +843,7 @@ function adaptiveRouteChoice(r){
 }
 function routeChoice(r,strategy,baseCol){
  if(strategy==='constellation-hunt'){
-  const floor=origin+6*(r-1)*(r-1),edges=getVerifiedConstellationEdges();
+  const floor=window.ppArithmeticCore.pyramidValueAtSlot(r,1,origin),edges=getVerifiedConstellationEdges();
   for(const edge of edges){
    const key=[edge.kind,edge.a,edge.b,edge.c||0].join(':');
    if(constellationTrailVisited.has(key)||edge.a<Math.max(floor,selected))continue;
@@ -864,56 +1240,66 @@ function draw(){
   const i=screenIndex[k],n=origin+i,x=screenX[k],y=screenY[k];
   if(n===selected){ctx.beginPath();ctx.arc(x,y,radius+7,0,Math.PI*2);ctx.strokeStyle='#fff7c2';ctx.lineWidth=2.5;ctx.shadowColor='#ffd166';ctx.shadowBlur=15;ctx.stroke();ctx.shadowBlur=0}
  }
+ if(selectedRelationships){
+  const drawRelated=(value,color,label)=>{
+   const index=value-origin;if(index<0||index>=posX.length||value===selected)return;
+   const point=project({x:posX[index],y:posY[index],z:posZ[index]});
+   ctx.save();ctx.beginPath();ctx.arc(point.x,point.y,7,0,Math.PI*2);
+   ctx.strokeStyle=color;ctx.lineWidth=2;ctx.shadowColor=color;ctx.shadowBlur=12;ctx.stroke();
+   ctx.shadowBlur=0;ctx.fillStyle=color;ctx.font='600 10px system-ui';ctx.textAlign='left';
+   ctx.fillText(label+' '+value.toLocaleString(),point.x+9,point.y-7);ctx.restore();
+  };
+  for(const peer of selectedRelationships.track)drawRelated(peer.value,'#63e8ff','TRACK');
+  for(const factor of selectedRelationships.factorization.factors)drawRelated(Number(factor.prime),'#e5a0ff','FACTOR');
+  if(selectedRelationships.mersenne)drawRelated(selectedRelationships.mersenne.exponent,'#ffd166','MERSENNE EXPONENT');
+  const neighbours=selectedRelationships.primeNeighbors;
+  if(neighbours.previous!==null)drawRelated(neighbours.previous,'#9ce9ad','PREV PRIME');
+  if(neighbours.next!==null)drawRelated(neighbours.next,'#9ce9ad','NEXT PRIME');
+ }
  if(T>30){ctx.fillStyle='#b9d7f2';ctx.font='11px system-ui';ctx.textAlign='center';ctx.fillText(`Optimised display · ${screenCount.toLocaleString()} rendered points · ${nodes.length.toLocaleString()} addressable integers`,W/2,H-18)}
  let ap=project(apex);ctx.save();ctx.beginPath();ctx.arc(ap.x,ap.y,10,0,Math.PI*2);ctx.fillStyle='#dff7ff';ctx.shadowColor='#73d7ff';ctx.shadowBlur=24;ctx.fill();ctx.restore();
  ctx.fillStyle='#c4e4ff';ctx.font='600 13px system-ui';ctx.textAlign='center';ctx.fillText(`PRIME NUMBER PYRAMID  /  ${T} TIERS`,W/2,27);ctx.fillStyle='#79a9cf';ctx.font='11px system-ui';ctx.fillText(`INTEGER RANGE  ${origin.toLocaleString()} — ${maxN.toLocaleString()}`,W/2,45);
-
+ for(const hook of drawHooks){try{hook()}catch(error){console.error('Pyramid draw hook failed:',error)}}
 }
-function nearestNode(x,y){
- let best=-1,bd=1e9;
- for(let k=0;k<screenCount;k++){const dx=screenX[k]-x,dy=screenY[k]-y,d=dx*dx+dy*dy;if(d<bd){bd=d;best=screenIndex[k]}}
- return bd<625?origin+best:null;
-}
-function columnStart(c){return c<0?Math.max(1,Math.ceil((-c+3)/6)):Math.max(1,Math.ceil((c+4)/6))}
+function nearestNode(x,y){return window.ppGeometryCore.pickNearest(x,y,screenX,screenY,screenIndex,screenCount,origin,25)}
+function columnStart(c){return window.ppArithmeticCore.columnStart(c)}
 function runDeepColumnTest(){
  const R=+document.getElementById('deepTier').value,limit=origin+6*R*R-1;
  // Sequence-only exact tests avoid allocating an array up to the largest integer.
  deepFlags=null;deepLimit=limit;
- const c=selectedCol,start=columnStart(c),rs=[];for(let r=start;r<=R;r++){const v=origin-1+6*r*(r-1)+4+c;if(v>1&&v<=limit)rs.push({r,v,prime:isPrimeExact(v)})}
+ const c=selectedCol,start=columnStart(c),rs=[];for(let r=start;r<=R;r++){const v=window.ppArithmeticCore.quadraticTrackValue(r,c,origin);if(v>1&&v<=limit)rs.push({r,v,prime:isPrimeExact(v)})}
  const hits=rs.filter(x=>x.prime),qps=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97];
- let S=1,avoids=[];for(const q of qps){let roots=0;for(let rr=0;rr<q;rr++)if((origin-1+6*rr*(rr-1)+4+c)%q===0)roots++;S*=(1-roots/q)/(1-1/q);if(!roots)avoids.push(q)}
+ const profile=window.ppArithmeticCore.quadraticResidueProfile(c,origin,qps);let S=profile.singularProduct,avoids=profile.records.filter(x=>x.roots.length===0).map(x=>x.modulus);
  let bh=0;for(const x of rs)bh+=1/Math.log(x.v);let expected=S*bh;
  const split=Math.floor((start+R)/2),train=rs.filter(x=>x.r<=split),holdout=rs.filter(x=>x.r>split);
  const trainHits=train.filter(x=>x.prime).length,holdHits=holdout.filter(x=>x.prime).length;
  const trainExpected=S*train.reduce((a,x)=>a+1/Math.log(x.v),0),holdExpected=S*holdout.reduce((a,x)=>a+1/Math.log(x.v),0);
  const peerCols=[c-12,c-6,c,c+6,c+12],common=Math.max(...peerCols.map(columnStart));
- const comparison=peerCols.map(pc=>{let count=0,total=0;for(let r=common;r<=R;r++){let v=origin-1+6*r*(r-1)+4+pc;if(v>1&&v<=limit){total++;if(isPrimeExact(v))count++}}return{pc,count,total,rate:total?100*count/total:0}});
+ const comparison=peerCols.map(pc=>{let count=0,total=0;for(let r=common;r<=R;r++){let v=window.ppArithmeticCore.quadraticTrackValue(r,pc,origin);if(v>1&&v<=limit){total++;if(isPrimeExact(v))count++}}return{pc,count,total,rate:total?100*count/total:0}});
  // Rank a fixed central band of columns of the same admissible residue, on identical tiers.
  const bandCols=[];for(let cc=-30;cc<=30;cc++)if(((cc-selectedCol)%6+6)%6===0)bandCols.push(cc);
- const band=bandCols.map(cc=>{let count=0,total=0,Scc=1;for(let r=10;r<=R;r++){let v=origin-1+6*r*(r-1)+4+cc;total++;if(isPrimeExact(v))count++}
-   for(const q of [2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97]){let roots=0;for(let rr=0;rr<q;rr++)if((origin-1+6*rr*(rr-1)+4+cc)%q===0)roots++;Scc*=(1-roots/q)/(1-1/q)}
+ const band=bandCols.map(cc=>{let count=0,total=0,Scc=1;for(let r=10;r<=R;r++){let v=window.ppArithmeticCore.quadraticTrackValue(r,cc,origin);total++;if(isPrimeExact(v))count++}
+   Scc=window.ppArithmeticCore.quadraticResidueProfile(cc,origin,[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97]).singularProduct;
    return{cc,count,total,rate:100*count/total,Scc}
  }).sort((a,b)=>b.rate-a.rate);
  const list=hits.slice(0,18).map(x=>x.v).join(', ');
  document.getElementById('deepResult').innerHTML=`<p><b>Column c=${c}; tiers ${start}–${R}.</b> Exact sieve found <b>${hits.length}</b> primes among ${rs.length} terms (${(100*hits.length/rs.length).toFixed(2)}%).</p><p><b>Truncated Bateman–Horn heuristic:</b> local factor ${S.toFixed(3)} × logarithmic sum = ${expected.toFixed(1)} expected primes. Observed / heuristic = ${(hits.length/expected).toFixed(3)}.</p><p><b>Out-of-sample check:</b> train tiers ${start}–${split}: ${trainHits}/${train.length} actual vs ${trainExpected.toFixed(1)} heuristic. Holdout tiers ${split+1}–${R}: ${holdHits}/${holdout.length} actual vs ${holdExpected.toFixed(1)} heuristic (ratio ${(holdHits/holdExpected).toFixed(3)}).</p><p><b>Small-prime obstructions:</b> no term is divisible by ${avoids.join(', ')} among tested prime moduli ≤97.</p><p><b>First primes on this track:</b> ${list}${hits.length>18?' …':''}</p><p><b>Nearby-column comparison</b> (common tiers ${common}–${R}): ${comparison.map(x=>`c=${x.pc}: ${x.count}/${x.total} (${x.rate.toFixed(1)}%)`).join(' · ')}</p><p><b>Central-band ranking</b> (same residue class, identical tiers 10–${R}): ${band.slice(0,5).map(x=>`c=${x.cc}: ${x.rate.toFixed(1)}% (local factor ${x.Scc.toFixed(2)})`).join(' · ')}</p><p class="muted">This is an exact finite-range count. The Bateman–Horn-style value is a heuristic based on local congruence restrictions; it is not a proof or a reliable guarantee for any individual next term.</p>`;
 }
 
-function columnValues(c,from,to){let out=[];for(let r=Math.max(from,columnStart(c));r<=to;r++){let v=origin-1+6*r*(r-1)+4+c;if(v>=1&&v<=maxN)out.push({r,v,prime:isPrime(v)})}return out}
+function columnValues(c,from,to){let out=[];for(let r=Math.max(from,columnStart(c));r<=to;r++){let v=window.ppArithmeticCore.quadraticTrackValue(r,c,origin);if(v>=1&&v<=maxN)out.push({r,v,prime:isPrime(v)})}return out}
 function updateColumnStats(c){
  let start=columnStart(c),vals=columnValues(c,start,T),count=vals.filter(x=>x.prime).length,rate=vals.length?100*count/vals.length:0;
- let future=[];for(let rr=T+1;rr<=T+5;rr++){let fv=origin-1+6*rr*(rr-1)+4+c;future.push(`${fv}${isPrime(fv)?' ★ prime':(fv%2===0||fv%3===0||fv%5===0)?' × divisible by 2, 3 or 5':' · candidate; exact test says composite'}`)}
+ let future=[];for(let rr=T+1;rr<=T+5;rr++){let fv=window.ppArithmeticCore.quadraticTrackValue(rr,c,origin);future.push(`${fv}${isPrime(fv)?' ★ prime':(fv%2===0||fv%3===0||fv%5===0)?' × divisible by 2, 3 or 5':' · candidate; exact test says composite'}`)}
  document.getElementById('columnfuture').textContent=`Next five tier positions: ${future.join('  |  ')}. ★ is exactly prime; × is eliminated by the 2·3·5 wheel.`;
  document.getElementById('columnstats').innerHTML=`<span class="pill">column ${c}</span><span class="pill">first valid tier ${start}</span><span class="pill">${count}/${vals.length} primes</span><p class="muted">Observed prime fraction: ${rate.toFixed(1)}%. This is a description of the displayed finite range, not a forecast of future primality.</p><p>${vals.slice(0,12).map(x=>`${x.v}${x.prime?' ★':' ·'}`).join('  |  ')}${vals.length>12?' …':''}</p>`;
  // For f_c(r)=6r(r-1)+4+c, count roots modulo each small prime.
  // A zero-root modulus is a genuine local obstruction: no term in this column is divisible by that prime.
  const smallPrimes=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97];
- let singular=1,avoids=[],rootNotes=[];
- for(const q of smallPrimes){
-   let roots=[];for(let rr=0;rr<q;rr++)if((origin-1+6*rr*(rr-1)+4+c)%q===0)roots.push(rr);
-   let local=(1-roots.length/q)/(1-1/q);singular*=local;
-   if(roots.length===0)avoids.push(q);else if(q<=31)rootNotes.push(`${q}: r ≡ ${roots.join(',')} (mod ${q})`);
- }
- let bhSum=0;for(let rr=start;rr<=T;rr++){let fv=origin-1+6*rr*(rr-1)+4+c;if(fv>2)bhSum+=1/Math.log(fv)}
+ const residueProfile=window.ppArithmeticCore.quadraticResidueProfile(c,origin,smallPrimes);
+ const singular=residueProfile.singularProduct;
+ const avoids=residueProfile.records.filter(x=>x.roots.length===0).map(x=>x.modulus);
+ const rootNotes=residueProfile.records.filter(x=>x.modulus<=31&&x.roots.length>0).map(x=>`${x.modulus}: r ≡ ${x.roots.join(',')} (mod ${x.modulus})`);
+ let bhSum=0;for(let rr=start;rr<=T;rr++){let fv=window.ppArithmeticCore.quadraticTrackValue(rr,c,origin);if(fv>2)bhSum+=1/Math.log(fv)}
  let estimate=singular*bhSum;
  document.getElementById('localsig').innerHTML=`<span class="pill">truncated local factor ≈ ${singular.toFixed(3)}</span><span class="pill">heuristic expected ≈ ${estimate.toFixed(1)} primes</span><p><b>Avoids divisibility by:</b> ${avoids.join(', ')||'none'} (among tested primes ≤97).</p><p class="muted">For primes with roots, the corresponding tier indices are excluded: ${rootNotes.join(' · ')||'no small-prime roots listed'}.</p><p class="muted">The local factor is a truncated Bateman–Horn-style heuristic, not a theorem or a guaranteed forecast. It estimates prime frequency from modular divisibility constraints.</p>`;
  // Compare nearby columns in the same admissible residue class, using identical tier windows.
@@ -922,9 +1308,8 @@ function updateColumnStats(c){
 }
 
 function trailIndexFor(c,r){
- const count=12*r-6,j=6*r-3+c;
- if(j<0||j>=count)return -1;
- return 6*(r-1)*(r-1)+j;
+ const slot=window.ppArithmeticCore.columnSlot(r,c);
+ return slot===null?-1:window.ppArithmeticCore.pyramidIndexAtSlot(r,slot);
 }
 function trailPoint(c,r){
  const ix=trailIndexFor(c,r);if(ix<0)return null;
@@ -1049,11 +1434,33 @@ function focusOnNumber(n){
  focusPoint=facePoint(face,t,u);scheduleDraw();
 }
 
-function inspect(n){if(Number.isInteger(n)&&n>1)playEthereal(isPrimeExact(n)?'prime':'select');if(!Number.isInteger(n)||n<1||n>maxN){document.getElementById('detail').textContent=`Choose an integer from 1 to ${maxN}.`;return}selected=n;updateRelationshipInfo(n);document.getElementById('selectedCornerValue').textContent=n.toLocaleString();let p=isPrime(n),a=address(n),fac=factor(n),rem6=n%6,rem30=n%30;const cornerStatus=document.getElementById('cornerStatus');cornerStatus.textContent=n===1?'NEITHER PRIME NOR COMPOSITE':p?'PRIME':'COMPOSITE';cornerStatus.style.color=n===1?'#aab8c8':p?'#ffd166':'#48a9ff';document.getElementById('cornerMeta').textContent=`Tier ${a.r} · position ${a.slot}/${12*a.r-6} · mod 6: ${rem6} · mod 30: ${rem30}`;selectedCol=(a.slot-1)-(6*a.r-3);document.getElementById('num').textContent=n.toLocaleString();let cl=document.getElementById('class');cl.textContent=n===1?'NEITHER PRIME NOR COMPOSITE':p?'PRIME':'COMPOSITE';cl.className=p?'gold':n===1?'muted':'blue';document.getElementById('address').textContent=`Tier ${a.r} · position ${a.slot} of ${12*a.r-6} · vertical column ${selectedCol} · row ${a.start}–${a.end}`;let pi=primes.findIndex(v=>v>=n),prev=primeFlags?(pi>0?primes[pi-1]:'—'):'—',next=primeFlags?(primes[pi]===n?primes[pi+1]:primes[pi]):'—';
+function inspect(n,fromHistory=false){if(Number.isInteger(n)&&n>1)playEthereal(isPrimeExact(n)?'prime':'select');if(!Number.isInteger(n)||n<1||n>maxN){document.getElementById('detail').textContent=`Choose an integer from 1 to ${maxN}.`;return}if(!address(n)){document.getElementById('detail').textContent=`${n.toLocaleString()} is below the current pyramid origin ${origin.toLocaleString()} and has no address in this view.`;return}if(!fromHistory)recordSelection(n);selected=n;selectedRelationships=window.ppRelationshipCore.analyze(n,origin,3,10000);updateRelationshipInfo(n);document.getElementById('selectedCornerValue').textContent=n.toLocaleString();let p=isPrime(n),a=address(n),fac=factor(n),rem6=n%6,rem30=n%30;const cornerStatus=document.getElementById('cornerStatus');cornerStatus.textContent=n===1?'NEITHER PRIME NOR COMPOSITE':p?'PRIME':'COMPOSITE';cornerStatus.style.color=n===1?'#aab8c8':p?'#ffd166':'#48a9ff';document.getElementById('cornerMeta').textContent=`Tier ${a.r} · position ${a.slot}/${12*a.r-6} · mod 6: ${rem6} · mod 30: ${rem30}`;selectedCol=(a.slot-1)-(6*a.r-3);document.getElementById('num').textContent=n.toLocaleString();let cl=document.getElementById('class');cl.textContent=n===1?'NEITHER PRIME NOR COMPOSITE':p?'PRIME':'COMPOSITE';cl.className=p?'gold':n===1?'muted':'blue';document.getElementById('address').textContent=`Tier ${a.r} · position ${a.slot} of ${12*a.r-6} · vertical column ${selectedCol} · row ${a.start}–${a.end}`;let pi=primes.findIndex(v=>v>=n),prev=primeFlags?(pi>0?primes[pi-1]:'—'):'—',next=primeFlags?(primes[pi]===n?primes[pi+1]:primes[pi]):'—';
  if(!primeFlags){let v=n-1,steps=0;while(v>=2&&steps++<20000){if(isPrimeExact(v)){prev=v;break}v--}v=n+1;steps=0;while(steps++<20000){if(isPrimeExact(v)){next=v;break}v++}}if(next===undefined)next='—';document.getElementById('prev').textContent=prev;document.getElementById('next').textContent=next;document.getElementById('gap').textContent=typeof prev==='number'&&typeof next==='number'?next-prev:'—';document.getElementById('root').textContent=Math.sqrt(n).toFixed(2);document.getElementById('detail').textContent=n===1?'1 has one positive divisor. It is neither prime nor composite.':p?`${n} is prime. No integer divisor from 2 through floor(√${n}) = ${Math.floor(Math.sqrt(n))} divides it.`:`${n} is composite. ${fac.complete?'Complete prime factorisation':'Partial factorisation'}: ${fac.parts.join(' × ')}.`;let allowed=n===2||n===3||n===5||wheel30.includes(rem30);const stage=candidateStage(n),trackEvidence=priorTrackStats(selectedCol,a.r),predScore=scoreFromLift(n,stage,trackEvidence.lift);
- document.getElementById('sieve').innerHTML=`<span class="pill">mod 6: ${rem6}</span><span class="pill">mod 30: ${rem30}</span><span class="pill">${allowed?'survives':'eliminated'} by wheel 30</span><span class="pill">Experimental rank index: ${predScore}/100</span><p>Earlier same-column evidence: <b>${trackEvidence.hits} primes</b> in ${trackEvidence.terms} tested terms; basic density expectation ${trackEvidence.expected.toFixed(1)}; smoothed enrichment factor ${trackEvidence.lift.toFixed(3)}×.</p><p class="muted">${n>5?(allowed?'Survives wheel 30.':'Divisible by 2, 3 or 5.'):'Small-prime exception or unit.'} The index combines survival through factors up to 97 with earlier-tier evidence from this same column only. It excludes this number’s exact primality result. 50 is neutral; it is not a probability or a validated forecast.</p>`;let trackSeq=[];for(let r=1;r<=T;r++){let j=6*r-3+selectedCol,count=12*r-6;if(j>=0&&j<count){let v=origin+6*(r-1)*(r-1)+j;trackSeq.push(`${v}${isPrime(v)?' ★':' ·'}`)}}document.getElementById('prediction').textContent=`Same vertical column (tier → value): ${trackSeq.join('  |  ')}. ★ = exactly verified prime. The column is a quadratic sequence; it is a locator, not a guarantee of primality.`;updateColumnStats(selectedCol);let nr=T+1,ns=origin+6*T*T,ne=origin+6*nr*nr-1,nc=[],np=[];for(let v=ns;v<=ne;v++){if(v>5&&wheel30.includes(v%30)){nc.push(v);if(isPrime(v)){let aa=address(v),cc=(aa.slot-1)-(6*aa.r-3);np.push(`${v} (column ${cc})`)}}}document.getElementById('nexttier').textContent=`Tier ${nr}: ${ns}–${ne}. Wheel 30 retains ${nc.length} of ${ne-ns+1} integers. Exact primality testing finds ${np.length} primes: ${np.join(', ')||'none'}. This is a sieve-and-verify scan, not a probabilistic claim.`;let q=[];for(let k=0;k<=8;k++){let v=k*k+k+41;q.push(`${k}: ${v}${isPrime(v)?' P':' C'}`)}document.getElementById('quadratic').textContent='Euler polynomial k² + k + 41:\n'+q.join(' · ')+'\nIt produces primes for k=0…39 only; it is not a general prime formula.';draw()}
+ document.getElementById('sieve').innerHTML=`<span class="pill">mod 6: ${rem6}</span><span class="pill">mod 30: ${rem30}</span><span class="pill">${allowed?'survives':'eliminated'} by wheel 30</span><span class="pill">Experimental rank index: ${predScore}/100</span><p>Earlier same-column evidence: <b>${trackEvidence.hits} primes</b> in ${trackEvidence.terms} tested terms; basic density expectation ${trackEvidence.expected.toFixed(1)}; smoothed enrichment factor ${trackEvidence.lift.toFixed(3)}×.</p><p class="muted">${n>5?(allowed?'Survives wheel 30.':'Divisible by 2, 3 or 5.'):'Small-prime exception or unit.'} The index combines survival through factors up to 97 with earlier-tier evidence from this same column only. It excludes this number’s exact primality result. 50 is neutral; it is not a probability or a validated forecast.</p>`;let trackSeq=[];for(let r=1;r<=T;r++){let j=6*r-3+selectedCol,count=12*r-6;if(j>=0&&j<count){let v=window.ppArithmeticCore.pyramidValueAtSlot(r,j+1,origin);trackSeq.push(`${v}${isPrime(v)?' ★':' ·'}`)}}document.getElementById('prediction').textContent=`Same vertical column (tier → value): ${trackSeq.join('  |  ')}. ★ = exactly verified prime. The column is a quadratic sequence; it is a locator, not a guarantee of primality.`;updateColumnStats(selectedCol);let nr=T+1,ns=origin+6*T*T,ne=origin+6*nr*nr-1,nc=[],np=[];for(let v=ns;v<=ne;v++){if(v>5&&wheel30.includes(v%30)){nc.push(v);if(isPrime(v)){let aa=address(v),cc=(aa.slot-1)-(6*aa.r-3);np.push(`${v} (column ${cc})`)}}}document.getElementById('nexttier').textContent=`Tier ${nr}: ${ns}–${ne}. Wheel 30 retains ${nc.length} of ${ne-ns+1} integers. Exact primality testing finds ${np.length} primes: ${np.join(', ')||'none'}. This is a sieve-and-verify scan, not a probabilistic claim.`;let q=[];for(let k=0;k<=8;k++){let v=k*k+k+41;q.push(`${k}: ${v}${isPrime(v)?' P':' C'}`)}document.getElementById('quadratic').textContent='Euler polynomial k² + k + 41:\n'+q.join(' · ')+'\nIt produces primes for k=0…39 only; it is not a general prime formula.';draw()}
 function eventXY(e){let r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
-canvas.addEventListener('click',e=>{if(drag&&drag.moved){drag=null;return}let p=eventXY(e),node=nearestNode(p.x,p.y);if(node!==null){document.getElementById('find').value=node;inspect(node)}});const activePointers=new Map();let pinchDistance=0,pinchMoved=false;function pointerDistance(){const pts=[...activePointers.values()];if(pts.length<2)return 0;return Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)}canvas.addEventListener('pointerdown',e=>{if(trailTimer!==null)trailSetStatus('Camera control active · autopilot continues exploring.');activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});try{canvas.setPointerCapture(e.pointerId)}catch(_){}if(activePointers.size===1){drag={x:e.clientX,y:e.clientY,moved:false};pinchMoved=false}else if(activePointers.size===2){pinchDistance=pointerDistance();if(drag)drag.moved=true;pinchMoved=true}});canvas.addEventListener('pointermove',e=>{if(!activePointers.has(e.pointerId))return;activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(activePointers.size>=2){const d=pointerDistance();if(pinchDistance>0&&d>0)setZoom(zoom*d/pinchDistance);pinchDistance=d;pinchMoved=true;if(drag)drag.moved=true;scheduleDraw();return}if(!drag)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>3)drag.moved=true;yaw+=dx*.009;pitch=Math.max(-.8,Math.min(.8,pitch+dy*.006));drag.x=e.clientX;drag.y=e.clientY;scheduleDraw()});function endPointer(e){activePointers.delete(e.pointerId);if(activePointers.size<2)pinchDistance=0;if(activePointers.size===1){const p=[...activePointers.values()][0];drag={x:p.x,y:p.y,moved:true}}else if(activePointers.size===0){if(drag&&pinchMoved)drag.moved=true;setTimeout(()=>{drag=null;pinchMoved=false},80)}}canvas.addEventListener('pointerup',endPointer);canvas.addEventListener('pointercancel',endPointer);
+canvas.addEventListener('click',e=>{if(drag&&drag.moved){drag=null;return}let p=eventXY(e),node=nearestNode(p.x,p.y);lastCanvasClick={x:p.x,y:p.y,node};if(node!==null){document.getElementById('find').value=node;inspect(node)}});
+canvas.addEventListener('keydown',event=>{
+ if(event.altKey&&event.key==='ArrowLeft'&&moveSelectionHistory(-1)){event.preventDefault();return}
+ if(event.altKey&&event.key==='ArrowRight'&&moveSelectionHistory(1)){event.preventDefault();return}
+ let handled=true;
+ switch(event.key){
+  case 'ArrowLeft':yaw-=.08;break;
+  case 'ArrowRight':yaw+=.08;break;
+  case 'ArrowUp':pitch=Math.max(-.8,pitch-.06);break;
+  case 'ArrowDown':pitch=Math.min(.8,pitch+.06);break;
+  case 'PageUp':inspect(Math.max(origin,selected-1));break;
+  case 'PageDown':inspect(Math.min(maxN,selected+1));break;
+  case '+':case '=':setZoom(zoom*1.15);break;
+  case '-':case '_':setZoom(zoom/1.15);break;
+  case 'Home':yaw=-.55;pitch=.12;verticalOffset=0;setZoom(1);break;
+  case 'Enter':case ' ':inspect(selected);break;
+  default:handled=false;
+ }
+ if(handled){event.preventDefault();if(!['PageUp','PageDown','+','=','-','_','Home','Enter',' '].includes(event.key))draw()}
+});
+canvas.style.outlineOffset='4px';
+document.getElementById('selectedCorner')?.setAttribute('aria-live','polite');
+document.getElementById('detail')?.setAttribute('aria-live','polite');const activePointers=new Map();let pinchDistance=0,pinchMoved=false;function pointerDistance(){const pts=[...activePointers.values()];if(pts.length<2)return 0;return Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)}canvas.addEventListener('pointerdown',e=>{if(trailTimer!==null)trailSetStatus('Camera control active · autopilot continues exploring.');activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});try{canvas.setPointerCapture(e.pointerId)}catch(_){}if(activePointers.size===1){drag={x:e.clientX,y:e.clientY,moved:false};pinchMoved=false}else if(activePointers.size===2){pinchDistance=pointerDistance();if(drag)drag.moved=true;pinchMoved=true}});canvas.addEventListener('pointermove',e=>{if(!activePointers.has(e.pointerId))return;activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(activePointers.size>=2){const d=pointerDistance();if(pinchDistance>0&&d>0)setZoom(zoom*d/pinchDistance);pinchDistance=d;pinchMoved=true;if(drag)drag.moved=true;scheduleDraw();return}if(!drag)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>3)drag.moved=true;yaw+=dx*.009;pitch=Math.max(-.8,Math.min(.8,pitch+dy*.006));drag.x=e.clientX;drag.y=e.clientY;scheduleDraw()});function endPointer(e){activePointers.delete(e.pointerId);if(activePointers.size<2)pinchDistance=0;if(activePointers.size===1){const p=[...activePointers.values()][0];drag={x:p.x,y:p.y,moved:true}}else if(activePointers.size===0){if(drag&&pinchMoved)drag.moved=true;setTimeout(()=>{drag=null;pinchMoved=false},80)}}canvas.addEventListener('pointerup',endPointer);canvas.addEventListener('pointercancel',endPointer);
 const searchButton=document.getElementById('searchMode');
 searchButton.addEventListener('click',()=>{
  searchMode=!searchMode;
@@ -1134,6 +1541,29 @@ window.ppLocateIntegerWindow=function(n){
  build();document.getElementById('find').value=n;inspect(n);focusOnNumber(n);draw();
  return {ok:true,origin,max:origin+total-1,tiers:T,number:n};
 };
+ window.ppPyramidAPI=Object.freeze({
+  draw,project,facePoint,address,isPrime,selectInteger(n){inspect(n)},pickNearestCanvas(x,y){return nearestNode(x,y)},
+  addDrawHook(fn){if(typeof fn==='function'&&!drawHooks.includes(fn))drawHooks.push(fn)},
+  get origin(){return origin},
+  get maxN(){return maxN},
+  get selected(){return selected},
+  get lastCanvasClick(){return lastCanvasClick},
+  pickAtClient(x,y){const rect=canvas.getBoundingClientRect();const point={x:(x-rect.left)*W/rect.width,y:(y-rect.top)*H/rect.height};return{point,node:nearestNode(point.x,point.y)}},
+  get selectionRelationships(){return selectedRelationships},
+  get historyCount(){return selectionHistoryState.items.length},
+  exportSelectionHistory(){return window.ppHistoryCore.serialize(selectionHistoryState)},
+  importSelectionHistory(source){
+   const next=window.ppHistoryCore.parse(source,500);
+   selectionHistoryState=next;persistSelectionHistory();
+   const value=next.items[next.index];
+   if(Number.isSafeInteger(value)&&value>=origin&&value<=maxN)inspect(value,true);
+   return {count:next.items.length,selected:value??null};
+  },
+  getPoint(index){if(!Number.isSafeInteger(index)||index<0||index>=posX.length)return null;return{x:posX[index],y:posY[index],z:posZ[index]}},
+  getScreenPoint(value){const index=value-origin;for(let k=0;k<screenCount;k++)if(screenIndex[k]===index)return{x:screenX[k],y:screenY[k]};return null},
+  getHitMargin(value){const point=this.getScreenPoint(value);if(!point)return 0;let nearest=Infinity;const index=value-origin;for(let k=0;k<screenCount;k++)if(screenIndex[k]!==index)nearest=Math.min(nearest,Math.hypot(screenX[k]-point.x,screenY[k]-point.y));return nearest},
+  setZoom(v){setZoom(v)}
+ });
 })();</script>
 
 <style>
@@ -1383,23 +1813,10 @@ window.ppLocateIntegerWindow=function(n){
    $('rlOutput').textContent='Please enter a valid integer origin, column and unique integer offsets.';return;
   }
   const primes=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97];
-  const k=offsets.length, rows=[];let singular=1,admissible=true;
-  for(const p of primes){
-   const roots=new Set();
-   for(let r=0;r<p;r++){
-    let hit=false;
-    for(const d of offsets){
-     const n=((6*r*(r-1)+Number(A)-1+4+Number(c)+d)%p+p)%p;
-     if(n===0){hit=true;break;}
-    }
-    if(hit)roots.add(r);
-   }
-   const rho=roots.size, localAllowed=p-rho;
-   const factor=localAllowed===0?0:(1-rho/p)/Math.pow(1-1/p,k);
-   if(localAllowed===0)admissible=false;
-   singular*=factor;
-   rows.push(`p=${String(p).padStart(2)}  forbidden tier residues ρ=${String(rho).padStart(2)}  allowed=${String(localAllowed).padStart(2)}  local factor=${factor.toFixed(6)}`);
-  }
+  const k=offsets.length;
+  const residueProfile=window.ppArithmeticCore.quadraticResidueProfile(c,A,primes,offsets);
+  const singular=residueProfile.singularProduct,admissible=residueProfile.admissible;
+  const rows=residueProfile.records.map(record=>`p=${String(record.modulus).padStart(2)}  forbidden tier residues ρ=${String(record.roots.length).padStart(2)}  allowed=${String(record.allowed).padStart(2)}  local factor=${record.localFactor.toFixed(6)}`);
   const originResidue=((A%30)+30)%30;
   const profile={
    version:'2.3',origin:A,column:c,offsets,primeCount:k,smallPrimeCutoff:97,
@@ -2014,7 +2431,7 @@ button{min-height:42px}
  const $=id=>document.getElementById(id);
  const exp=$('recordPrimeExponent'),status=$('recordPrimeStatus'),run=$('recordPrimeRun'),stop=$('recordPrimeStop'),progress=$('recordPrimeProgress');
  const knownStatus=$('recordPrimeKnownStatus');
- const knownMersenneExponents=new Set([2,3,5,7,13,17,19,31,61,89,107,127,521,607,1279,2203,2281,3217,4253,4423,9689,9941,11213,19937,21701,23209,44497,86243,110503,132049,216091,756839,859433,1257787,1398269,2976221,3021377,6972593,13466917,20996011,24036583,25964951,30402457,32582657,37156667,42643801,43112609,57885161,74207281,77232917,82589933,136279841]);
+ const knownMersenneExponents=window.ppMersenneCatalogue.set;
  if(!exp||!status||!run||!stop||!progress)return;
  const LIMIT=5000,RECORD=136279841,DIGITS=41024320;
  let checked=null,job=0,cancelled=false;
@@ -2068,7 +2485,7 @@ button{min-height:42px}
    }
    if(cancelled||id!==job)return;
    const prime=state===0n;
-   if(prime){try{window.dispatchEvent(new CustomEvent('pp-prime-discovery',{detail:{family:'Mersenne',exponent:p,expression:'2^'+p+'-1',method:'Local Lucas–Lehmer test',verification:'Lucas–Lehmer final residue is zero on this device; independent specialist reproduction and live GIMPS register check still required',status:knownMersenneExponents.has(p)?'Already listed in embedded GIMPS snapshot':'Potential new Mersenne prime · awaiting independent verification',lucasLehmer:{iterations:p-2,finalResidue:'0',modulusExpression:'2^'+p+'-1',algorithm:'S0=4; S(k+1)=(S(k)^2-2) mod (2^p-1)',implementation:'Prime Pyramid JavaScript BigInt',deviceVerification:'single local run; not independently reproduced'},source:'record-prime-lab',discoveredAt:new Date().toISOString()}}))}catch(e){}}
+   if(prime){try{window.dispatchEvent(new CustomEvent('pp-prime-discovery',{detail:{family:'Mersenne',exponent:p,expression:'2^'+p+'-1',method:'Local Lucas–Lehmer test',verification:'Lucas–Lehmer final residue is zero on this device; independent specialist reproduction and live GIMPS register check still required',status:knownMersenneExponents.has(p)?'Already listed in embedded GIMPS snapshot':'Potential new Mersenne prime · awaiting independent verification',lucasLehmer:{iterations:p-2,finalResidue:'0',independentFinalResidue:result.independentFinalResidue,reductionCrossCheck:result.reductionCrossCheck,modulusExpression:'2^'+p+'-1',algorithm:'S0=4; S(k+1)=(S(k)^2-2) mod (2^p-1)',implementation:'Prime Pyramid JavaScript BigInt',deviceVerification:'two reduction algorithms in one local worker; not independently reproduced'},source:'record-prime-lab',discoveredAt:new Date().toISOString()}}))}catch(e){}}
    status.textContent=(prime?'Lucas–Lehmer test passed: M_'+fmt(p)+' is prime. Final residue: 0 after '+fmt(total)+' iterations.':'Lucas–Lehmer test failed: M_'+fmt(p)+' is composite. Final residue: '+state.toString()+'.')+' A local run is not an independent verification; retain and reproduce the result with specialist software.';
    if(knownStatus)knownStatus.innerHTML=prime?(knownMersenneExponents.has(p)?'<b style="color:#8ee5bb">PROVEN PRIME — ALREADY KNOWN.</b><br>This exponent is in the GIMPS list.':'<b style="color:#ffd166">PROVEN PRIME — POTENTIALLY NEW MERSENNE PRIME.</b><br>Absent from the embedded GIMPS list snapshot. Independent verification and live-register confirmation are required before claiming discovery.'):'<b style="color:#ffadad">COMPOSITE — NOT PRIME.</b><br>The Lucas–Lehmer test ruled out this candidate.';
   }catch(e){status.textContent='Calculation could not complete: '+(e&&e.message?e.message:String(e))+'. No conclusion.'}
@@ -2089,6 +2506,93 @@ button{min-height:42px}
  <div id="newPrimeDiscoveryRows" style="max-height:300px;overflow:auto;font-size:12px;color:#d8e7f7">No prime discoveries recorded yet. Run the pyramid explorer or a supported primality test to add verified results.</div>
  <p style="font-size:10px;color:#9eb4cc;margin:10px 0 0">Build proof certificate creates a downloadable Pratt certificate for ordinary integer primes up to 10 billion; the app checks the certificate before export. Mersenne candidates still require specialist Lucas–Lehmer verification and independent reproduction. This register is saved on this device in this browser. Online comparison uses a PrimePages-derived snapshot of the 5,000 largest known primes plus selected record primes; it is not a complete database of all primes. A potential new mathematical discovery must be independently verified and checked against the relevant live registry before being announced.</p>
 </div></details></section>
+<script id="pratt-certificate-core">
+/* Recursive Pratt certificates: full n-1 factorisation plus independently checkable witnesses. */
+window.ppPrattCore=(()=>{
+ 'use strict';
+ const gcd=(a,b)=>{while(b){const t=a%b;a=b;b=t}return a};
+ const powmod=(a,e,m)=>{let r=1n;a%=m;while(e>0n){if(e&1n)r=r*a%m;a=a*a%m;e>>=1n}return r};
+ function factorFully(n){
+  if(typeof n!=='bigint'||n<1n)throw new RangeError('factorFully expects a positive BigInt');
+  const out=[];let x=n;
+  for(let p=2n;p*p<=x;p+=(p===2n?1n:2n)){
+   if(x%p===0n){let power=0;while(x%p===0n){x/=p;power++}out.push({prime:p.toString(),power})}
+  }
+  if(x>1n)out.push({prime:x.toString(),power:1});
+  return out;
+ }
+ function buildPrattCertificate(n,depth=0){
+  if(typeof n!=='bigint'||n<2n||depth>40)throw new RangeError('Unsupported Pratt certificate input or recursion depth.');
+  if(n===2n)return {n:'2',factors:[],witnesses:[]};
+  const factors=factorFully(n-1n),witnesses=[];
+  for(const factor of factors){
+   const q=BigInt(factor.prime),certificate=buildPrattCertificate(q,depth+1);
+   let witness=0n;
+   for(let a=2n;a<n&&a<10000n;a++){
+    if(powmod(a,n-1n,n)===1n&&gcd((powmod(a,(n-1n)/q,n)-1n+n)%n,n)===1n){witness=a;break}
+   }
+   if(!witness)throw new Error('Could not find a Pratt witness for factor '+q+'.');
+   witnesses.push({q:q.toString(),a:witness.toString(),certificate});
+  }
+  return {n:n.toString(),factors,witnesses};
+ }
+ function verifyPrattCertificate(certificate,depth=0){
+  try{
+   if(!certificate||depth>40||!Array.isArray(certificate.factors)||!Array.isArray(certificate.witnesses))return false;
+   const n=BigInt(certificate.n);
+   if(n===2n)return certificate.factors.length===0&&certificate.witnesses.length===0;
+   if(n<3n||(n&1n)===0n||certificate.factors.length===0||certificate.witnesses.length!==certificate.factors.length)return false;
+   const witnessByQ=new Map();
+   for(const witness of certificate.witnesses){
+    if(!witness||typeof witness.q!=='string'||witnessByQ.has(witness.q))return false;
+    witnessByQ.set(witness.q,witness);
+   }
+   let product=1n,previous=1n;
+   for(const factor of certificate.factors){
+    if(!factor||typeof factor.prime!=='string'||!Number.isSafeInteger(factor.power)||factor.power<1)return false;
+    const q=BigInt(factor.prime);
+    if(q<=previous||!verifyPrattCertificate(witnessByQ.get(factor.prime)?.certificate,depth+1))return false;
+    const witness=witnessByQ.get(factor.prime);
+    if(!witness||BigInt(witness.q)!==q||q>n-1n||(n-1n)%q!==0n)return false;
+    const a=BigInt(witness.a);
+    if(a<2n||a>=n||powmod(a,n-1n,n)!==1n||gcd((powmod(a,(n-1n)/q,n)-1n+n)%n,n)!==1n)return false;
+    product*=q**BigInt(factor.power);previous=q;
+   }
+   return product===n-1n&&witnessByQ.size===certificate.factors.length;
+  }catch(error){return false}
+ }
+ return Object.freeze({gcd,powmod,factorFully,buildPrattCertificate,verifyPrattCertificate});
+})();
+</script>
+
+<script id="prime-evidence-core">
+/* Evidence labels separate mathematical classification from independent reproduction. */
+window.ppEvidenceCore=(()=>{
+ 'use strict';
+ function normalize(entry){
+  if(!entry||typeof entry!=='object')return null;
+  if(entry.family==='integer'){
+   const n=entry.number;
+   if(!Number.isSafeInteger(n)||n<2||!window.ppPrimeClassificationCore.isPrime(n))return null;
+   if(entry.certificate&&(!window.ppPrattCore||!window.ppPrattCore.verifyPrattCertificate(entry.certificate)))return null;
+   return {...entry,evidenceSchemaVersion:1,mathematicalStatus:'prime',evidenceMethod:'deterministic-safe-integer-primality',verificationState:entry.certificate?'pratt-certificate-verified':'deterministic-local-classification'};
+  }
+  if(entry.family==='Mersenne'){
+   const p=entry.exponent;
+   if(!Number.isSafeInteger(p)||p<2||!window.ppPrimeClassificationCore.isPrime(p))return null;
+   const ll=entry.lucasLehmer;
+   const candidate={...entry,evidenceSchemaVersion:1,mathematicalStatus:'candidate',evidenceMethod:'not-tested',verificationState:'not-tested'};
+   if(!ll||typeof ll.finalResidue!=='string'||!/^(0|[1-9][0-9]*)$/.test(ll.finalResidue)||ll.independentFinalResidue!==ll.finalResidue||ll.reductionCrossCheck!=='bit-fold'||!Number.isSafeInteger(ll.iterations)||ll.iterations!==p-2||ll.modulusExpression!=='2^'+p+'-1')return candidate;
+   const residue=BigInt(ll.finalResidue),modulus=(1n<<BigInt(p))-1n;
+   if(residue<0n||residue>=modulus)return candidate;
+   if(residue===0n)return {...entry,evidenceSchemaVersion:1,mathematicalStatus:'prime',evidenceMethod:'lucas-lehmer',verificationState:'dual-reduction-single-worker-awaiting-independent-reproduction'};
+   return {...entry,evidenceSchemaVersion:1,mathematicalStatus:'composite',evidenceMethod:'lucas-lehmer',verificationState:'local-test-result'};
+  }
+  return null;
+ }
+ return Object.freeze({normalize});
+})();
+</script>
 <script id="new-prime-discovery-register">
 (()=>{
  const KEY='primePyramidDiscoveries',stats=document.getElementById('newPrimeDiscoveryStats'),rows=document.getElementById('newPrimeDiscoveryRows');
@@ -2100,28 +2604,7 @@ button{min-height:42px}
  const norm=v=>String(v??'').toLowerCase().replace(/[\\s,]/g,'').replace(/[−–—]/g,'-').replace(/×/g,'*');
  const parseCsv=src=>{const out=[];let row=[],cell='',quoted=false;for(let i=0;i<src.length;i++){const c=src[i];if(quoted){if(c==='"'&&src[i+1]==='"'){cell+='"';i++}else if(c==='"')quoted=false;else cell+=c}else if(c==='"')quoted=true;else if(c===','){row.push(cell);cell=''}else if(c==='\\n'){row.push(cell);out.push(row);row=[];cell=''}else if(c!=='\\r')cell+=c}if(cell.length||row.length){row.push(cell);out.push(row)}return out};
  const expressionFor=x=>x.family==='Mersenne'?'2^'+x.exponent+'-1':String(x.expression||x.number||'');
- const gcd=(a,b)=>{while(b){const t=a%b;a=b;b=t}return a};
- const powmod=(a,e,m)=>{let r=1n;a%=m;while(e>0n){if(e&1n)r=r*a%m;a=a*a%m;e>>=1n}return r};
- const factorFully=n=>{const out=[];let x=n;for(let p=2n;p*p<=x;p+=(p===2n?1n:2n)){if(x%p===0n){let k=0;while(x%p===0n){x/=p;k++}out.push({prime:p.toString(),power:k})}}if(x>1n)out.push({prime:x.toString(),power:1});return out};
- function buildPrattCertificate(n,depth=0){
-  if(n===2n)return {n:'2',factors:[],witnesses:[]};
-  if(n<2n||depth>40)throw new Error('Unsupported certificate recursion.');
-  const factors=factorFully(n-1n),witnesses=[];
-  for(const f of factors){
-   const q=BigInt(f.prime),sub=buildPrattCertificate(q,depth+1);let witness=0n;
-   for(let a=2n;a<n&&a<10000n;a++){if(powmod(a,n-1n,n)===1n&&gcd((powmod(a,(n-1n)/q,n)-1n+n)%n,n)===1n){witness=a;break}}
-   if(!witness)throw new Error('Could not find a Pratt witness for factor '+q+'.');
-   witnesses.push({q:q.toString(),a:witness.toString(),certificate:sub});
-  }
-  return {n:n.toString(),factors,witnesses};
- }
- function verifyPrattCertificate(c,depth=0){
-  if(!c||depth>40)return false;const n=BigInt(c.n);if(n===2n)return c.factors.length===0&&c.witnesses.length===0;if(n<3n)return false;
-  let product=1n;for(const f of c.factors){const q=BigInt(f.prime);if(!Number.isInteger(f.power)||f.power<1||!verifyPrattCertificate(c.witnesses.find(w=>w.q===f.prime)?.certificate,depth+1))return false;product*=q**BigInt(f.power)}
-  if(product!==n-1n||c.witnesses.length!==c.factors.length)return false;
-  for(const w of c.witnesses){const q=BigInt(w.q),a=BigInt(w.a);if(powmod(a,n-1n,n)!==1n||gcd((powmod(a,(n-1n)/q,n)-1n+n)%n,n)!==1n)return false}
-  return true;
- }
+ const {gcd,powmod,factorFully,buildPrattCertificate,verifyPrattCertificate}=window.ppPrattCore;
 
 
  const CERT_LIMIT=10000000000;
@@ -2136,7 +2619,7 @@ button{min-height:42px}
     const cert=buildPrattCertificate(BigInt(n));
     if(!verifyPrattCertificate(cert))throw new Error('Independent certificate check failed');
     const data=read(),idx=data.findIndex(x=>x.family==='integer'&&x.number===n);
-    if(idx>=0){data[idx]={...data[idx],certificate:cert,certificateType:'Pratt primality certificate',certificateVerifiedAt:new Date().toISOString(),status:'Prime · automatically generated and verified Pratt certificate'};write(data);render()}
+    if(idx>=0){data[idx]={...data[idx],certificate:cert,certificateType:'Pratt primality certificate',certificateVerifiedAt:new Date().toISOString(),status:'Prime · automatically generated and verified Pratt certificate',evidenceSchemaVersion:1,mathematicalStatus:'prime',evidenceMethod:'pratt-certificate',verificationState:'pratt-certificate-verified'};write(data);render()}
    }catch(err){
     const data=read(),idx=data.findIndex(x=>x.family==='integer'&&x.number===n);
     if(idx>=0){data[idx]={...data[idx],certificateStatus:'Automatic certificate unavailable: '+String(err&&err.message||err)};write(data);render()}
@@ -2149,18 +2632,26 @@ button{min-height:42px}
   const blob=new Blob([JSON.stringify({format:'prime-pyramid-pratt-certificate',version:1,createdAt:item.certificateVerifiedAt,number:n,certificate:item.certificate},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='prime-pyramid-pratt-proof-'+n+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
  }
  function add(entry){
-  const data=read(),key=entry.family==='Mersenne'?'M:'+entry.exponent:'N:'+entry.number;
-  const existing=data.find(x=>x.key===key);
-  if(existing){if(entry.family==='integer')certifySavedInteger(entry.number);return}
-  data.push({...entry,key,recordedAt:new Date().toISOString()});write(data);render();
-  if(entry.family==='integer')certifySavedInteger(entry.number);
+  const normalized=window.ppEvidenceCore.normalize(entry);
+  if(!normalized)return;
+  const data=read(),key=normalized.family==='Mersenne'?'M:'+normalized.exponent:'N:'+normalized.number;
+  const existingIndex=data.findIndex(x=>x.key===key);
+  if(existingIndex>=0){
+   data[existingIndex]={...data[existingIndex],...normalized,key,updatedAt:new Date().toISOString()};
+   write(data);render();
+   if(normalized.family==='integer')certifySavedInteger(normalized.number);
+   return;
+  }
+  data.push({...normalized,key,recordedAt:new Date().toISOString()});write(data);render();
+  if(normalized.family==='integer')certifySavedInteger(normalized.number);
  }
  function render(){
   const data=read(),term=(document.getElementById('newPrimeDiscoveryFilter').value||'').toLowerCase().replace(/,/g,'').trim();
   stats.textContent=data.length+' saved prime result'+(data.length===1?'':'s')+' · '+data.filter(x=>x.family==='Mersenne').length+' Mersenne result(s) · '+data.filter(x=>x.family==='integer').length+' pyramid integer(s)';
   const filtered=data.filter(x=>[x.expression,x.number,x.exponent,x.status,x.method].some(v=>String(v??'').toLowerCase().replace(/,/g,'').includes(term)));
   rows.innerHTML=filtered.length?filtered.slice().reverse().map(x=>{
-   const label=(x.databaseStatus?x.databaseStatus+' · ':'')+(x.status||'Prime confirmed locally · global novelty not assessed');
+   const evidenceLabel=x.mathematicalStatus?' · '+x.mathematicalStatus+' · '+x.evidenceMethod+' · '+x.verificationState:'';
+   const label=(x.databaseStatus?x.databaseStatus+' · ':'')+(x.status||'Prime confirmed locally · global novelty not assessed')+evidenceLabel;
    const value=x.family==='Mersenne'?'M<sub>'+safe(Number(x.exponent).toLocaleString())+'</sub> = 2<sup>'+safe(Number(x.exponent).toLocaleString())+'</sup> − 1':safe(Number(x.number).toLocaleString());
    const date=x.discoveredAt||x.recordedAt||'';
    const proofStatus=x.family==='integer'?(x.certificate?'<div style="color:#8ee5bb;font-size:11px;margin-top:4px">✓ Pratt proof automatically generated and checked · '+safe(x.certificateVerifiedAt||'')+'</div>':x.certificateStatus?'<div style="color:#ffd18a;font-size:11px;margin-top:4px">'+safe(x.certificateStatus)+'</div>':'<div style="color:#9eb4cc;font-size:11px;margin-top:4px">Proof certificate being prepared automatically…</div>'):'';
@@ -2188,7 +2679,7 @@ button{min-height:42px}
    const cert=buildPrattCertificate(BigInt(n));
    if(!cert||!verifyPrattCertificate(cert))throw new Error('Certificate could not be independently verified.');
    const data=read(),idx=data.findIndex(x=>x.family==='integer'&&x.number===n);
-   if(idx>=0){data[idx]={...data[idx],certificate:cert,certificateType:'Pratt primality certificate',certificateVerifiedAt:new Date().toISOString(),status:'Prime · independently checkable Pratt certificate generated'};write(data)}
+   if(idx>=0){data[idx]={...data[idx],certificate:cert,certificateType:'Pratt primality certificate',certificateVerifiedAt:new Date().toISOString(),status:'Prime · independently checkable Pratt certificate generated',evidenceSchemaVersion:1,mathematicalStatus:'prime',evidenceMethod:'pratt-certificate',verificationState:'pratt-certificate-verified'};write(data)}
    const blob=new Blob([JSON.stringify({format:'prime-pyramid-pratt-certificate',version:1,createdAt:new Date().toISOString(),certificate:cert},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='prime-pyramid-pratt-proof-'+n+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
    stats.textContent='Proof certificate generated and internally verified for '+n.toLocaleString()+'.';
    render();
@@ -2286,7 +2777,7 @@ button{min-height:42px}
   }catch(err){mOut.textContent='Symbolic navigation failed: '+String(err&&err.message||err)}
  });
  const sequenceOut=$('symbolicMersenneSequence');
- const knownMersenneP=new Set([2,3,5,7,13,17,19,31,61,89,107,127,521,607,1279,2203,2281,3217,4253,4423,9689,9941,11213,19937,21701,23209,44497,86243,110503,132049,216091,756839,859433,1257787,1398269,2976221,3021377,6972593,13466917,20996011,24036583,25964951,30402457,32582657,37156667,42643801,43112609,57885161,74207281,77232917,82589933,136279841]);
+ const knownMersenneP=window.ppMersenneCatalogue.set;
  function nextPrimeExponent(n,dir){let q=n;do{q+=dir;if(q<2)return null}while(!primeSmall(q));return q}
  function smallMersenneStatus(p){if(knownMersenneP.has(p))return 'Known Mersenne prime';if(p>31)return 'Not confirmed here';const n=(1n<<BigInt(p))-1n;for(let d=2n;d*d<=n;d+=(d===2n?1n:2n))if(n%d===0n)return 'Composite · factor '+d.toString();return 'Prime · exact trial-division check'}
  function sequenceCard(p,current){const digits=Math.floor(p*Math.LOG10E*Math.LN2)+1,decimal=p<=53?((1n<<BigInt(p))-1n).toString():null,status=smallMersenneStatus(p);return '<div style="padding:8px;margin:5px 0;border:1px solid '+(current?'#b88b39':'#29465b')+';border-radius:7px;background:'+(current?'#18263a':'#0b1726')+'"><b style="color:'+(current?'#ffe09a':'#aeeaff')+'">'+(current?'CURRENT · ':'')+'M('+p.toLocaleString()+') = 2^'+p.toLocaleString()+' − 1</b><br><span style="color:#dcecff">'+(decimal?'='+decimal:'Decimal expansion withheld · '+digits.toLocaleString()+' digits')+'</span><br><span style="color:#9ebbd0">'+status+' · '+digits.toLocaleString()+' digits</span></div>'}
@@ -2296,11 +2787,11 @@ button{min-height:42px}
  pInput.addEventListener('change',()=>{const p=Number(pInput.value);if(Number.isSafeInteger(p)&&primeSmall(p))renderMersenneSequence(p)});
  $('symbolicDecimalGo').addEventListener('click',decimal);
  const bitInput=$('symbolicMersenneBit'),bitInfo=$('symbolicMersenneBitInfo'),showVisual=$('symbolicMersenneVisual'),hideVisual=$('symbolicMersenneHide');
- function selectMersenneBit(){const p=Number(pInput.value.trim()),raw=bitInput.value.trim(),bit=Number(raw);if(!Number.isSafeInteger(p)||p<2||p>1000000000){bitInfo.textContent='Generate a valid Mersenne exponent first.';return}if(!/^\d+$/.test(raw)||!Number.isSafeInteger(bit)||bit<0||bit>=p){bitInfo.textContent='Enter a bit position from 0 to '+(p-1)+'.';return}if(!window.ppMersenneVisual)window.ppMersenneVisual={p};window.ppMersenneVisual.p=p;window.ppMersenneVisual.bit=bit;bitInfo.textContent='Bit '+bit+' is 1 (weight 2^'+bit+'). The ordinary pyramid integer sequence is unchanged.';draw()}
+ function selectMersenneBit(){const p=Number(pInput.value.trim()),raw=bitInput.value.trim(),bit=Number(raw);if(!Number.isSafeInteger(p)||p<2||p>1000000000){bitInfo.textContent='Generate a valid Mersenne exponent first.';return}if(!/^\d+$/.test(raw)||!Number.isSafeInteger(bit)||bit<0||bit>=p){bitInfo.textContent='Enter a bit position from 0 to '+(p-1)+'.';return}if(!window.ppMersenneVisual)window.ppMersenneVisual={p};window.ppMersenneVisual.p=p;window.ppMersenneVisual.bit=bit;bitInfo.textContent='Bit '+bit+' is 1 (weight 2^'+bit+'). The ordinary pyramid integer sequence is unchanged.';window.ppPyramidAPI?.draw()}
  showVisual.addEventListener('click',()=>{const p=Number(pInput.value.trim());if(!Number.isSafeInteger(p)||p<2||p>1000000000){mOut.textContent='Generate a valid Mersenne exponent first.';return}const raw=bitInput.value.trim(),bit=Number(raw);window.ppMersenneVisual={p,bit:Number.isSafeInteger(bit)&&bit>=0&&bit<p?bit:0};bitInput.max=String(p-1);bitInput.value=String(window.ppMersenneVisual.bit);selectMersenneBit();showVisual.textContent='Selected M('+p+') below';});
  bitInput.addEventListener('change',selectMersenneBit);
- hideVisual.addEventListener('click',()=>{window.ppMersenneVisual=null;draw();showVisual.textContent='Show Mersenne structure on pyramid';bitInfo.textContent='Overlay hidden. The ordinary integer pyramid remains unchanged.';});
- pInput.addEventListener('change',()=>{const p=Number(pInput.value.trim());if(Number.isSafeInteger(p)&&p>=2&&p<=1000000000){bitInput.max=String(p-1);if(Number(bitInput.value)>=p)bitInput.value=String(p-1);if(window.ppMersenneVisual){window.ppMersenneVisual.p=p;window.ppMersenneVisual.bit=Math.min(window.ppMersenneVisual.bit||0,p-1);draw()}}});
+ hideVisual.addEventListener('click',()=>{window.ppMersenneVisual=null;window.ppPyramidAPI?.draw();showVisual.textContent='Show Mersenne structure on pyramid';bitInfo.textContent='Overlay hidden. The ordinary integer pyramid remains unchanged.';});
+ pInput.addEventListener('change',()=>{const p=Number(pInput.value.trim());if(Number.isSafeInteger(p)&&p>=2&&p<=1000000000){bitInput.max=String(p-1);if(Number(bitInput.value)>=p)bitInput.value=String(p-1);if(window.ppMersenneVisual){window.ppMersenneVisual.p=p;window.ppMersenneVisual.bit=Math.min(window.ppMersenneVisual.bit||0,p-1);window.ppPyramidAPI?.draw()}}});
  $('symbolicCopyAddress').addEventListener('click',()=>{if(!addressText){mOut.textContent='Create a symbolic address first.';return}if(navigator.clipboard?.writeText)navigator.clipboard.writeText(addressText).then(()=>mOut.insertAdjacentHTML('beforeend','<br><b style="color:#8ee5bb">Address copied.</b>')).catch(()=>{mOut.textContent=addressText});else mOut.textContent=addressText});
  ordinary.addEventListener('click',()=>{
   try{
@@ -2335,6 +2826,23 @@ button{min-height:42px}
  dock.appendChild(summary);dock.appendChild(controls);
  parent.insertBefore(view,parent.firstChild);
  parent.insertBefore(dock,view.nextSibling);
+ const historyPanel=document.createElement('section');historyPanel.style.cssText='grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px;border:1px solid #36536f;border-radius:10px;background:#102238';
+ const historyTitle=document.createElement('strong');historyTitle.textContent='Exploration history';
+ const historyExport=document.createElement('button');historyExport.id='exportSelectionHistory';historyExport.type='button';historyExport.textContent='Export JSON';
+ const historyLabel=document.createElement('label');historyLabel.textContent='Import JSON';historyLabel.style.cssText='display:flex;flex-direction:row;align-items:center;gap:6px';
+ const historyImport=document.createElement('input');historyImport.id='importSelectionHistory';historyImport.type='file';historyImport.accept='application/json,.json';historyImport.setAttribute('aria-label','Import exploration history JSON');historyLabel.appendChild(historyImport);
+ const historyStatus=document.createElement('span');historyStatus.id='selectionHistoryStatus';historyStatus.setAttribute('role','status');historyStatus.setAttribute('aria-live','polite');historyStatus.style.cssText='font-size:11px;color:#b9d6eb';
+ historyExport.addEventListener('click',()=>{
+  try{const blob=new Blob([window.ppPyramidAPI.exportSelectionHistory()],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='prime-pyramid-history.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1200);historyStatus.textContent='History exported locally.'}
+  catch(error){historyStatus.textContent='Export failed: '+String(error&&error.message||error)}
+ });
+ historyImport.addEventListener('change',async()=>{
+  const file=historyImport.files&&historyImport.files[0];if(!file)return;
+  try{const result=window.ppPyramidAPI.importSelectionHistory(await file.text());historyStatus.textContent='Imported '+result.count+' history entries.'}
+  catch(error){historyStatus.textContent='Import failed: '+String(error&&error.message||error)}
+  finally{historyImport.value=''}
+ });
+ historyPanel.append(historyTitle,historyExport,historyLabel,historyStatus);controls.appendChild(historyPanel);
  const quick=document.createElement('div');quick.className='mapQuickBar';quick.setAttribute('aria-label','Quick map controls');
  const findLabel=controls.querySelector('label:has(#find)');
  const locate=document.getElementById('locate'),zoomOut=document.getElementById('zoomOut'),zoomIn=document.getElementById('zoomIn'),reset=document.getElementById('reset'),zoom=document.getElementById('zoom');
@@ -2361,7 +2869,7 @@ button{min-height:42px}
  if(quick)quick.insertBefore(toggle,quick.firstChild);
  const input=document.getElementById('symbolicMersenneExponent'),go=document.getElementById('symbolicMersenneGo'),navOpen=document.getElementById('recordPrimeSymbolicOpen'),back=document.getElementById('mmBackToInteger');
  let active=false,current=127,chain=[];
- const known=new Set([2,3,5,7,13,17,19,31,61,89,107,127,521,607,1279,2203,2281,3217,4253,4423,9689,9941,11213,19937,21701,23209,44497,86243,110503,132049,216091,756839,859433,1257787,1398269,2976221,3021377,6972593,13466917,20996011,24036583,25964951,30402457,32582657,37156667,42643801,43112609,57885161,74207281,77232917,82589933,136279841]);
+ const known=window.ppMersenneCatalogue.set;
  function isPrime(n){if(n<2)return false;if(n%2===0)return n===2;if(n%3===0)return n===3;for(let d=5;d*d<=n;d+=6)if(n%d===0||n%(d+2)===0)return false;return true}
  function seek(p,dir){let q=p;for(let tries=0;tries<100000;tries++){q+=dir;if(q<2||q>1000000000)return null;if(q>2&&q%2===0)continue;if(isPrime(q))return q}return null}
  function digits(p){return Math.floor(p*Math.LOG10E*Math.LN2)+1}
@@ -2390,4 +2898,246 @@ button{min-height:42px}
  if(input)input.addEventListener('change',()=>{const p=Number(input.value);if(isPrime(p)){current=p;if(active)render()}});
  setMode(false);
 })();
-</script></body></html>
+</script><script type="text/prime-pyramid-worker" id="lucasLehmerWorkerSource">
+'use strict';
+function reduceMersenneByFolding(value,p,modulus){
+ if(value<0n){value%=modulus;if(value<0n)value+=modulus;return value}
+ while(value>modulus)value=(value&modulus)+(value>>BigInt(p));
+ return value===modulus?0n:value;
+}
+self.onmessage=async function(event){
+ const data=event.data||{};
+ if(data.type!=='run')return;
+ const p=data.exponent;
+ if(!Number.isSafeInteger(p)||p<2||p>5000){self.postMessage({type:'error',message:'Exponent must be an integer from 2 through 5,000.'});return}
+ if(p===2){self.postMessage({type:'result',exponent:p,prime:true,iterations:0,finalResidue:'0',independentFinalResidue:'0',reductionCrossCheck:'bit-fold'});return}
+ try{
+  const modulus=(1n<<BigInt(p))-1n;
+  let residue=4n;
+  const total=p-2;
+  let lastReport=Date.now();
+  for(let iteration=1;iteration<=total;iteration++){
+   residue=(residue*residue-2n)%modulus;
+   if(residue<0n)residue+=modulus;
+   const now=Date.now();
+   if(iteration===total||iteration%8===0||now-lastReport>=100){
+    self.postMessage({type:'progress',exponent:p,iteration,total,percent:iteration/total*100});
+    lastReport=now;
+    await new Promise(resolve=>setTimeout(resolve,0));
+   }
+  }
+  let independent=4n;
+  for(let iteration=0;iteration<total;iteration++)independent=reduceMersenneByFolding(independent*independent-2n,p,modulus);
+  if(independent!==residue){self.postMessage({type:'error',exponent:p,message:'Independent Mersenne bit-fold reduction disagreed with the modular-remainder result.'});return}
+  self.postMessage({type:'result',exponent:p,prime:residue===0n,iterations:total,finalResidue:residue.toString(),independentFinalResidue:independent.toString(),reductionCrossCheck:'bit-fold'});
+ }catch(error){self.postMessage({type:'error',exponent:p,message:error&&error.message?error.message:String(error)})}
+};
+</script>
+<script id="lucas-lehmer-worker-controller">
+(()=>{
+ const run=document.getElementById('recordPrimeRun'),stop=document.getElementById('recordPrimeStop');
+ const exponent=document.getElementById('recordPrimeExponent'),status=document.getElementById('recordPrimeStatus');
+ const known=document.getElementById('recordPrimeKnownStatus'),progress=document.getElementById('recordPrimeProgress');
+ const source=document.getElementById('lucasLehmerWorkerSource');
+ if(!run||!stop||!exponent||!status||!progress||!source||typeof Worker==='undefined'||typeof Blob==='undefined'||!URL.createObjectURL)return;
+ let worker=null,workerUrl=null,job=0;
+ const fmt=n=>Number(n).toLocaleString();
+ function cleanup(){if(worker){worker.terminate();worker=null}if(workerUrl){URL.revokeObjectURL(workerUrl);workerUrl=null}stop.disabled=true}
+ function finishResult(result){
+  cleanup();
+  const p=result.exponent;
+  if(result.prime){
+   status.textContent='Lucas–Lehmer test passed: M_'+fmt(p)+' is prime. Final residue: 0 after '+fmt(result.iterations)+' iterations. Two reduction methods agreed in this local run, but this is not independent verification; reproduce it with specialist software.';
+   if(known)known.innerHTML='<b style="color:#ffd166">LUCAS–LEHMER RESULT: PRIME.</b><br>This is a local calculation. Check the live GIMPS register and obtain independent specialist verification before claiming a discovery.';
+   try{window.dispatchEvent(new CustomEvent('pp-prime-discovery',{detail:{family:'Mersenne',exponent:p,expression:'2^'+p+'-1',method:'Lucas–Lehmer test in isolated Web Worker',verification:'Lucas-Lehmer modular remainder and independent bit-fold reduction agree on this device; separate implementation/hardware reproduction and live GIMPS register check still required',status:'Locally verified candidate · awaiting independent verification',lucasLehmer:{iterations:result.iterations,finalResidue:'0',independentFinalResidue:result.independentFinalResidue,reductionCrossCheck:result.reductionCrossCheck,modulusExpression:'2^'+p+'-1',algorithm:'S0=4; S(k+1)=(S(k)^2-2) mod (2^p-1)',implementation:'Prime Pyramid isolated JavaScript BigInt Web Worker',deviceVerification:'two reduction algorithms in one local worker; not independently reproduced'},source:'record-prime-lab-worker',discoveredAt:new Date().toISOString()}}))}catch(error){}
+  }else{
+   status.textContent='Lucas–Lehmer test failed: M_'+fmt(p)+' is composite. Final residue: '+result.finalResidue+'.';
+   if(known)known.innerHTML='<b style="color:#ffadad">COMPOSITE — NOT PRIME.</b><br>The Lucas–Lehmer final residue is non-zero.';
+  }
+  run.disabled=false;
+ }
+ run.addEventListener('click',event=>{
+  const p=Number(exponent.value);
+  if(!Number.isSafeInteger(p)||p<2||p>5000)return;
+  event.preventDefault();event.stopImmediatePropagation();
+  cleanup();const thisJob=++job;
+  try{
+   workerUrl=URL.createObjectURL(new Blob([source.textContent],{type:'text/javascript'}));
+   worker=new Worker(workerUrl);
+   run.disabled=true;stop.disabled=false;progress.style.width='0%';
+   status.textContent='Starting isolated Lucas–Lehmer worker for M_'+fmt(p)+'. The interface remains responsive; you can stop the calculation.';
+   worker.onmessage=event=>{
+    if(thisJob!==job)return;
+    const message=event.data||{};
+    if(message.type==='progress'){
+     progress.style.width=message.percent.toFixed(1)+'%';
+     status.textContent='Lucas–Lehmer worker: '+fmt(message.iteration)+' / '+fmt(message.total)+' iterations ('+message.percent.toFixed(1)+'%).';
+    }else if(message.type==='result'){
+     progress.style.width='100%';finishResult(message);
+    }else if(message.type==='error'){
+     cleanup();run.disabled=false;status.textContent='Lucas–Lehmer worker error: '+message.message+'. No conclusion.';
+    }
+   };
+   worker.onerror=error=>{
+    cleanup();run.disabled=false;
+    status.textContent='The background worker could not run in this browser context. No conclusion was reached. Try the hosted or locally served app rather than a restricted preview.';
+   };
+   worker.postMessage({type:'run',exponent:p});
+  }catch(error){
+   cleanup();run.disabled=false;
+   status.textContent='Could not start the background worker: '+(error&&error.message?error.message:String(error))+'. No conclusion.';
+  }
+ },true);
+ stop.addEventListener('click',event=>{
+  if(!worker)return;
+  event.preventDefault();event.stopImmediatePropagation();job++;cleanup();run.disabled=false;
+  status.textContent='Lucas–Lehmer worker stopped. No conclusion about primality.';
+ },true);
+ window.addEventListener('beforeunload',cleanup);
+})();
+</script>
+<script id="native-mersenne-pyramid">
+/* Native Mersenne integration: exact BigInt address arithmetic, scale-normalised
+   placement on the existing four-face pyramid, and a unified selection card. */
+(function(){
+ 'use strict';
+ const canvas=document.getElementById('pyramid'),view=document.getElementById('view'),api=window.ppPyramidAPI;
+ if(!canvas||!view||!api)return;
+ const draw=()=>api.draw(),facePoint=api.facePoint;
+ const ctx2=canvas.getContext('2d');
+ const known=window.ppMersenneCatalogue.set;
+ let anchor=null,card=null,anchorCache=null,anchorCacheP=null,anchorCacheOrigin=null,anchorCacheMaxN=null,anchorCacheBuilds=0;
+ function scientific(v,guessBits){return window.ppMersenneAddressCore.scientific(v,guessBits)}
+ function getAnchor(p){
+  const currentOrigin=api.origin,currentMaxN=api.maxN;
+  if(anchorCache&&anchorCacheP===p&&anchorCacheOrigin===currentOrigin&&anchorCacheMaxN===currentMaxN)return anchorCache;
+  const a=window.ppMersenneAddressCore.address(p,currentOrigin);
+  if(!a)return null;
+  const base=BigInt(currentOrigin),exactNode=a.value<=BigInt(currentMaxN)&&a.value-base>=0n;
+  let world;
+  // Small Mersenne values use their exact existing node coordinates.
+  if(exactNode){
+   const i=Number(a.value-base);world=api.getPoint(i);
+  }else{
+   // The same exact ring/slot address is shown through a scale lens:
+   // the selected ring is mapped to the pyramid's outer shell, not renumbered.
+   world=facePoint(a.face,1,a.u);
+  }
+  anchorCache={...a,world,exact:exactNode};anchorCacheBuilds++;
+  anchorCacheP=p;anchorCacheOrigin=currentOrigin;anchorCacheMaxN=currentMaxN;
+  return anchorCache;
+ }
+ window.ppMersenneNativeCacheInfo=()=>({cached:!!anchorCache,p:anchorCacheP,origin:anchorCacheOrigin,maxN:anchorCacheMaxN,builds:anchorCacheBuilds});
+ window.ppMersenneNativeAddress=function(p){const a=getAnchor(Number(p));if(!a)return null;return{exponent:a.p,decimalDigits:Math.floor(a.p*Math.LOG10E*Math.LN2)+1,ringBinaryBits:window.ppMersenneAddressCore.bitLength(a.ring,Math.floor(Number(p)/2)),slotBinaryBits:window.ppMersenneAddressCore.bitLength(a.slot,Math.floor(Number(p)/2)+3),face:a.face+1,valueBitLength:Number(p),withinFacePercent:Number((a.u*100).toFixed(10))};};
+ window.ppMersenneNativeSelfTest=function(){
+  const exponents=[2,3,5,7,13,17,19,31,61,89,107,127],checks=[];
+  for(const p of exponents){
+   const a=getAnchor(p);let pass=false;
+   if(a&&a.value<=BigInt(Number.MAX_SAFE_INTEGER)){
+    const ordinary=api.address(Number(a.value));pass=!!ordinary&&ordinary.r===Number(a.ring)&&ordinary.slot===Number(a.slot);
+   }else if(a){
+    const first=6n*(a.ring-1n)**2n+1n,last=6n*a.ring*a.ring;
+    pass=a.index>=first&&a.index<=last&&a.slot>=1n&&a.slot<=a.count&&a.face>=0&&a.face<4;
+   }
+   checks.push({p,pass});
+  }
+  return{passed:checks.filter(x=>x.pass).length,total:checks.length,checks};
+ };
+ function ensureCard(){
+  if(card)return card;
+  card=document.createElement('aside');card.id='nativeMersenneCard';
+  card.style.cssText='position:absolute;z-index:8;right:10px;bottom:10px;max-width:min(360px,78vw);padding:11px 13px;border:1px solid #d7ad4e;border-radius:12px;background:linear-gradient(145deg,#172b43f2,#071626f5);color:#eaf4ff;box-shadow:0 8px 28px #0009;font:12px/1.5 system-ui;display:none;pointer-events:auto';
+  view.appendChild(card);return card;
+ }
+ function showCard(){
+  if(!anchor)return;
+  const c=ensureCard(),digits=Math.floor(anchor.p*Math.LOG10E*Math.LN2)+1;
+  const status=known.has(anchor.p)?'Known Mersenne prime exponent':'Mersenne candidate · exponent prime; proof status not established by this display';
+  const scale=anchor.exact?'Exact ordinary-integer node':'Scale-lens placement · exact ring and slot retained';
+  c.innerHTML='<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b style="color:#ffe09a;letter-spacing:.08em">MERSENNE · MAIN PYRAMID</b><button type="button" id="nativeMmClose" aria-label="Close" style="background:#173653;color:#fff;border:1px solid #55718d;border-radius:7px;padding:3px 8px">×</button></div>'+
+   '<div style="font-size:18px;font-weight:800;margin:5px 0">M<sub>'+anchor.p.toLocaleString()+'</sub> = 2<sup>'+anchor.p.toLocaleString()+'</sup> − 1</div>'+
+   '<div style="color:#9fe8c2;font-weight:700">'+status+'</div>'+
+   '<div style="margin-top:5px">Decimal length: <b>'+digits.toLocaleString()+' digits</b></div>'+
+   '<div>Exact pyramid ring: <b>'+scientific(anchor.ring,Math.floor(anchor.p/2))+'</b></div>'+
+   '<div>Position in ring: <b>'+scientific(anchor.slot,Math.floor(anchor.p/2)+3)+' / '+scientific(anchor.count,Math.floor(anchor.p/2)+3)+'</b></div>'+
+   '<div>Face: <b>'+(anchor.face+1)+'</b> · within-face position: <b>'+(anchor.u*100).toFixed(8)+'%</b></div>'+
+   '<div style="margin-top:6px;color:#ffd98b">'+scale+'</div>'+
+   '<div style="margin-top:5px;color:#aec5dc">The number keeps its true integer value and exact ring/slot address. The scale lens compresses the enormous tier onto the visible pyramid shell; it does not pretend intervening tiers are displayed.</div>';
+  c.querySelector('#nativeMmClose').addEventListener('click',()=>{c.style.display='none'});
+  c.style.display='block';
+ }
+ function paint(){
+  anchor=null;
+  const state=window.ppMersenneVisual;
+  if(!state||!Number.isSafeInteger(Number(state.p)))return;
+  const p=Number(state.p);
+  if(!known.has(p)&&!(api.isPrime(p)))return;
+  anchor=getAnchor(p);if(!anchor)return;
+  const q=api.project(anchor.world);anchor.screen=q;
+  ctx2.save();ctx2.globalCompositeOperation='lighter';
+  ctx2.beginPath();ctx2.arc(q.x,q.y,15,0,Math.PI*2);ctx2.strokeStyle='#55e7ff';ctx2.lineWidth=2;ctx2.shadowColor='#55e7ff';ctx2.shadowBlur=22;ctx2.stroke();
+  ctx2.beginPath();ctx2.moveTo(q.x,q.y-10);ctx2.lineTo(q.x+8,q.y);ctx2.lineTo(q.x,q.y+10);ctx2.lineTo(q.x-8,q.y);ctx2.closePath();ctx2.fillStyle='#ffe08a';ctx2.shadowColor='#ffc857';ctx2.shadowBlur=24;ctx2.fill();
+  ctx2.fillStyle='#fff4c6';ctx2.font='bold 12px system-ui';ctx2.textAlign='left';ctx2.shadowBlur=10;ctx2.fillText('M₍'+p.toLocaleString()+'₎',q.x+13,q.y-12);
+  ctx2.restore();
+ }
+ api.addDrawHook(paint);
+ const toggle=document.getElementById('mersenneModeToggle');
+ if(toggle){toggle.style.display='none';}
+ const show=document.getElementById('symbolicMersenneVisual');
+ if(show){show.textContent='Pin selected Mersenne number on main pyramid';show.addEventListener('click',()=>{setTimeout(()=>{if(window.ppMersenneVisual){paint();showCard();show.textContent='Pinned on main pyramid'}},0)})}
+ const hide=document.getElementById('symbolicMersenneHide');
+ if(hide)hide.addEventListener('click',()=>{if(card)card.style.display='none'});
+ canvas.addEventListener('click',e=>{
+  if(!anchor||!anchor.screen)return;
+  const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*canvas.width/r.width,y=(e.clientY-r.top)*canvas.height/r.height;
+  if(Math.hypot(x-anchor.screen.x,y-anchor.screen.y)<=23){e.preventDefault();e.stopImmediatePropagation();showCard()}
+ },true);
+ window.addEventListener('pp-prime-discovery',e=>{
+  const d=e.detail||{};if(d.family==='Mersenne'&&Number.isSafeInteger(d.exponent)){
+   window.ppMersenneVisual={p:d.exponent,bit:0};draw();showCard();
+  }
+ });
+})();
+</script><script id="prime-pyramid-x-multiscale">
+/* Prime Pyramid X: exact address, explicitly logarithmic tier-shell atlas.
+   Ordinary pyramid coordinates remain canonical; scale radius is a separate visual dimension. */
+(()=>{
+ 'use strict';
+ const view=document.getElementById('view'),canvas=document.getElementById('pyramid'),api=window.ppPyramidAPI;
+ const core=window.ppMersenneAddressCore,catalogue=window.ppMersenneCatalogue;
+ if(!view||!canvas||!api||!core||!catalogue)return;
+ const $=id=>document.getElementById(id),panel=$('ppxAtlas'),toggle=$('ppxAtlasToggle'),out=$('ppxReadout');
+ let active=false,selected=null,route=[],minP=1279;
+ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+ function tierRadius(p){const logRing=Math.max(1,(p-1)/2-Math.log2(6)/2),visible=route.length?route.map(a=>a.p):[minP,p],lo=Math.max(1,(Math.min(...visible)-1)/2-Math.log2(6)/2),hi=Math.max(lo+1,(Math.max(...visible)-1)/2-Math.log2(6)/2);return .24+.70*clamp((logRing-lo)/(hi-lo),0,1)}
+ function exact(p){if(!Number.isSafeInteger(p)||p<2||p>core.MAX_EXPONENT)throw new RangeError('Exponent outside supported address range');return core.address(p,api.origin)}
+ function describe(a){const digits=Math.floor(a.p*Math.LOG10E*Math.LN2)+1;return '<b>M('+a.p.toLocaleString()+') = 2^p − 1</b><br>Ring: '+core.scientific(a.ring,Math.ceil(a.p/2))+'<br>Exact slot: '+core.scientific(a.slot,Math.ceil(a.p/2)+3)+' / '+core.scientific(a.count,Math.ceil(a.p/2)+3)+'<br>Face '+(a.face+1)+' · '+(a.u*100).toFixed(8)+'% along face<br>Decimal length: '+digits.toLocaleString()+' digits<br>Tier shell: '+(tierRadius(a.p)*100).toFixed(2)+'% (logarithmic)'+(catalogue.set.has(a.p)?'<br><b style="color:#8fe9bf">Included in known-prime snapshot</b>':'<br><b style="color:#ffc987">Not listed in snapshot; primality not established</b>')}
+ function setOpen(v){active=v;panel.hidden=!v;panel.style.display=v?'block':'none';toggle.setAttribute('aria-expanded',String(v));toggle.textContent=v?'HIDE PYRAMID X':'PYRAMID X · MULTISCALE';api.draw()}
+ toggle.addEventListener('click',()=>setOpen(!active));$('ppxAtlasClose').addEventListener('click',()=>setOpen(false));
+ $('ppxAtlasReset').addEventListener('click',()=>{selected=null;route=[];out.textContent='Atlas reset. No overlay claims or discoveries retained.';api.draw()});
+ $('ppxPlot').addEventListener('click',()=>{
+  const p=Number($('ppxExponent').value);
+  if(!Number.isSafeInteger(p)||p<2||p>core.MAX_EXPONENT){out.textContent='Enter an integer exponent from 2 to '+core.MAX_EXPONENT.toLocaleString()+'.';return}
+  if(p>1000000&&!window.confirm('This exponent requires a very large BigInt and may use substantial memory or freeze this device. Continue with exact ring/slot calculation?'))return;
+  out.textContent='Calculating exact BigInt address…';setTimeout(()=>{
+   try{selected=exact(p);minP=Math.max(2,Number($('ppxMinExponent').value)||2);route=catalogue.exponents.filter(q=>q>=minP&&q<=10000).map(q=>exact(q));if(!route.some(a=>a.p===p))route.push(selected);route.sort((a,b)=>a.p-b.p);out.innerHTML=describe(selected)+'<br><span style="color:#a8c6df">Atlas path: '+route.length+' exact-address markers · plotted p ≥ '+minP.toLocaleString()+'</span>';setOpen(true)}
+   catch(e){out.textContent='Address not calculated: '+(e&&e.message?e.message:String(e))+' · no result is inferred.'}
+  },20);
+ });
+ window.ppPyramidXAtlasState=()=>({active,selectedExponent:selected&&selected.p,routeExponents:route.map(a=>a.p),minExponent:minP});
+ api.addDrawHook(()=>{
+  if(!active||!route.length)return;
+  const ctx=canvas.getContext('2d');if(!ctx)return;
+  const points=route.map(a=>{const world=api.facePoint(a.face,tierRadius(a.p),a.u),s=api.project(world);return{x:s.x,y:s.y,p:a.p,exact:a}});
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineWidth=2;ctx.strokeStyle='#69e7ff';ctx.shadowColor='#69e7ff';ctx.shadowBlur=14;
+  ctx.beginPath();points.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.stroke();
+  for(const q of points){ctx.beginPath();ctx.arc(q.x,q.y,q.p===selected.p?7:3.5,0,Math.PI*2);ctx.fillStyle=q.p===selected.p?'#ffe08a':'#70e8ff';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=q.p===selected.p?20:8;ctx.fill();ctx.font='10px system-ui';ctx.fillStyle='#e9f8ff';ctx.fillText('M('+q.p.toLocaleString()+')',q.x+7,q.y-7)}
+  ctx.restore();
+ });
+ window.ppPyramidXAtlasSelfTest=()=>{
+  const checks=[2,3,5,7,13,31,127,521,1279,4423].map(p=>{const a=core.address(p),lo=6n*(a.ring-1n)**2n+1n,hi=6n*a.ring*a.ring;return{p,pass:a.index>=lo&&a.index<=hi&&a.slot>=1n&&a.slot<=a.count&&a.face>=0&&a.face<4&&a.u>=0&&a.u<1}});
+  return{passed:checks.filter(x=>x.pass).length,total:checks.length,checks};
+ };
+})();
+</script>
+</body></html>
