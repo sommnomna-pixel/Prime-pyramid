@@ -55,6 +55,23 @@ try {
   });
   assert.equal(cache.after, cache.before, 'repeated redraws must reuse the exact Mersenne BigInt anchor');
 
+  const atlasBoot = await page.evaluate(() => ({
+    available: typeof window.ppPyramidXAtlasSelfTest === 'function',
+    button: !!document.getElementById('ppxAtlasToggle'),
+    panel: !!document.getElementById('ppxAtlas')
+  }));
+  assert.equal(atlasBoot.available, true, 'Prime Pyramid X atlas self-test exposed');
+  assert.equal(atlasBoot.button, true, 'multiscale atlas control rendered');
+  assert.equal(atlasBoot.panel, true, 'multiscale atlas panel rendered');
+  const atlasTest = await page.evaluate(() => window.ppPyramidXAtlasSelfTest());
+  assert.equal(atlasTest.passed, atlasTest.total, 'exact BigInt atlas addresses stay inside ring and face bounds');
+  await page.locator('#ppxAtlasToggle').click();
+  await page.locator('#ppxExponent').fill('1279');
+  await page.locator('#ppxPlot').click();
+  await page.waitForFunction(() => window.ppPyramidXAtlasState().selectedExponent === 1279);
+  assert.match(await page.locator('#ppxReadout').textContent(), /Exact slot/);
+  assert.ok((await page.evaluate(() => window.ppPyramidXAtlasState().routeExponents)).includes(1279));
+
   const location = await page.evaluate(() => window.ppLocateIntegerWindow(31));
   assert.equal(location.ok, true, 'ordinary integer locator');
   const pointer = await page.evaluate(() => {
