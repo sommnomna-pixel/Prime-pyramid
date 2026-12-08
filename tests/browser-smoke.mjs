@@ -153,6 +153,7 @@ try {
   assert.equal(mobileCanvas.visible, true, 'canvas remains visible at mobile viewport');
   assert.ok(mobileCanvas.width > 200, 'mobile canvas retains useful width');
 
+  await page.setViewportSize({ width: 1280, height: 900 }); // Keep atlas controls inside the visible viewport during their interaction test.
   const atlasBoot = await page.evaluate(() => ({
     available: typeof window.ppPyramidXAtlasSelfTest === 'function',
     button: !!document.getElementById('ppxAtlasToggle'),
