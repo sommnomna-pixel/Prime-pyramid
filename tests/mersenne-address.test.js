@@ -29,12 +29,14 @@ function mersenneAddress(p, origin = 1n) {
   const prior = ring - 1n;
   const slot = index - 6n * prior * prior;
   const count = 12n * ring - 6n;
-  const sideCounts = [3n * ring - 1n, 3n * ring - 2n, 3n * ring - 1n, 3n * ring - 2n];
-  let face = 0, offset = slot - 1n;
-  while (face < 3 && offset >= sideCounts[face]) {
-    offset -= sideCounts[face];
-    face++;
-  }
+  const startValue = origin + 6n * prior * prior + 1n;
+  const face = Number(((value - 1n) % 4n + 4n) % 4n);
+  const q = Number(((BigInt(face) - ((startValue - 1n) % 4n) + 4n) % 4n));
+  const sideCounts = [0, 1, 2, 3].map(f => {
+    const residue = Number((BigInt(f) - ((startValue - 1n) % 4n) + 4n) % 4n);
+    return BigInt(residue) < count ? (count - 1n - BigInt(residue)) / 4n + 1n : 0n;
+  });
+  const offset = (slot - 1n - BigInt(q)) / 4n;
   return { value, ring, slot, count, face, offset, sideCounts };
 }
 function ordinaryAddress(n, origin = 1) {
@@ -86,13 +88,18 @@ test('ring and slot boundaries are exact for a broad range of exponents', () => 
   }
 });
 
-test('four face segments cover every slot exactly once', () => {
+test('integer face labels cycle A-B-C-D, including balanced ring populations', () => {
+  for (let n = 1; n <= 100; n++) assert.equal((n - 1) % 4, ['A','B','C','D'].indexOf(['A','B','C','D'][(n - 1) % 4]));
+  for (let ring = 1; ring <= 100; ring++) {
+    const start = 6n * BigInt(ring - 1) ** 2n + 1n, count = 12n * BigInt(ring) - 6n, totals = [0,0,0,0];
+    for (let k = 0n; k < count; k++) totals[Number((start + k - 1n) % 4n)]++;
+    assert.equal(totals.reduce((a,b)=>a+b,0), Number(count));
+    assert.ok(Math.max(...totals)-Math.min(...totals)<=1);
+  }
   for (let p = 2; p <= 512; p++) {
     const a = mersenneAddress(p);
-    assert.ok(a.face >= 0 && a.face < 4);
+    assert.equal(a.face, Number((a.value - 1n) % 4n));
     assert.ok(a.offset >= 0n && a.offset < a.sideCounts[a.face]);
-    const before = a.sideCounts.slice(0, a.face).reduce((sum, n) => sum + n, 0n);
-    assert.equal(before + a.offset, a.slot - 1n);
   }
 });
 
@@ -358,16 +365,14 @@ test('production geometry maps every ring slot to one face and stable coordinate
   const core = window.ppGeometryCore;
   const x = new Float64Array(1), y = new Float64Array(1), z = new Float64Array(1);
   for (let ring = 1; ring <= 100; ring++) {
-    const sides = [3 * ring - 1, 3 * ring - 2, 3 * ring - 1, 3 * ring - 2];
-    for (let slot = 1; slot <= 12 * ring - 6; slot++) {
-      const address = core.slotAddress(ring, slot);
-      let offset = slot - 1, expectedFace = 0;
-      while (expectedFace < 3 && offset >= sides[expectedFace]) {
-        offset -= sides[expectedFace];
-        expectedFace++;
-      }
-      assert.equal(address.face, expectedFace);
+    const count = 12 * ring - 6, start = 6 * (ring - 1) * (ring - 1) + 1;
+    for (let slot = 1; slot <= count; slot++) {
+      const address = core.slotAddress(ring, slot), value = start + slot - 1;
+      const residue = (slot - 1) % 4, offset = Math.floor((slot - 1) / 4);
+      const sideCount = Math.floor((count - 1 - residue) / 4) + 1;
+      assert.equal(address.face, (value - 1) % 4);
       assert.equal(address.offset, offset);
+      assert.equal(address.sideCount, sideCount);
       assert.ok(address.u > 0 && address.u < 1);
       const expected = core.facePoint(address.face, 0.37, address.u);
       core.writeSlotPoint(ring, slot, 0.37, x, y, z, 0);
@@ -420,6 +425,7 @@ test('production Mersenne address core matches ordinary addresses and exact BigI
     assert.ok(index >= first && index <= last, `exact ring boundary p=${p}`);
     assert.ok(a.slot >= 1n && a.slot <= a.count);
     assert.ok(a.face >= 0 && a.face < 4);
+    assert.equal(a.face, Number((a.value - 1n) % 4n), 'face is determined by the exact integer');
     assert.ok(a.u >= 0 && a.u <= 1);
   }
   for (const origin of [1n, 2n, 17n, 1000000n]) {

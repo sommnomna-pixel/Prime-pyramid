@@ -468,19 +468,18 @@ window.ppGeometryCore=(()=>{
   Object.freeze({x:-1,y:1,z:-1}),Object.freeze({x:1,y:1,z:-1}),
   Object.freeze({x:1,y:1,z:1}),Object.freeze({x:-1,y:1,z:1})
  ]);
- function slotAddressPacked(r,slot){
-  if(!Number.isSafeInteger(r)||r<1||!Number.isSafeInteger(slot)||slot<1||slot>12*r-6)throw new RangeError('ring/slot outside pyramid bounds');
-  let face=0,offset=slot-1,side=3*r-1;
-  if(offset>=side){offset-=side;face=1;side=3*r-2}
-  if(offset>=side){offset-=side;face=2;side=3*r-1}
-  if(offset>=side){offset-=side;face=3;side=3*r-2}
-  return face+(offset+.5)/side;
+ function slotAddressPacked(r,slot,origin=1){
+  if(!Number.isSafeInteger(r)||r<1||!Number.isSafeInteger(slot)||slot<1||slot>12*r-6||!Number.isSafeInteger(origin)||origin<1)throw new RangeError('ring/slot outside pyramid bounds');
+  const start=6*(r-1)*(r-1)+1,value=origin+start+slot-2,count=12*r-6;
+  const face=((value-1)%4+4)%4,q=(slot-1)%4;
+  const sideCount=q<count?Math.floor((count-1-q)/4)+1:0,offset=Math.floor((slot-1)/4);
+  return face+(offset+.5)/sideCount;
  }
- function slotAddress(r,slot){
-  const packed=slotAddressPacked(r,slot),face=Math.floor(packed),u=packed-face;
-  const sides=[3*r-1,3*r-2,3*r-1,3*r-2];
-  let offset=slot-1;for(let f=0;f<face;f++)offset-=sides[f];
-  return {ring:r,slot,face,offset,sideCount:sides[face],u};
+ function slotAddress(r,slot,origin=1){
+  const packed=slotAddressPacked(r,slot,origin),face=Math.floor(packed),u=packed-face;
+  const count=12*r-6,q=(slot-1)%4,offset=Math.floor((slot-1)/4);
+  const sideCount=q<count?Math.floor((count-1-q)/4)+1:0;
+  return {ring:r,slot,face,offset,sideCount,u};
  }
  function facePoint(face,t,u){
   if(!Number.isInteger(face)||face<0||face>3||!Number.isFinite(t)||t<0||t>1||!Number.isFinite(u)||u<0||u>1)throw new RangeError('invalid face coordinate');
@@ -504,8 +503,8 @@ window.ppGeometryCore=(()=>{
   }
   return best<0?null:origin+best;
  }
- function writeSlotPoint(r,slot,t,xArray,yArray,zArray,index){
-  const packed=slotAddressPacked(r,slot),face=Math.floor(packed),u=packed-face,b1=base[face],b2=base[(face+1)%4];
+ function writeSlotPoint(r,slot,t,xArray,yArray,zArray,index,origin=1){
+  const packed=slotAddressPacked(r,slot,origin),face=Math.floor(packed),u=packed-face,b1=base[face],b2=base[(face+1)%4];
   const edgeX=b1.x+(b2.x-b1.x)*u,edgeZ=b1.z+(b2.z-b1.z)*u;
   xArray[index]=apex.x+(edgeX-apex.x)*t;
   yArray[index]=apex.y+(1-apex.y)*t;
@@ -541,12 +540,10 @@ window.ppMersenneAddressCore=(()=>{
   if(index<1n)return null;
   const ring=ceilSqrt((index+5n)/6n,Math.max(1,Math.ceil((p-2)/2))),prior=ring-1n;
   const start=6n*prior*prior+1n,slot=index-start+1n,count=12n*ring-6n;
-  let face=0,offset=slot-1n,side=3n*ring-1n;
-  if(offset>=side){offset-=side;face=1;side=3n*ring-2n}
-  if(offset>=side){offset-=side;face=2;side=3n*ring-1n}
-  if(offset>=side){offset-=side;face=3;side=3n*ring-2n}
-  const u=ratio(offset*2n+1n,side*2n);
-  return {p,value,index,ring,slot,count,face,offset,u,exact:value<=MAX_SAFE};
+  const startValue=base+start-1n,k=slot-1n,face=Number(((value-1n)%4n+4n)%4n),q=Number(((BigInt(face)-((startValue-1n)%4n)+4n)%4n));
+  const sideCount=q<count?(count-1n-BigInt(q))/4n+1n:0n,offset=(k-BigInt(q))/4n;
+  const u=ratio(offset*2n+1n,sideCount*2n);
+  return {p,value,index,ring,slot,count,face,offset,sideCount,u,exact:value<=MAX_SAFE};
  }
  function scientific(n,guessBits){
   const bits=bitLength(n,guessBits),shift=Math.max(0,bits-53),top=Number(n>>BigInt(shift));
@@ -709,7 +706,7 @@ function build(){
  for(let r=1;r<=T;r++){
   const count=12*r-6,start=window.ppArithmeticCore.pyramidStartIndex(r),t=count/(12*T-6);
   for(let j=0;j<count;j++,idx++){
-   window.ppGeometryCore.writeSlotPoint(r,j+1,t,posX,posY,posZ,idx);
+   window.ppGeometryCore.writeSlotPoint(r,j+1,t,posX,posY,posZ,idx,origin);
    colData[idx]=j-(6*r-3);
   }
  }
@@ -1318,12 +1315,10 @@ function trailPoint(c,r){
  // integer, column and primality calculation independently of the display.
  const vr=1+((r-1)%T),count=12*vr-6,j=6*vr-3+c;
  if(j<0||j>=count)return null;
- const sideCounts=[3*vr-1,3*vr-2,3*vr-1,3*vr-2];
- const sideStarts=[0,sideCounts[0],sideCounts[0]+sideCounts[1],sideCounts[0]+sideCounts[1]+sideCounts[2]];
- let face=0;while(face<3&&j>=sideStarts[face]+sideCounts[face])face++;
- const u=(j-sideStarts[face]+.5)/sideCounts[face],t=count/(12*T-6);
- const p=facePoint(face,t,u);
- return {x:p.x,y:p.y,z:p.z,index:ix,n:origin+ix,virtualTier:vr};
+ const actual=address(origin+ix),mapped=actual&&window.ppGeometryCore.slotAddress(actual.r,actual.slot,origin);
+ if(!mapped)return null;
+ const t=count/(12*T-6),p=facePoint(mapped.face,t,mapped.u);
+ return {x:p.x,y:p.y,z:p.z,index:ix,n:origin+ix,virtualTier:vr,face:mapped.face,u:mapped.u};
 }
 function trailSetStatus(message){document.getElementById('trailStatus').textContent=message}
 let pulseFrame=0,lastPulseDraw=0;function pulseLoop(ts){const active=meteorFlight!==null||discoveryParticles.length>0;const interval=active?32:90;if(ts-lastPulseDraw>interval){draw();lastPulseDraw=ts}pulseFrame=requestAnimationFrame(pulseLoop)}requestAnimationFrame(pulseLoop);
@@ -1426,12 +1421,8 @@ function startTrail(){
 }
 function focusOnNumber(n){
  const a=address(n);if(!a)return;
- const j=a.slot-1,count=12*a.r-6,t=count/(12*T-6);
- const sideCounts=[3*a.r-1,3*a.r-2,3*a.r-1,3*a.r-2];
- const sideStarts=[0,sideCounts[0],sideCounts[0]+sideCounts[1],sideCounts[0]+sideCounts[1]+sideCounts[2]];
- let face=0;while(face<3&&j>=sideStarts[face]+sideCounts[face])face++;
- const u=(j-sideStarts[face]+.5)/sideCounts[face];
- focusPoint=facePoint(face,t,u);scheduleDraw();
+ const count=12*a.r-6,t=count/(12*T-6),mapped=window.ppGeometryCore.slotAddress(a.r,a.slot,origin);
+ focusPoint=facePoint(mapped.face,t,mapped.u);scheduleDraw();
 }
 
 function inspect(n,fromHistory=false){if(Number.isInteger(n)&&n>1)playEthereal(isPrimeExact(n)?'prime':'select');if(!Number.isInteger(n)||n<1||n>maxN){document.getElementById('detail').textContent=`Choose an integer from 1 to ${maxN}.`;return}if(!address(n)){document.getElementById('detail').textContent=`${n.toLocaleString()} is below the current pyramid origin ${origin.toLocaleString()} and has no address in this view.`;return}if(!fromHistory)recordSelection(n);selected=n;selectedRelationships=window.ppRelationshipCore.analyze(n,origin,3,10000);updateRelationshipInfo(n);document.getElementById('selectedCornerValue').textContent=n.toLocaleString();let p=isPrime(n),a=address(n),fac=factor(n),rem6=n%6,rem30=n%30;const cornerStatus=document.getElementById('cornerStatus');cornerStatus.textContent=n===1?'NEITHER PRIME NOR COMPOSITE':p?'PRIME':'COMPOSITE';cornerStatus.style.color=n===1?'#aab8c8':p?'#ffd166':'#48a9ff';document.getElementById('cornerMeta').textContent=`Tier ${a.r} · position ${a.slot}/${12*a.r-6} · mod 6: ${rem6} · mod 30: ${rem30}`;selectedCol=(a.slot-1)-(6*a.r-3);document.getElementById('num').textContent=n.toLocaleString();let cl=document.getElementById('class');cl.textContent=n===1?'NEITHER PRIME NOR COMPOSITE':p?'PRIME':'COMPOSITE';cl.className=p?'gold':n===1?'muted':'blue';document.getElementById('address').textContent=`Tier ${a.r} · position ${a.slot} of ${12*a.r-6} · vertical column ${selectedCol} · row ${a.start}–${a.end}`;let pi=primes.findIndex(v=>v>=n),prev=primeFlags?(pi>0?primes[pi-1]:'—'):'—',next=primeFlags?(primes[pi]===n?primes[pi+1]:primes[pi]):'—';
@@ -1893,11 +1884,8 @@ window.ppLocateIntegerWindow=function(n){
   let n=1;
   for(let r=1;r<=tiers;r++){
    const count=12*r-6, t=count/(12*tiers-6);
-   const sideCounts=[3*r-1,3*r-2,3*r-1,3*r-2];
-   const starts=[0,sideCounts[0],sideCounts[0]+sideCounts[1],sideCounts[0]+sideCounts[1]+sideCounts[2]];
    for(let j=0;j<count;j++,n++){
-    let f=0;while(f<3&&j>=starts[f]+sideCounts[f])f++;
-    const local=j-starts[f],u=(local+.5)/sideCounts[f],b1=base[f],b2=base[(f+1)%4];
+    const f=(n-1)%4,local=Math.floor(j/4),faceCount=Math.floor((count-1-(j%4))/4)+1,u=(local+.5)/faceCount,b1=base[f],b2=base[(f+1)%4];
     const p=rot({x:(b1.x+(b2.x-b1.x)*u)*t,y:-1.25+2.25*t,z:(b1.z+(b2.z-b1.z)*u)*t});
     ctx.beginPath();ctx.arc(p.x,p.y,Math.max(1.2,3.3-r*.055),0,Math.PI*2);
     ctx.fillStyle=n%6===1||n%6===5?'#ffd77a':'#72c9f0';ctx.fill();
