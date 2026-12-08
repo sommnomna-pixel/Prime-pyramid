@@ -98,3 +98,10 @@ Exploration history can also be exported as a versioned JSON file and imported b
 The full D0001–D5000 register is tracked by subsystem in [the implementation progress matrix](docs/decision-register/progress.md). This matrix deliberately records partial and designed work as such; no subsystem is complete merely because its requirements are documented.
 
 The verified-prime constellation renderer now calls a shared exact finite enumerator for twin-prime pairs and the two three-prime patterns with offsets (0,2,6) and (0,4,6). It only consumes values already marked prime by the active sieve or exact-test cache; it does not infer primality from a pattern. Regression tests validate exact tuple membership and range boundaries.
+
+
+## Isolated core rebuild preview
+
+The current foundation work is available at [core-rebuild.html](https://sommnomna-pixel.github.io/Prime-pyramid/core-rebuild.html). It is a separate single-file interactive prototype; the existing main application remains untouched while the core is being rebuilt. The prototype currently provides canonical four-face integer assignment, inspectable tier/slot addresses, deterministic primality checks for safe JavaScript integers, monotonic compressed placement beyond the visible tiers, and a sequential start/stop trail. Two-finger input supports combined pinch zoom and pan; one finger rotates and taps inspect a point.
+
+A dedicated Playwright smoke test now covers the prototype itself, including the face/tier/slot map, prime/composite cases, phone-sized layout, trail progression, pause state and runtime errors. Passing these checks is a baseline only: the prototype is not yet the production replacement, and large-scale BigInt addressing, fast exhaustive search, Mersenne-family overlays and full research controls remain in the rebuild roadmap.
