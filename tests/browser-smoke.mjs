@@ -153,6 +153,24 @@ try {
   assert.equal(mobileCanvas.visible, true, 'canvas remains visible at mobile viewport');
   assert.ok(mobileCanvas.width > 200, 'mobile canvas retains useful width');
 
+  const atlasBoot = await page.evaluate(() => ({
+    available: typeof window.ppPyramidXAtlasSelfTest === 'function',
+    button: !!document.getElementById('ppxAtlasToggle'),
+    panel: !!document.getElementById('ppxAtlas')
+  }));
+  assert.equal(atlasBoot.available, true, 'Prime Pyramid X atlas self-test exposed');
+  assert.equal(atlasBoot.button, true, 'multiscale atlas control rendered');
+  assert.equal(atlasBoot.panel, true, 'multiscale atlas panel rendered');
+  const atlasTest = await page.evaluate(() => window.ppPyramidXAtlasSelfTest());
+  assert.equal(atlasTest.passed, atlasTest.total, 'exact BigInt atlas addresses stay inside ring and face bounds');
+  await page.locator('#ppxAtlasToggle').click();
+  await page.locator('#ppxExponent').fill('1279');
+  await page.locator('#ppxPlot').click();
+  await page.waitForFunction(() => window.ppPyramidXAtlasState().selectedExponent === 1279);
+  assert.match(await page.locator('#ppxReadout').textContent(), /Exact slot/);
+  assert.ok((await page.evaluate(() => window.ppPyramidXAtlasState().routeExponents)).includes(1279));
+  await page.locator('#ppxAtlasToggle').click(); // Close the atlas so it does not cover canvas hit targets in the next test.
+
   assert.deepEqual(pageErrors, [], 'browser runtime has no uncaught page errors');
   process.stdout.write('Browser smoke passed: startup, Mersenne address/scale lens, pointer hit-testing, selection graph, keyboard history export/import validation, Lucas-Lehmer worker, cancellation and mobile canvas.\n');
 } finally {
