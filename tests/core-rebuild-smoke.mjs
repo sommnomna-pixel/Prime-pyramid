@@ -86,6 +86,17 @@ try {
   assert.ok(focused.state.selectedPoint&&Object.values(focused.state.selectedPoint).every(Number.isFinite),'astronomical focus receives finite compressed camera coordinates');
   assert.match(focused.kind,/PRIMALITY NOT TESTED/,'addressing a huge value does not falsely claim a primality result');
   assert.ok(focused.value.length<30,'very large exact values use a compact readout while full decimal remains in focus input');
+  await page.locator('#speed').evaluate(e=>{e.value='60';e.dispatchEvent(new Event('input',{bubbles:true}))});
+  await page.locator('#go').click();
+  await page.waitForFunction(n=>BigInt(window.ppCoreRebuildTestAPI.getState().trailBig)>BigInt(n),hugeFocus.toString(),{timeout:5000});
+  const bigRun=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
+  assert.equal(bigRun.selectedBig,bigRun.trailBig,'high-tier autopilot selection and exact trail counter remain synchronized');
+  assert.ok(bigRun.bigTrailLength>=2,'high-tier autopilot draws a continuous trail segment');
+  await page.locator('#halt').click();
+  const bigStopped=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
+  assert.equal(bigStopped.running,false,'high-tier trail pauses without resetting the BigInt checkpoint');
+  assert.equal(bigStopped.trailBig,bigRun.trailBig,'pause preserves exact high-tier integer');
+  
   assert.deepEqual(errors,[],'core preview has no runtime errors');
   process.stdout.write('Core rebuild smoke passed: exact face/tier/slot mapping, primality, mobile layout, sequential trail and pause/resume state.\\n');
 } finally {
