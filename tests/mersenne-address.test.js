@@ -648,3 +648,32 @@ test('large Mersenne exponents retain exact BigInt address invariants at one mil
   assert.equal(address.count, 12n * address.ring - 6n);
   assert.ok(elapsed < 15000, `one-million-bit address took ${elapsed.toFixed(0)} ms`);
 });
+
+
+
+
+test('continuous exponent trail samples bounded exact-address exponent anchors without primality claims', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const tag = '<script id="ppx-continuous-trail-v1">';
+  const from = html.indexOf(tag);
+  assert.notEqual(from, -1, 'continuous trail implementation must be present');
+  const to = html.indexOf('</script>', from);
+  const script = html.slice(from + tag.length, to);
+  assert.match(script, /sampled exponent-space path/);
+  assert.match(script, /100000/);
+  const fnStart = script.indexOf('function sampleExponents');
+  const fnEnd = script.indexOf("\n $('ppxTrailBuild')", fnStart);
+  assert.ok(fnStart >= 0 && fnEnd > fnStart, 'bounded sampler must be testable');
+  const source = script.slice(fnStart, fnEnd).trim();
+  const context = { Number, Math, Error };
+  vm.runInNewContext(source + '\nthis.sampleExponents=sampleExponents;', context);
+  const sample = context.sampleExponents;
+  const values = sample(17, 1000, 24);
+  assert.equal(values[0], 17);
+  assert.equal(values.at(-1), 1000);
+  assert.ok(values.length <= 24);
+  assert.ok(values.every((p, i) => Number.isSafeInteger(p) && p >= 2 && (!i || p > values[i - 1])));
+  const reversed = Array.from(sample(1000, 17, 24)); assert.equal(reversed[0], 17); assert.equal(reversed.at(-1), 1000); assert.equal(reversed.length, values.length);
+  assert.throws(() => sample(1, 100, 24), /between 2 and 100,000/);
+  assert.throws(() => sample(2, 100001, 24), /between 2 and 100,000/);
+});
