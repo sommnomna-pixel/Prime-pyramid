@@ -62,7 +62,8 @@ try {
   await page.waitForFunction(()=>BigInt(window.ppCoreRebuildTestAPI.getState().scanNext)>=102n,{timeout:15000});
   await page.locator('#scanStop').click();
   const scanState=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
-  assert.equal(scanState.checkedCount,1000,'progress and batch completion must not double-count checked integers');\n  assert.equal(scanState.primeCount,168,'incremental and final prime reports must count each prime exactly once');
+  assert.equal(scanState.checkedCount,1000,'progress and batch completion must not double-count checked integers');
+  assert.equal(scanState.primeCount,168,'incremental and final prime reports must count each prime exactly once');
   assert.ok(BigInt(scanState.scanNext)>=102n,'continuous scan advances to the next integer checkpoint after the first batch');
   assert.equal(scanState.engineRunning,false,'pause stops worker without freezing the page');
   await page.locator('#llExponent').fill('31');
