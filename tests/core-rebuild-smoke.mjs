@@ -141,6 +141,18 @@ try {
   await page.locator('#zoom').evaluate(e=>{e.value='1';e.dispatchEvent(new Event('input',{bubbles:true}))});
   const tierLabels=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState().labelCount);
   assert.ok(tierLabels>100,'tier 32 remains labelled with adaptive density instead of disappearing into unlabeled dots');
+  // Full million-integer coverage: count/checkpoint must stay exact over repeated worker batches.
+  const millionBaseline=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
+  await page.locator('#scanBatch').fill('100000'); await page.locator('#scanStart').fill('2'); await page.locator('#scanGo').click();
+  await page.waitForFunction(base=>window.ppCoreRebuildTestAPI.getState().checkedCount-base>=1000000,millionBaseline.checkedCount,{timeout:120000});
+  await page.locator('#scanStop').click();
+  const millionState=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
+  const millionChecked=millionState.checkedCount-millionBaseline.checkedCount, millionNext=BigInt(millionState.scanNext);
+  assert.ok(millionChecked>=1000000,'scan must finish at least one million consecutive integer checks');
+  assert.equal(millionChecked,Number(millionNext-2n),'million-scan count must equal the exact next-integer checkpoint distance');
+  const millionLimit=Number(millionNext-1n),millionSieve=new Uint8Array(millionLimit+1).fill(1);millionSieve[0]=millionSieve[1]=0;
+  for(let p=2;p*p<=millionLimit;p++)if(millionSieve[p])for(let n=p*p;n<=millionLimit;n+=p)millionSieve[n]=0;
+  assert.equal(millionState.primeCount-millionBaseline.primeCount,millionSieve.reduce((sum,v)=>sum+v,0),'million-scan prime total must agree with an independent sieve');
   assert.deepEqual(errors,[],'core preview has no runtime errors');
   process.stdout.write('Core rebuild smoke passed: exact face/tier/slot mapping, primality, mobile layout, sequential trail and pause/resume state.\\n');
 } finally {
