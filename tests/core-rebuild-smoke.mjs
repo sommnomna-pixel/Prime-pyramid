@@ -64,7 +64,7 @@ try {
   const scanState=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
   const scanCheckpoint=BigInt(scanState.scanNext);
   assert.equal(scanState.checkedCount,Number(scanCheckpoint-2n),'cumulative checked count must match the exact checkpoint distance, with no duplicate progress totals');
-  const expectedPrimeCount=await page.evaluate(next=>{let count=0;for(let n=2;n<Number(next);n++)if(window.ppCoreRebuildTestAPI.isPrime(n))count++;return count},scanCheckpoint.toString());
+  const scanLimit=Number(scanCheckpoint-1n),sieve=new Uint8Array(scanLimit+1).fill(1);sieve[0]=sieve[1]=0;for(let p=2;p*p<=scanLimit;p++)if(sieve[p])for(let n=p*p;n<=scanLimit;n+=p)sieve[n]=0;const expectedPrimeCount=sieve.reduce((sum,v)=>sum+v,0);
   assert.equal(scanState.primeCount,expectedPrimeCount,'incremental and final prime reports must count each tested prime exactly once');
   assert.ok(BigInt(scanState.scanNext)>=102n,'continuous scan advances to the next integer checkpoint after the first batch');
   assert.equal(scanState.engineRunning,false,'pause stops worker without freezing the page');
