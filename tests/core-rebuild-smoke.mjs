@@ -64,6 +64,21 @@ try {
   const mobileGestureState=await page.evaluate(()=>({touchAction:getComputedStyle(document.getElementById('cv')).touchAction,viewTouchAction:getComputedStyle(document.getElementById('view')).touchAction,findDisplay:getComputedStyle(document.getElementById('find').closest('label')).display,locateDisplay:getComputedStyle(document.getElementById('locate')).display,viewOverscroll:getComputedStyle(document.getElementById('view')).overscrollBehavior}));
   assert.equal(mobileGestureState.touchAction,'none','canvas touch gestures must not trigger browser scrolling');
   assert.equal(mobileGestureState.viewTouchAction,'none','the complete model viewport suppresses native page panning on iOS');
+  // Exercise the actual non-passive native touch handler used on iOS, not CSS alone.
+  const touchGuard=await page.evaluate(()=>{
+    const cv=document.getElementById('cv'),api=window.ppCoreRebuildTestAPI,before=api.getState();
+    const touch=(x,y)=>new Touch({identifier:77,target:cv,clientX:x,clientY:y,pageX:x,pageY:y});
+    const start=new TouchEvent('touchstart',{bubbles:true,cancelable:true,touches:[touch(130,240)],changedTouches:[touch(130,240)]});
+    const startAllowed=cv.dispatchEvent(start);
+    const move=new TouchEvent('touchmove',{bubbles:true,cancelable:true,touches:[touch(210,290)],changedTouches:[touch(210,290)]});
+    const moveAllowed=cv.dispatchEvent(move);
+    const after=api.getState();
+    const end=new TouchEvent('touchend',{bubbles:true,cancelable:true,touches:[],changedTouches:[touch(210,290)]});
+    cv.dispatchEvent(end);
+    return {startPrevented:!startAllowed,movePrevented:!moveAllowed,yawChanged:after.yaw!==before.yaw,pitchChanged:after.pitch!==before.pitch};
+  });
+  assert.ok(touchGuard.startPrevented&&touchGuard.movePrevented,'native touchstart and touchmove must both cancel browser scrolling');
+  assert.ok(touchGuard.yawChanged&&touchGuard.pitchChanged,'native single-finger touch events directly rotate the model');
   assert.equal(mobileGestureState.findDisplay,'none','legacy integer finder remains available to code but is hidden from the user');
   assert.equal(mobileGestureState.locateDisplay,'none','legacy locate control remains available to code but is hidden from the user');
   assert.match(mobileGestureState.viewOverscroll,/contain|none/,'canvas viewport contains overscroll while controls remain page-scrollable');
