@@ -56,13 +56,13 @@ try {
   assert.equal(stopped.running,false,'stop pauses without resetting the trail');
   assert.equal(stopped.trail,started.trail,'stop preserves current trail integer');
   await page.locator('summary').filter({hasText:'Prime engine & Mersenne overlay'}).click();
-  await page.locator('#scanBatch').fill('100');
+  await page.locator('#scanBatch').fill('1000');
   await page.locator('#scanStart').fill('2');
   await page.locator('#scanGo').click();
   await page.waitForFunction(()=>BigInt(window.ppCoreRebuildTestAPI.getState().scanNext)>=102n,{timeout:15000});
   await page.locator('#scanStop').click();
   const scanState=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
-  assert.ok(scanState.checkedCount>=100&&scanState.primeCount>=25,'engine must test the full initial 100 consecutive integers and find the 25 primes');
+  assert.equal(scanState.checkedCount,1000,'progress and batch completion must not double-count checked integers');\n  assert.equal(scanState.primeCount,168,'incremental and final prime reports must count each prime exactly once');
   assert.ok(BigInt(scanState.scanNext)>=102n,'continuous scan advances to the next integer checkpoint after the first batch');
   assert.equal(scanState.engineRunning,false,'pause stops worker without freezing the page');
   await page.locator('#llExponent').fill('31');
