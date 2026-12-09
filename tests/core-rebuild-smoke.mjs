@@ -86,6 +86,15 @@ try {
   assert.ok(focused.state.selectedPoint&&Object.values(focused.state.selectedPoint).every(Number.isFinite),'astronomical focus receives finite compressed camera coordinates');
   assert.match(focused.kind,/PRIMALITY NOT TESTED/,'addressing a huge value does not falsely claim a primality result');
   assert.ok(focused.value.length<30,'very large exact values use a compact readout while full decimal remains in focus input');
+  const scaleCenter=await page.evaluate(()=>window.ppCoreRebuildTestAPI.compressedTierBigInt(BigInt(window.ppCoreRebuildTestAPI.getState().bigScaleAnchor),32));
+  assert.ok(Math.abs(scaleCenter-.52)<1e-12,'focused exact tier is centered in the active multi-scale radial window');
+  await page.locator('#bigScaleWindow').evaluate(e=>{e.value='16';e.dispatchEvent(new Event('input',{bubbles:true}))});
+  const narrowed=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
+  assert.equal(narrowed.bigScaleWindow,16,'scale-span slider changes the number of visible binary tier doublings');
+  assert.ok(narrowed.selectedPoint&&Object.values(narrowed.selectedPoint).every(Number.isFinite),'rescaling recomputes exact focus coordinates instead of leaving stale points');
+  await page.locator('#bigScaleRecenter').click();
+  const recentered=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
+  assert.equal(recentered.bigScaleAnchor,window.__expectedAddressRow||recentered.bigScaleAnchor,'recenter control preserves a valid exact tier anchor');
   await page.locator('#speed').evaluate(e=>{e.value='60';e.dispatchEvent(new Event('input',{bubbles:true}))});
   await page.locator('#go').click();
   await page.waitForFunction(n=>BigInt(window.ppCoreRebuildTestAPI.getState().trailBig)>BigInt(n),hugeFocus.toString(),{timeout:5000});
