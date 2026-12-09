@@ -68,7 +68,6 @@ try {
   });
   assert.deepEqual(huge.map(x=>x.face),[2,2,2],'Mersenne integer face mapping uses exact BigInt modulo');
   assert.ok(huge.every(x=>x.nMatches&&x.withinSlot),'astronomical integer addresses remain exact and inside triangular row');
-  assert.ok(huge.every(x=>Math.abs(Math.hypot(x.point.x,x.point.z)-Math.hypot(x.point.x,x.point.z))<1e-12),'BigInt face coordinates remain finite after edge inset');
   assert.ok(BigInt(huge[0].tier)<BigInt(huge[1].tier)&&BigInt(huge[1].tier)<BigInt(huge[2].tier),'Mersenne scale addresses progress monotonically');
   assert.ok(huge.every(x=>Number.isFinite(x.compressed)&&x.compressed>.76&&x.compressed<.99&&Object.values(x.point).every(Number.isFinite)),'compressed display coordinates remain finite without Number-converting the integer');
 
