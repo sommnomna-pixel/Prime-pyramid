@@ -1,0 +1,66 @@
+# Prime Pyramid — Permanent Handover
+
+Updated: 2026-12-10
+
+## Continuity gate — required at the start of every new project chat
+
+Begin by asking the user:
+
+**“Continue from the previous Prime Pyramid project conversation and handover? Yes / No”**
+
+Do not begin implementation until the user answers.
+- **Yes:** Read this handover, retrieve the most recent relevant project chat/context when available, and verify the live repository state before acting.
+- **No:** Treat the chat as a separate discussion. Do not automatically resume the implementation workflow.
+
+If a native Yes/No control is unavailable, present the two choices plainly and accept the user's reply.
+
+## Source of truth and build identity
+
+- Repository: https://github.com/sommnomna-pixel/Prime-pyramid
+- Main branch: `main`
+- Active development prototype: **`core-rebuild.html`**
+- Current prototype test URL: https://sommnomna-pixel.github.io/Prime-pyramid/core-rebuild.html
+- Legacy version: **`index.html`**
+- Root URL (legacy): https://sommnomna-pixel.github.io/Prime-pyramid/
+- README explicitly identifies `core-rebuild.html` as the current interactive rebuild and `index.html` as a separate legacy edition.
+- Last source blob SHA checked for `core-rebuild.html`: `b481c894315103a94bb062ee2ff39c19a56f87a3`. This is a recorded checkpoint, not a claim that it remains the latest; always fetch current `main` before editing.
+- The touch-camera commit `c53c73e91595e5ea4cad6729299415b1ad10db4d` was made to **legacy `index.html`**, not the active prototype. Do not assume that fix is present in `core-rebuild.html`.
+
+## Non-negotiable build safety
+
+1. Before every code edit, fetch the current repository README, branch head, active prototype file, and relevant commit history.
+2. Confirm the file being edited is `core-rebuild.html` unless the user explicitly requests legacy work.
+3. Never infer the active build from a screenshot, filename alone, or a previous assistant statement. Verify deployment/source routing.
+4. After each commit, report the exact file, commit SHA, and test URL. Distinguish committed, deployed, and actually browser/device-tested states.
+5. If build identity or deployment target is uncertain, stop and resolve it before editing.
+6. Preserve this handover and update its “Current state / next task” section after meaningful development milestones.
+
+## Product objective
+
+Create an interactive four-sided geometric prime explorer. Geometry and visual patterns should help form and investigate hypotheses; exact integer algorithms verify candidates. Do not present visual trails as proof of primality.
+
+## Core requirements and user decisions
+
+- Correct four-face wrapping and exact user-defined face sequence: 1A, 2B, 3C, 4D, 5A, 6B, 7C, 8D, continuing cyclically.
+- Keep the current green/teal futuristic prototype appearance as the design reference: dark atmospheric canvas, luminous cyan/teal geometry, gold highlights, glass-like panels, clean mobile layout.
+- Preserve the screenshot's integrated controls and selected-integer panel; do not silently revert to the legacy blue interface.
+- Fix number/face-label collisions and improve mobile readability without losing the visual identity.
+- Touch rotation must actually orbit the pyramid and be scoped to the canvas. Tap selects; drag rotates; pinch zooms. Camera interaction must not interrupt autonomous trail/search progress.
+- Provide reliable Y-axis/view controls, smooth scale navigation, and phone-friendly operation (user tests on iPhone 14 Pro Max; Brave previously worked more reliably than Safari).
+- High/astronomical tiers and multi-scale exploration are the primary purpose; low tiers are orientation.
+- Mersenne and other prime-family overlays must map to the same canonical geometry. A trail may explore beyond known values but must distinguish tested, known, probable, and unverified values.
+- Autopilot/trail must progress independently of camera movement, pause/resume safely, avoid stalling, and preserve exact sequential candidate checking. Never claim skipped-number guarantees without testing the actual implementation.
+- Maintain accurate discovery records and distinguish new verified results from known primes.
+- Avoid paid infrastructure or purchases unless the user explicitly changes that constraint.
+
+## Current state and next task
+
+- Two builds were confirmed in the repository: legacy blue `index.html` and newer green/teal `core-rebuild.html`.
+- The user clarified that the green/teal screenshot is the prototype they were working on. Continue on `core-rebuild.html`.
+- The most recent continuity mistake was editing the legacy file. A touch-camera fix was committed there; it must not be represented as a fix to the active prototype.
+- Next: inspect the active prototype's current touch/rotation implementation and geometry/face-address tests; validate the 1A–2B–3C–4D sequence; address label overlap and actual rotation behaviour in the active file only.
+- No physical iPhone test or verified live deployment should be claimed unless performed and confirmed.
+
+## Change log
+
+- 2026-12-10: Created this handover after the two-build continuity error. Verified README identifies `core-rebuild.html` as the active test build and `index.html` as legacy.
