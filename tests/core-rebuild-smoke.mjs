@@ -94,7 +94,7 @@ try {
   assert.ok(narrowed.selectedPoint&&Object.values(narrowed.selectedPoint).every(Number.isFinite),'rescaling recomputes exact focus coordinates instead of leaving stale points');
   await page.locator('#bigScaleRecenter').click();
   const recentered=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
-  assert.equal(recentered.bigScaleAnchor,window.__expectedAddressRow||recentered.bigScaleAnchor,'recenter control preserves a valid exact tier anchor');
+  assert.equal(recentered.bigScaleAnchor,await page.evaluate(n=>window.ppCoreRebuildTestAPI.addressBigInt(BigInt(n)).row.toString(),hugeFocus.toString()),'recenter control derives its anchor from the exact selected BigInt address');
   await page.locator('#speed').evaluate(e=>{e.value='60';e.dispatchEvent(new Event('input',{bubbles:true}))});
   await page.locator('#go').click();
   await page.waitForFunction(n=>BigInt(window.ppCoreRebuildTestAPI.getState().trailBig)>BigInt(n),hugeFocus.toString(),{timeout:5000});
