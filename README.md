@@ -105,3 +105,31 @@ The verified-prime constellation renderer now calls a shared exact finite enumer
 The current foundation work is available at [core-rebuild.html](https://sommnomna-pixel.github.io/Prime-pyramid/core-rebuild.html). It is a separate single-file interactive prototype; the existing main application remains untouched while the core is being rebuilt. The prototype currently provides canonical four-face integer assignment, inspectable tier/slot addresses, deterministic primality checks for safe JavaScript integers, monotonic compressed placement beyond the visible tiers, and a sequential start/stop trail. Two-finger input supports combined pinch zoom and pan; one finger rotates and taps inspect a point.
 
 A dedicated Playwright smoke test now covers the prototype itself, including the face/tier/slot map, prime/composite cases, phone-sized layout, trail progression, pause state and runtime errors. Passing these checks is a baseline only: the prototype is not yet the production replacement, and large-scale BigInt addressing, fast exhaustive search, Mersenne-family overlays and full research controls remain in the rebuild roadmap.
+
+
+## Current interactive core rebuild
+
+The current GitHub Pages test build is [Prime Pyramid Core](https://sommnomna-pixel.github.io/Prime-pyramid/core-rebuild.html). The original `index.html` remains a separate legacy edition; use the core rebuild link when testing the current work.
+
+### Exploration and search modes
+
+- **Four-face address:** integers cycle A, B, C, D. The first point `1A` remains at the apex; `2B`, `3C`, and `4D` have distinct face positions.
+- **Tier display:** up to 150 tiers. Above the low-tier range, dots are adaptively sampled and labels retained; the address calculation still covers the full displayed integer range.
+- **Exact step trail:** BigInt values advance consecutively by one. This is geometric navigation, not a primality scan.
+- **Scale Flight:** doubles the exact BigInt address and recenters the multiscale window. It is intentionally sampled navigation and does not claim to test skipped integers.
+- **Mersenne search:** sieves prime exponents, runs Lucas–Lehmer, and draws the exact `M(p)=2^p−1` candidate-address trail. A gold candidate is LL-confirmed; cyan marks a tested composite candidate.
+- **Exact integer scan:** deterministic primality classification for the supported unsigned 64-bit domain, with exact BigInt checkpoints. A browser regression checks at least one million consecutive integers and compares its prime count to an independent sieve.
+- **BigInt candidate search:** examines odd candidates from an exact decimal starting value. It uses deterministic testing below `2^64` and 32 fixed Miller–Rabin bases above that range. Above `2^64`, a hit is labelled **probable**, not a proof; use independent verification before claiming a prime discovery.
+- **Session discoveries:** verified results are kept in a recent-results panel, can be focused on the pyramid, and have a FactorDB reference check. FactorDB status `U` means not listed there; it does not establish that a prime is the first ever found.
+
+### Install on iPhone / offline use
+
+1. Open the Core rebuild link in **Safari**.
+2. Tap **Share** and choose **Add to Home Screen**.
+3. Launch it once while online so the service worker can cache the app shell. The core HTML and manifest can then be opened offline; external FactorDB lookups require a connection.
+
+The app's mathematical engines run locally in the browser. The optional FactorDB lookup sends the selected prime integer to that public service.
+
+### Current validation
+
+The required browser regression covers face mapping, distinct first-row coordinates, mobile layout, exact scan checkpoints, a million consecutive integer checks, Mersenne LL results and trail, MR32 candidate search, scale-flight state, inspection/autopilot continuity, 150-tier label/render limits, and the offline app shell. The mathematical regression suite runs separately. These automated tests do not replace real-device Safari testing of touch feel and rendering performance.
