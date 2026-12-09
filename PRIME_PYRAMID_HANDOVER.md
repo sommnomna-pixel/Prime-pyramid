@@ -86,3 +86,6 @@ Create an interactive four-sided geometric prime explorer. Geometry and visual p
 
 
 - User specified exact triangular face occupancy: level 1 has 1 number per face, level 2 has 2, level 3 has 3, continuing linearly. Existing exact address mapping already assigns each face `r+1` slots on row `r`; added explicit regression coverage for all four faces across six levels. Added a live Face opacity slider (0–100%, default 18%) controlling the coloured triangular face fills, with a numeric readout and test API state. Bumped service-worker shell cache version. Verify CI/deployment and user device rendering before calling visually confirmed.
+
+
+- User explicitly reversed the earlier parity optimisation: draw ordinary number dots and labels on all four faces, including even-numbered B/D. Removed the even-number exclusion from the active `core-rebuild.html` render loop. Updated regression tests to require even-number labels/dots and marker coverage on all four face indices. Retained the face-opacity slider. Previous validation failures were also traced to a stale hard-coded service-worker cache name in the test; updated the test to use the current v3 cache key. Await the new validation run before claiming success.
