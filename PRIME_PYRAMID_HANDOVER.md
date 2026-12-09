@@ -83,3 +83,6 @@ Create an interactive four-sided geometric prime explorer. Geometry and visual p
 
 
 - Screenshot review identified the real ordinary-pyramid layout defect: row 0 used a fixed radius while row 1+ used tier-normalized radii, causing later rows to fold back toward the apex at large visible-tier counts; and the within-face slot interpolation was only half-width. Repaired geometry so the apex remains 1A, the other row-0 face anchors are distinct, subsequent rows move monotonically outward, and each row spans the complete face width. Added browser assertions for monotonic row radii and full slot progression. This is a geometry correction, separate from the B/D even-number visibility rule.
+
+
+- User specified exact triangular face occupancy: level 1 has 1 number per face, level 2 has 2, level 3 has 3, continuing linearly. Existing exact address mapping already assigns each face `r+1` slots on row `r`; added explicit regression coverage for all four faces across six levels. Added a live Face opacity slider (0–100%, default 18%) controlling the coloured triangular face fills, with a numeric readout and test API state. Bumped service-worker shell cache version. Verify CI/deployment and user device rendering before calling visually confirmed.
