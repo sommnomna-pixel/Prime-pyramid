@@ -61,8 +61,9 @@ try {
   assert.ok(huge.every(x=>Number.isFinite(x.compressed)&&x.compressed>.76&&x.compressed<.99&&Object.values(x.point).every(Number.isFinite)),'compressed display coordinates remain finite without Number-converting the integer');
 
   assert.ok(result.canvas.width>300&&result.canvas.height>300,'canvas fits phone viewport');
-  const mobileGestureState=await page.evaluate(()=>({touchAction:getComputedStyle(document.getElementById('cv')).touchAction,findDisplay:getComputedStyle(document.getElementById('find').closest('label')).display,locateDisplay:getComputedStyle(document.getElementById('locate')).display,viewOverscroll:getComputedStyle(document.getElementById('view')).overscrollBehavior}));
+  const mobileGestureState=await page.evaluate(()=>({touchAction:getComputedStyle(document.getElementById('cv')).touchAction,viewTouchAction:getComputedStyle(document.getElementById('view')).touchAction,findDisplay:getComputedStyle(document.getElementById('find').closest('label')).display,locateDisplay:getComputedStyle(document.getElementById('locate')).display,viewOverscroll:getComputedStyle(document.getElementById('view')).overscrollBehavior}));
   assert.equal(mobileGestureState.touchAction,'none','canvas touch gestures must not trigger browser scrolling');
+  assert.equal(mobileGestureState.viewTouchAction,'none','the complete model viewport suppresses native page panning on iOS');
   assert.equal(mobileGestureState.findDisplay,'none','legacy integer finder remains available to code but is hidden from the user');
   assert.equal(mobileGestureState.locateDisplay,'none','legacy locate control remains available to code but is hidden from the user');
   assert.match(mobileGestureState.viewOverscroll,/contain|none/,'canvas viewport contains overscroll while controls remain page-scrollable');
