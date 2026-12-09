@@ -52,11 +52,11 @@ try {
   assert.equal(mobileGestureState.findDisplay,'none','legacy integer finder remains available to code but is hidden from the user');
   assert.equal(mobileGestureState.locateDisplay,'none','legacy locate control remains available to code but is hidden from the user');
   assert.match(mobileGestureState.viewOverscroll,/contain|none/,'canvas viewport contains overscroll while controls remain page-scrollable');
-  await page.locator('#scanStart').fill('9007199254740993');
+  await page.locator('#scanStart').evaluate(e=>{e.value='9007199254740993'});
   const exactScanStart=await page.evaluate(()=>({type:document.getElementById('scanStart').type,value:window.ppCoreRebuildTestAPI.parseScanStart().toString()}));
   assert.equal(exactScanStart.type,'text','scan start must use a text field to avoid IEEE-754 rounding');
   assert.equal(exactScanStart.value,'9007199254740993','scan parser must preserve integers above Number.MAX_SAFE_INTEGER exactly');
-  await page.locator('#scanStart').fill('2');
+  await page.locator('#scanStart').evaluate(e=>{e.value='2'});
   for(const control of result.controls)assert.ok(control.x>=result.view.x&&control.right<=result.view.right&&control.bottom<=result.view.bottom,'pilot controls remain inside viewport');
   await page.locator('#speed').evaluate(e=>{e.value='60';e.dispatchEvent(new Event('input',{bubbles:true}))});
   await page.locator('#go').click();
