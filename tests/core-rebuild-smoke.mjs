@@ -66,6 +66,17 @@ try {
   assert.equal(mobileGestureState.findDisplay,'none','legacy integer finder remains available to code but is hidden from the user');
   assert.equal(mobileGestureState.locateDisplay,'none','legacy locate control remains available to code but is hidden from the user');
   assert.match(mobileGestureState.viewOverscroll,/contain|none/,'canvas viewport contains overscroll while controls remain page-scrollable');
+  // Verify a real pointer drag rotates the active canvas without changing the selected integer.
+  const beforeOrbit=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
+  const canvasBox=await page.locator('#cv').boundingBox();
+  await page.mouse.move(canvasBox.x+canvasBox.width*.45,canvasBox.y+canvasBox.height*.45);
+  await page.mouse.down();
+  await page.mouse.move(canvasBox.x+canvasBox.width*.65,canvasBox.y+canvasBox.height*.62,{steps:6});
+  await page.mouse.up();
+  const afterOrbit=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
+  assert.notEqual(afterOrbit.yaw,beforeOrbit.yaw,'horizontal canvas drag changes orbit yaw');
+  assert.notEqual(afterOrbit.pitch,beforeOrbit.pitch,'vertical canvas drag changes orbit pitch');
+  assert.equal(afterOrbit.selected,beforeOrbit.selected,'dragging rotates the view without selecting a number');
   await page.locator('#scanStart').evaluate(e=>{e.value='9007199254740993'});
   const exactScanStart=await page.evaluate(()=>({type:document.getElementById('scanStart').type,value:window.ppCoreRebuildTestAPI.parseScanStart().toString()}));
   assert.equal(exactScanStart.type,'text','scan start must use a text field to avoid IEEE-754 rounding');
@@ -183,6 +194,12 @@ try {
   const tier150=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
   assert.equal(tier150.tier,150,'exploration tier control reaches the requested 150-row ceiling');
   assert.ok(tier150.labelCount>100,'150-tier view retains adaptive numeric labels');
+  const labelRects=tier150.labelRects;
+  for(let i=0;i<labelRects.length;i++)for(let j=i+1;j<labelRects.length;j++){
+    const a=labelRects[i],b=labelRects[j];
+    assert.ok(!(a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y),
+      `tier-150 text labels do not overlap (${a.n} and ${b.n})`);
+  }
   assert.ok(tier150.renderedPointCount<=4000,'150-tier view caps rendered points for mobile performance');
   // Full million-integer coverage: count/checkpoint must stay exact over repeated worker batches.
   const millionBaseline=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
