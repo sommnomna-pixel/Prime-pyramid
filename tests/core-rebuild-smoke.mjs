@@ -210,6 +210,8 @@ try {
   const tier150=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
   assert.equal(tier150.tier,150,'exploration tier control reaches the requested 150-row ceiling');
   assert.ok(tier150.labelCount>100,'150-tier view retains adaptive numeric labels');
+  const tier150RenderMs=tier150.renderDurationMs;
+  assert.ok(tier150RenderMs<8000,`tier-150 render completes within 8 seconds (actual ${tier150RenderMs}ms)`);
   const labelRects=tier150.labelRects;
   for(let i=0;i<labelRects.length;i++)for(let j=i+1;j<labelRects.length;j++){
     const a=labelRects[i],b=labelRects[j];
