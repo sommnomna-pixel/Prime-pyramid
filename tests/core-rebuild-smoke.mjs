@@ -130,6 +130,12 @@ try {
   const bigStopped=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
   assert.equal(bigStopped.running,false,'high-tier trail pauses without resetting the BigInt checkpoint');
   assert.equal(bigStopped.trailBig,bigRun.trailBig,'pause preserves exact high-tier integer');
+  await page.locator('#flight').click();
+  await page.waitForFunction(n=>BigInt(window.ppCoreRebuildTestAPI.getState().trailBig)>BigInt(n),bigStopped.trailBig,{timeout:5000});
+  const flight=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
+  assert.equal(flight.bigFlight,true,'scale flight is explicitly distinguished from exhaustive sequential stepping');
+  assert.ok(flight.bigTrailValueCount>=2&&flight.bigTrailLength>=2,'scale flight stores exact sampled integer addresses and their mapped trail');
+  await page.locator('#halt').click();
   
   await page.locator('#tiers').evaluate(e=>{e.value='32';e.dispatchEvent(new Event('input',{bubbles:true}))});
   await page.locator('#zoom').evaluate(e=>{e.value='1';e.dispatchEvent(new Event('input',{bubbles:true}))});
