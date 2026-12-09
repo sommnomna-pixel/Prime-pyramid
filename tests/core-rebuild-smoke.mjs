@@ -50,6 +50,9 @@ try {
   assert.ok(Math.abs(faceSlotEnds.p.x-faceSlotEnds.d[0]*faceSlotEnds.t)<1e-12&&Math.abs(faceSlotEnds.p.z-faceSlotEnds.d[1]*faceSlotEnds.t)<1e-12,'row-end slot reaches the full face edge instead of stopping at half width');
   assert.equal(new Set(firstFacePositions.map(p=>`${p.x},${p.y},${p.z}`)).size,4,'integers 1A, 2B, 3C and 4D must occupy distinct face locations, not overlap at the apex');
   assert.deepEqual(result.tierSlots.slice(0,8),[[0,0],[0,0],[0,0],[0,0],[1,0],[1,0],[1,0],[1,0]]);
+  const lowTierLabels=await page.evaluate(()=>{const api=window.ppCoreRebuildTestAPI;document.getElementById('tiers').value='9';document.getElementById('tiers').dispatchEvent(new Event('input',{bubbles:true}));return api.getState()});
+  assert.equal(lowTierLabels.labelCount,180,'all 180 integer labels must be visible at nine tiers, with none suppressed by label collision filtering');
+  assert.equal(lowTierLabels.renderedPointCount,180,'all 180 integer markers must be visible at nine tiers');
   const rowCounts=await page.evaluate(()=>{const api=window.ppCoreRebuildTestAPI;return Array.from({length:6},(_,r)=>Array.from({length:4},(_,f)=>{const start=r*(r+1)/2;return Array.from({length:r+1},(_,slot)=>4*(start+slot)+f+1).map(n=>api.address(n)).filter(a=>a.r===r&&a.f===f).length}))});
   assert.deepEqual(rowCounts,Array.from({length:6},(_,r)=>Array(4).fill(r+1)),'each face must contain exactly 1,2,3,... addresses on successive levels');
   const opacity=await page.evaluate(()=>{const slider=document.getElementById('faceOpacity');slider.value='63';slider.dispatchEvent(new Event('input',{bubbles:true}));return{state:window.ppCoreRebuildTestAPI.getState().faceOpacity,label:document.getElementById('opacityValue').textContent}});
