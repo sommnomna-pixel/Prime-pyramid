@@ -95,3 +95,6 @@ Create an interactive four-sided geometric prime explorer. Geometry and visual p
 
 
 - User requested numbers be moved slightly inward from face edges to avoid labels sitting on the boundaries. Added a 10% edge inset to ordinary integer face coordinates and applied the same inset consistently to exact BigInt/Mersenne coordinates. Corrected the existing row-radius regression fixture: previous sample [1,5,9,13,17,21] accidentally included multiple values from the same triangular row, so its strict outward progression assertion was invalid; it now samples one value per row [1,5,13,25,41,61]. Updated edge-position regression to require the 10% inset and bumped service-worker cache to v6. Validate before reporting deployment.
+
+
+- Follow-up after deployment: GitHub Pages deployment succeeded for edge-inset commit `6f1c0c7`, but browser regression failed because the test expected the final slot's interpolation parameter to be 0.1. For the last slot the correct inset parameter is 0.9 (10% inward from the opposite edge). Corrected the assertion and added a paired first/last-slot check; geometry itself already applies the symmetric 10% inset. Re-run browser validation.
