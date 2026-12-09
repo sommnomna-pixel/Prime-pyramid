@@ -99,6 +99,8 @@ try {
   await page.locator('#mexpStart').fill('2'); await page.locator('#mexpEnd').fill('31'); await page.locator('#mexpGo').click();
   await page.waitForFunction(()=>document.getElementById('engineStatus').textContent.includes('range complete'),{timeout:30000});
   assert.match(await page.locator('#engineStatus').textContent(),/p=2,\s*3,\s*5,\s*7/,'sieved prime-exponent generation retains every known Mersenne prime exponent through 31');
+  const liveMersenneTrail=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState().msearchTrailCount);
+  assert.equal(liveMersenneTrail,11,'live exact M(p) trail must plot every prime exponent in 2..31, including composite Mersenne values');
   // Pause after the first exponent, resume from its published checkpoint, and ensure p=3 isn't skipped.
   await page.locator('#mexpStart').fill('2'); await page.locator('#mexpEnd').fill('2'); await page.locator('#mexpGo').click();
   await page.waitForFunction(()=>document.getElementById('engineStatus').textContent.includes('range complete'),{timeout:15000});
