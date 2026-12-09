@@ -112,8 +112,8 @@ try {
   await page.waitForFunction(()=>BigInt(window.ppCoreRebuildTestAPI.getState().bigSearchChecked)>=16n,{timeout:15000});
   await page.locator('#bigSearchStop').click();
   const bigSearch=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
-  assert.equal(bigSearch.bigSearchChecked,'16','BigInt candidate worker reports exact odd-candidate count');
-  assert.equal(BigInt(bigSearch.bigSearchNext),BigInt(mersenne127)+32n,'BigInt candidate checkpoint advances by exactly the 16 odd candidates tested');
+  assert.ok(BigInt(bigSearch.bigSearchChecked)>=16n,'BigInt candidate worker completes at least one batch of odd candidates');
+  assert.equal(BigInt(bigSearch.bigSearchNext),BigInt(mersenne127)+2n*BigInt(bigSearch.bigSearchChecked),'BigInt candidate checkpoint advances by exactly two per odd candidate checked');
   assert.ok(bigSearch.bigSearchFoundCount>=1,'BigInt candidate search records the 127-bit probable-prime hit');
   // Pause after the first exponent, resume from its published checkpoint, and ensure p=3 isn't skipped.
   await page.locator('#mexpStart').fill('2'); await page.locator('#mexpEnd').fill('2'); await page.locator('#mexpGo').click();
