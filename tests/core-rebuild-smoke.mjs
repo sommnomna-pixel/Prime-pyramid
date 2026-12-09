@@ -27,7 +27,7 @@ try {
   assert.equal(pwaManifest.start_url,'./core-rebuild.html','manifest launches the tested core program');
   await page.evaluate(()=>navigator.serviceWorker.register('./service-worker.js'));
   await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.active,{timeout:20000});
-  const offlineShell=await page.evaluate(()=>caches.open('prime-pyramid-shell-v6-inset-edges').then(async cache=>(await cache.keys()).map(r=>new URL(r.url).pathname)));
+  const offlineShell=await page.evaluate(()=>caches.open('prime-pyramid-shell-v7-centered-labels').then(async cache=>(await cache.keys()).map(r=>new URL(r.url).pathname)));
   assert.ok(offlineShell.some(path=>path.endsWith('/core-rebuild.html'))&&offlineShell.some(path=>path.endsWith('/manifest.webmanifest')),'service worker caches the app shell and manifest for offline launch');
   await page.waitForFunction(() => !!window.ppCoreRebuildTestAPI,{timeout:30000}).catch(()=>assert.fail('Core API did not initialize; browser errors: '+errors.join(' | ')));
   const result = await page.evaluate(() => {
@@ -46,16 +46,20 @@ try {
   assert.deepEqual(firstFacePositions[0],{x:0,y:1,z:0},'integer 1 remains the apex on face A');
   const tierGeometry=await page.evaluate(()=>{const api=window.ppCoreRebuildTestAPI;document.getElementById('tiers').value='40';document.getElementById('tiers').dispatchEvent(new Event('input',{bubbles:true}));const rows=[1,5,13,25,41,61].map(n=>{const a=api.address(n),p=api.xyz(a);return{n,row:a.r,slot:a.c,radial:Math.hypot(p.x,p.z)}});return rows});
   assert.ok(tierGeometry.slice(1).every((p,i)=>p.radial>tierGeometry[i].radial),'integer row rings must move monotonically outward from apex; no later row may fold inward');
-  const faceSlotEnds=await page.evaluate(()=>{const api=window.ppCoreRebuildTestAPI;const a=api.address(9),p=api.xyz(a),t=.06+.9*(a.r-1)/Math.max(1,40-2),d=[[0,1],[1,0],[0,-1],[-1,0]][(a.f+1)%4],u=.9;return{a,p,t,d,u}});
+  const faceSlotEnds=await page.evaluate(()=>{const api=window.ppCoreRebuildTestAPI;const a=api.address(9),p=api.xyz(a),t=.06+.9*(a.r-1)/Math.max(1,40-2),d=[[0,1],[1,0],[0,-1],[-1,0]][(a.f+1)%4],u=.82;return{a,p,t,d,u}});
   assert.ok(Math.abs(faceSlotEnds.p.x-faceSlotEnds.d[0]*faceSlotEnds.t*faceSlotEnds.u)<1e-12&&Math.abs(faceSlotEnds.p.z-faceSlotEnds.d[1]*faceSlotEnds.t*faceSlotEnds.u)<1e-12,'last slot is inset 10% from its outer face edge');
 
-  const insetPair=await page.evaluate(()=>{const api=window.ppCoreRebuildTestAPI;return [5,9].map(n=>{const a=api.address(n),p=api.xyz(a),t=.06+.9*(a.r-1)/Math.max(1,40-2),c=[[0,1],[1,0],[0,-1],[-1,0]][a.f],d=[[0,1],[1,0],[0,-1],[-1,0]][(a.f+1)%4];return{u:a.u,x:p.x,z:p.z,expectedX:(c[0]*(1-(.1+.8*a.u))+d[0]*(.1+.8*a.u))*t,expectedZ:(c[1]*(1-(.1+.8*a.u))+d[1]*(.1+.8*a.u))*t}})});
-  assert.ok(insetPair.every(p=>Math.abs(p.x-p.expectedX)<1e-12&&Math.abs(p.z-p.expectedZ)<1e-12),'first and last row slots are both inset 10% from their respective face edges');
+  const insetPair=await page.evaluate(()=>{const api=window.ppCoreRebuildTestAPI;return [5,9].map(n=>{const a=api.address(n),p=api.xyz(a),t=.06+.9*(a.r-1)/Math.max(1,40-2),c=[[0,1],[1,0],[0,-1],[-1,0]][a.f],d=[[0,1],[1,0],[0,-1],[-1,0]][(a.f+1)%4];return{u:a.u,x:p.x,z:p.z,expectedX:(c[0]*(1-(.18+.64*a.u))+d[0]*(.18+.64*a.u))*t,expectedZ:(c[1]*(1-(.18+.64*a.u))+d[1]*(.18+.64*a.u))*t}})});
+  assert.ok(insetPair.every(p=>Math.abs(p.x-p.expectedX)<1e-12&&Math.abs(p.z-p.expectedZ)<1e-12),'first and last row slots are both inset 18% from their respective face edges');
   assert.equal(new Set(firstFacePositions.map(p=>`${p.x},${p.y},${p.z}`)).size,4,'integers 1A, 2B, 3C and 4D must occupy distinct face locations, not overlap at the apex');
   assert.deepEqual(result.tierSlots.slice(0,8),[[0,0],[0,0],[0,0],[0,0],[1,0],[1,0],[1,0],[1,0]]);
   const lowTierLabels=await page.evaluate(()=>{const api=window.ppCoreRebuildTestAPI;document.getElementById('tiers').value='9';document.getElementById('tiers').dispatchEvent(new Event('input',{bubbles:true}));return api.getState()});
   assert.equal(lowTierLabels.labelCount,180,'all 180 integer labels must be visible at nine tiers, with none suppressed by label collision filtering');
   assert.equal(lowTierLabels.renderedPointCount,180,'all 180 integer markers must be visible at nine tiers');
+
+  const labelPlacement=await page.evaluate(()=>{const api=window.ppCoreRebuildTestAPI;document.getElementById('tiers').value='9';document.getElementById('tiers').dispatchEvent(new Event('input',{bubbles:true}));const a=api.address(5),p=api.xyz(a),k=Math.min(innerWidth,innerHeight)*.4*api.getState().zoom/(1+(p.z*Math.cos(api.getState().pitch)+p.y*Math.sin(api.getState().pitch))*.15),x=innerWidth/2+(p.x*Math.cos(api.getState().yaw)-p.z*Math.sin(api.getState().yaw))*k+api.getState().panX;const box=api.getState().labelRects.find(q=>q.n===5);const smallBefore=api.getState().labelFontSize;document.getElementById('zoom').value='3';document.getElementById('zoom').dispatchEvent(new Event('input',{bubbles:true}));return{box,pointX:x,fontAtOne:smallBefore,fontAtThree:api.getState().labelFontSize}});
+  assert.ok(Math.abs((labelPlacement.box.x+labelPlacement.box.w/2)-labelPlacement.pointX)<2,'each number label is centred directly below its corresponding point');
+  assert.ok(labelPlacement.fontAtThree<labelPlacement.fontAtOne,'label font reduces as zoom increases');
   const rowCounts=await page.evaluate(()=>{const api=window.ppCoreRebuildTestAPI;return Array.from({length:6},(_,r)=>Array.from({length:4},(_,f)=>{const start=r*(r+1)/2;return Array.from({length:r+1},(_,slot)=>4*(start+slot)+f+1).map(n=>api.address(n)).filter(a=>a.r===r&&a.f===f).length}))});
   assert.deepEqual(rowCounts,Array.from({length:6},(_,r)=>Array(4).fill(r+1)),'each face must contain exactly 1,2,3,... addresses on successive levels');
   const opacity=await page.evaluate(()=>{const slider=document.getElementById('faceOpacity');slider.value='63';slider.dispatchEvent(new Event('input',{bubbles:true}));return{state:window.ppCoreRebuildTestAPI.getState().faceOpacity,label:document.getElementById('opacityValue').textContent}});
