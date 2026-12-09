@@ -56,13 +56,16 @@ try {
   assert.equal(stopped.running,false,'stop pauses without resetting the trail');
   assert.equal(stopped.trail,started.trail,'stop preserves current trail integer');
   await page.locator('summary').filter({hasText:'Prime engine & Mersenne overlay'}).click();
-  await page.locator('#scanBatch').fill('100');
+  await page.locator('#scanBatch').fill('1000');
   await page.locator('#scanStart').fill('2');
   await page.locator('#scanGo').click();
   await page.waitForFunction(()=>BigInt(window.ppCoreRebuildTestAPI.getState().scanNext)>=102n,{timeout:15000});
   await page.locator('#scanStop').click();
   const scanState=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
-  assert.ok(scanState.checkedCount>=100&&scanState.primeCount>=25,'engine must test the full initial 100 consecutive integers and find the 25 primes');
+  const scanCheckpoint=BigInt(scanState.scanNext);
+  assert.equal(scanState.checkedCount,Number(scanCheckpoint-2n),'cumulative checked count must match the exact checkpoint distance, with no duplicate progress totals');
+  const scanLimit=Number(scanCheckpoint-1n),sieve=new Uint8Array(scanLimit+1).fill(1);sieve[0]=sieve[1]=0;for(let p=2;p*p<=scanLimit;p++)if(sieve[p])for(let n=p*p;n<=scanLimit;n+=p)sieve[n]=0;const expectedPrimeCount=sieve.reduce((sum,v)=>sum+v,0);
+  assert.equal(scanState.primeCount,expectedPrimeCount,'incremental and final prime reports must count each tested prime exactly once');
   assert.ok(BigInt(scanState.scanNext)>=102n,'continuous scan advances to the next integer checkpoint after the first batch');
   assert.equal(scanState.engineRunning,false,'pause stops worker without freezing the page');
   await page.locator('#llExponent').fill('31');
@@ -80,6 +83,10 @@ try {
   const msearch=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
   assert.equal(msearch.mersenneSearchRunning,false,'finite Mersenne exponent window completes');
   assert.match(await page.locator('#engineStatus').textContent(),/p=2,\s*3,\s*5,\s*7/,'search finds the exact Mersenne primes for exponents 2, 3, 5 and 7 and does not skip p=3');
+  // Pause after the first exponent, resume from its published checkpoint, and ensure p=3 isn't skipped.
+  await page.locator('#mexpStart').fill('2'); await page.locator('#mexpEnd').fill('2'); await page.locator('#mexpGo').click();
+  await page.waitForFunction(()=>document.getElementById('engineStatus').textContent.includes('range complete'),{timeout:15000});
+  const firstCheckpoint=await page.locator('#mexpStart').inputValue(); assert.equal(firstCheckpoint,'3','Mersenne checkpoint after p=2 must resume at p=3');
   const hugeFocus=(1n<<1279n)-1n;
   const focused=await page.evaluate(n=>{const a=window.ppCoreRebuildTestAPI.focusBig(BigInt(n),true);return{state:window.ppCoreRebuildTestAPI.getState(),a:{face:a.face,row:a.row.toString(),slot:a.slot.toString()},value:document.getElementById('val').textContent,kind:document.getElementById('kind').textContent}},hugeFocus.toString());
   assert.equal(focused.state.selectedBig,hugeFocus.toString(),'high-tier selected integer is preserved byte-for-byte as BigInt');
