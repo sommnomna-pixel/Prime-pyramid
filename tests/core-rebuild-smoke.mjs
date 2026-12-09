@@ -141,6 +141,11 @@ try {
   await page.locator('#zoom').evaluate(e=>{e.value='1';e.dispatchEvent(new Event('input',{bubbles:true}))});
   const tierLabels=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState().labelCount);
   assert.ok(tierLabels>100,'tier 32 remains labelled with adaptive density instead of disappearing into unlabeled dots');
+  await page.locator('#tiers').evaluate(e=>{e.value='150';e.dispatchEvent(new Event('input',{bubbles:true}))});
+  const tier150=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
+  assert.equal(tier150.tier,150,'exploration tier control reaches the requested 150-row ceiling');
+  assert.ok(tier150.labelCount>100,'150-tier view retains adaptive numeric labels');
+  assert.ok(tier150.renderedPointCount<=4000,'150-tier view caps rendered points for mobile performance');
   // Full million-integer coverage: count/checkpoint must stay exact over repeated worker batches.
   const millionBaseline=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
   await page.locator('#scanBatch').fill('100000'); await page.locator('#scanStart').fill('2'); await page.locator('#scanGo').click();
