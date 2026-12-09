@@ -226,6 +226,8 @@ try {
       }
   }
   assert.ok(tier150.renderedPointCount<=4000,'150-tier view caps rendered points for mobile performance');
+  assert.ok(tier150.labelRects.every(box=>box.n%2===1),'only odd-numbered A/C positions receive numeric labels; B/D are empty');
+  assert.ok(tier150.renderedPointNumbers.every(n=>n%2===1),'only odd-numbered A/C positions receive number dots; B/D are skipped');
   // Full million-integer coverage: count/checkpoint must stay exact over repeated worker batches.
   const millionBaseline=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
   await page.locator('#scanBatch').fill('100000'); await page.locator('#scanStart').fill('2'); await page.locator('#scanGo').click();
