@@ -58,7 +58,7 @@ Create an interactive four-sided geometric prime explorer. Geometry and visual p
 - Two builds were confirmed in the repository: legacy blue `index.html` and newer green/teal `core-rebuild.html`.
 - The user clarified that the green/teal screenshot is the prototype they were working on. Continue on `core-rebuild.html`.
 - The most recent continuity mistake was editing the legacy file. A touch-camera fix was committed there; it must not be represented as a fix to the active prototype.
-- Next: inspect the active prototype's current touch/rotation implementation and geometry/face-address tests; validate the 1A–2B–3C–4D sequence; address label overlap and actual rotation behaviour in the active file only.
+- 2026-12-10 continuation: inspected current main and active `core-rebuild.html` (still blob SHA `b481c894315103a94bb062ee2ff39c19a56f87a3`). Pointer orbit handlers existed but had no regression test; pointer-cancel could be misread as a tap. Added active-build pointer-cancel/lost-capture cleanup, drag event prevention/capture guard, screen-space label collision avoidance, camera state diagnostics, and Chromium checks for drag yaw/pitch plus label-box non-overlap at tier 150. Await CI result before treating this milestone as validated.
 - No physical iPhone test or verified live deployment should be claimed unless performed and confirmed.
 
 ## Change log
