@@ -61,6 +61,8 @@ Create an interactive four-sided geometric prime explorer. Geometry and visual p
 - 2026-12-10 continuation: inspected current main and active `core-rebuild.html` (still blob SHA `b481c894315103a94bb062ee2ff39c19a56f87a3`). Pointer orbit handlers existed but had no regression test; pointer-cancel could be misread as a tap. Added active-build pointer-cancel/lost-capture cleanup, drag event prevention/capture guard, screen-space label collision avoidance, camera state diagnostics, and Chromium checks for drag yaw/pitch plus label-box non-overlap at tier 150. Await CI result before treating this milestone as validated.
 - No physical iPhone test or verified live deployment should be claimed unless performed and confirmed.
 
+- 2026-12-10: User reported single-finger drag still scrolls the entire page on iPhone after the previous release. Confirmed canvas itself already had `touch-action:none`, while its enclosing `.view` only had `overscroll-behavior:contain`. New active-file commit `44f2a5c1df5e0b891f612346a86d6ecccf06d21e` applies `touch-action:none` to the whole model viewport, strengthens canvas touch CSS, and adds a non-passive `touchmove` preventDefault guard for iOS Safari. Regression test checks both canvas and viewport computed touch-action. Deploy workflow started; physical iPhone test remains necessary.
+
 ## Change log
 
 - 2026-12-10: Created this handover after the two-build continuity error. Verified README identifies `core-rebuild.html` as the active test build and `index.html` as legacy.
