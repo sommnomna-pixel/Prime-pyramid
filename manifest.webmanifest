@@ -1,0 +1,14 @@
+{
+  "name": "Prime Pyramid",
+  "short_name": "Prime Pyramid",
+  "description": "Geometric prime exploration with exact integer addresses and multiscale trails.",
+  "start_url": "./core-rebuild.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#03070d",
+  "theme_color": "#07141c",
+  "orientation": "any",
+  "icons": [
+    {"src":"./icons/prime-pyramid.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
