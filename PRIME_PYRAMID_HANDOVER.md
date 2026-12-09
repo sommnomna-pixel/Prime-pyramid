@@ -80,3 +80,6 @@ Create an interactive four-sided geometric prime explorer. Geometry and visual p
 
 
 - User reported the B/D number layer still visibly appeared on all four faces after the previous successful deployment. Reasserted the render exclusion directly from integer parity (`n % 2 === 0`), rather than relying on the derived face index, and made the intended A/C-only number rendering explicit in the visible hint. Bumped service-worker shell cache revision so installed/PWA clients update to the corrected shell. This needs a fresh device-side check after deployment; do not call it visually confirmed until the user verifies.
+
+
+- Screenshot review identified the real ordinary-pyramid layout defect: row 0 used a fixed radius while row 1+ used tier-normalized radii, causing later rows to fold back toward the apex at large visible-tier counts; and the within-face slot interpolation was only half-width. Repaired geometry so the apex remains 1A, the other row-0 face anchors are distinct, subsequent rows move monotonically outward, and each row spans the complete face width. Added browser assertions for monotonic row radii and full slot progression. This is a geometry correction, separate from the B/D even-number visibility rule.
