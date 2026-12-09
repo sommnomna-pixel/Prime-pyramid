@@ -130,6 +130,16 @@ try {
   const bigStopped=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
   assert.equal(bigStopped.running,false,'high-tier trail pauses without resetting the BigInt checkpoint');
   assert.equal(bigStopped.trailBig,bigRun.trailBig,'pause preserves exact high-tier integer');
+  await page.locator('#go').click();
+  const tapCheckpoint=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState().trailBig);
+  await page.evaluate(()=>window.ppCoreRebuildTestAPI.inspect(7));
+  const inspectedPilot=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
+  assert.equal(inspectedPilot.trailBig,tapCheckpoint,'inspecting an ordinary integer must not reset the high-tier pilot checkpoint');
+  assert.equal(inspectedPilot.bigFlight,false,'inspection must not switch the current exact step mode');
+  await page.waitForFunction(n=>BigInt(window.ppCoreRebuildTestAPI.getState().trailBig)>BigInt(n),tapCheckpoint,{timeout:5000});
+  const continuedPilot=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
+  assert.ok(continuedPilot.bigTrailValueCount>inspectedPilot.bigTrailValueCount,'high-tier trail continues accumulating while the user inspects another integer');
+  await page.locator('#halt').click();
   await page.locator('#flight').click();
   await page.waitForFunction(n=>BigInt(window.ppCoreRebuildTestAPI.getState().trailBig)>BigInt(n),bigStopped.trailBig,{timeout:5000});
   const flight=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
