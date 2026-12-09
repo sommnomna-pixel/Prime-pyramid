@@ -89,3 +89,6 @@ Create an interactive four-sided geometric prime explorer. Geometry and visual p
 
 
 - User explicitly reversed the earlier parity optimisation: draw ordinary number dots and labels on all four faces, including even-numbered B/D. Removed the even-number exclusion from the active `core-rebuild.html` render loop. Updated regression tests to require even-number labels/dots and marker coverage on all four face indices. Retained the face-opacity slider. Previous validation failures were also traced to a stale hard-coded service-worker cache name in the test; updated the test to use the current v3 cache key. Await the new validation run before claiming success.
+
+
+- User supplied screenshot showing missing numbers despite four-face restoration. Root cause: low-tier label collision suppression was silently dropping labels where projected positions converged near the apex/face edges. Added face-specific label offsets and disabled collision suppression at tiers <=12 so all labels remain visible there; retained collision filtering only at higher tiers for legibility. Updated visible hint to say all four faces display their own numbers and markers. Added regression asserting all 180 labels and dots are drawn at tier 9. This addresses visible omissions without changing integer-to-face mapping. Verify CI and deployment.
