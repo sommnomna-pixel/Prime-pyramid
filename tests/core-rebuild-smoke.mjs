@@ -206,17 +206,24 @@ try {
   await page.locator('#zoom').evaluate(e=>{e.value='1';e.dispatchEvent(new Event('input',{bubbles:true}))});
   const tierLabels=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState().labelCount);
   assert.ok(tierLabels>100,'tier 32 remains labelled with adaptive density instead of disappearing into unlabeled dots');
-  await page.locator('#tiers').evaluate(e=>{e.value='150';e.dispatchEvent(new Event('input',{bubbles:true}))});
-  const tier150=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
+  const tier150Measure=await page.evaluate(()=>{
+    const slider=document.getElementById('tiers'),start=performance.now();
+    slider.value='150';slider.dispatchEvent(new Event('input',{bubbles:true}));
+    return {elapsed:performance.now()-start,state:window.ppCoreRebuildTestAPI.getState()};
+  });
+  const tier150=tier150Measure.state;
   assert.equal(tier150.tier,150,'exploration tier control reaches the requested 150-row ceiling');
   assert.ok(tier150.labelCount>100,'150-tier view retains adaptive numeric labels');
-  const tier150RenderMs=tier150.renderDurationMs;
-  assert.ok(tier150RenderMs<8000,`tier-150 render completes within 8 seconds (actual ${tier150RenderMs}ms)`);
-  const labelRects=tier150.labelRects;
-  for(let i=0;i<labelRects.length;i++)for(let j=i+1;j<labelRects.length;j++){
-    const a=labelRects[i],b=labelRects[j];
-    assert.ok(!(a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y),
-      `tier-150 text labels do not overlap (${a.n} and ${b.n})`);
+  assert.ok(tier150Measure.elapsed<8000,`tier-150 synchronous render completes within 8 seconds (actual ${tier150Measure.elapsed.toFixed(1)}ms)`);
+  // Verify non-overlap efficiently with the same coarse spatial partition, rather than O(n²) pair comparisons.
+  const occupied=new Map(),cellW=64,cellH=16;
+  for(const box of tier150.labelRects){
+    for(let gx=Math.floor(box.x/cellW);gx<=Math.floor((box.x+box.w)/cellW);gx++)
+      for(let gy=Math.floor(box.y/cellH);gy<=Math.floor((box.y+box.h)/cellH);gy++){
+        const key=gx+','+gy,items=occupied.get(key)||[];
+        for(const b of items)assert.ok(!(box.x<b.x+b.w&&box.x+box.w>b.x&&box.y<b.y+b.h&&box.y+box.h>b.y),`tier-150 labels ${box.n} and ${b.n} do not overlap`);
+        items.push(box);occupied.set(key,items);
+      }
   }
   assert.ok(tier150.renderedPointCount<=4000,'150-tier view caps rendered points for mobile performance');
   // Full million-integer coverage: count/checkpoint must stay exact over repeated worker batches.
