@@ -27,7 +27,7 @@ try {
   assert.equal(pwaManifest.start_url,'./core-rebuild.html','manifest launches the tested core program');
   await page.evaluate(()=>navigator.serviceWorker.register('./service-worker.js'));
   await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.active,{timeout:20000});
-  const offlineShell=await page.evaluate(()=>caches.open('prime-pyramid-shell-v3-row-opacity').then(async cache=>(await cache.keys()).map(r=>new URL(r.url).pathname)));
+  const offlineShell=await page.evaluate(()=>caches.open('prime-pyramid-shell-v5-all-labels').then(async cache=>(await cache.keys()).map(r=>new URL(r.url).pathname)));
   assert.ok(offlineShell.some(path=>path.endsWith('/core-rebuild.html'))&&offlineShell.some(path=>path.endsWith('/manifest.webmanifest')),'service worker caches the app shell and manifest for offline launch');
   await page.waitForFunction(() => !!window.ppCoreRebuildTestAPI,{timeout:30000}).catch(()=>assert.fail('Core API did not initialize; browser errors: '+errors.join(' | ')));
   const result = await page.evaluate(() => {
