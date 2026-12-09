@@ -104,6 +104,17 @@ try {
   const discoveryState=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState().primeResultCount);
   assert.ok(discoveryState>=8,'Lucas–Lehmer confirmed Mersenne primes are retained in the session discoveries panel');
   assert.ok(await page.locator('#primeResults li').count()>=8,'prime discovery panel renders focus and database actions');
+  const mersenne127='170141183460469231731687303715884105727';
+  const mrChecks=await page.evaluate(n=>({prime:window.ppCoreRebuildTestAPI.probablePrimeBigInt(BigInt(n)),composite:window.ppCoreRebuildTestAPI.probablePrimeBigInt(BigInt(n)*3n)}),mersenne127);
+  assert.equal(mrChecks.prime,true,'MR32 recognizes the known 127-bit Mersenne prime as a probable prime');
+  assert.equal(mrChecks.composite,false,'MR32 rejects a clear multiple of the 127-bit Mersenne prime');
+  await page.locator('#focusBig').fill(mersenne127); await page.locator('#bigScanBatch').fill('16'); await page.locator('#bigSearchGo').click();
+  await page.waitForFunction(()=>BigInt(window.ppCoreRebuildTestAPI.getState().bigSearchChecked)>=16n,{timeout:15000});
+  await page.locator('#bigSearchStop').click();
+  const bigSearch=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
+  assert.equal(bigSearch.bigSearchChecked,'16','BigInt candidate worker reports exact odd-candidate count');
+  assert.equal(BigInt(bigSearch.bigSearchNext),BigInt(mersenne127)+32n,'BigInt candidate checkpoint advances by exactly the 16 odd candidates tested');
+  assert.ok(bigSearch.bigSearchFoundCount>=1,'BigInt candidate search records the 127-bit probable-prime hit');
   // Pause after the first exponent, resume from its published checkpoint, and ensure p=3 isn't skipped.
   await page.locator('#mexpStart').fill('2'); await page.locator('#mexpEnd').fill('2'); await page.locator('#mexpGo').click();
   await page.waitForFunction(()=>document.getElementById('engineStatus').textContent.includes('range complete'),{timeout:15000});
