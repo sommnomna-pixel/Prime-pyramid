@@ -44,6 +44,11 @@ try {
   assert.ok(huge.every(x=>Number.isFinite(x.compressed)&&x.compressed>.76&&x.compressed<.99&&Object.values(x.point).every(Number.isFinite)),'compressed display coordinates remain finite without Number-converting the integer');
 
   assert.ok(result.canvas.width>300&&result.canvas.height>300,'canvas fits phone viewport');
+  const mobileGestureState=await page.evaluate(()=>({touchAction:getComputedStyle(document.getElementById('cv')).touchAction,findDisplay:getComputedStyle(document.getElementById('find')).display,locateDisplay:getComputedStyle(document.getElementById('locate')).display,viewOverscroll:getComputedStyle(document.getElementById('view')).overscrollBehavior}));
+  assert.equal(mobileGestureState.touchAction,'none','canvas touch gestures must not trigger browser scrolling');
+  assert.equal(mobileGestureState.findDisplay,'none','legacy integer finder remains available to code but is hidden from the user');
+  assert.equal(mobileGestureState.locateDisplay,'none','legacy locate control remains available to code but is hidden from the user');
+  assert.match(mobileGestureState.viewOverscroll,/contain|none/,'canvas viewport contains overscroll while controls remain page-scrollable');
   for(const control of result.controls)assert.ok(control.x>=result.view.x&&control.right<=result.view.right&&control.bottom<=result.view.bottom,'pilot controls remain inside viewport');
   await page.locator('#speed').evaluate(e=>{e.value='60';e.dispatchEvent(new Event('input',{bubbles:true}))});
   await page.locator('#go').click();
