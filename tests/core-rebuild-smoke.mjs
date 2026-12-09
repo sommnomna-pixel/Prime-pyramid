@@ -28,6 +28,9 @@ try {
       controls:[document.getElementById('go'),document.getElementById('halt')].map(x=>x.getBoundingClientRect().toJSON())};
   });
   assert.deepEqual(result.faces,[0,1,2,3,0,1,2,3],'face cycle must be A,B,C,D');
+  const firstFacePositions=await page.evaluate(()=>Array.from({length:4},(_,i)=>window.ppCoreRebuildTestAPI.xyz(window.ppCoreRebuildTestAPI.address(i+1))));
+  assert.deepEqual(firstFacePositions[0],{x:0,y:1,z:0},'integer 1 remains the apex on face A');
+  assert.equal(new Set(firstFacePositions.map(p=>`${p.x},${p.y},${p.z}`)).size,4,'integers 1A, 2B, 3C and 4D must occupy distinct face locations, not overlap at the apex');
   assert.deepEqual(result.tierSlots.slice(0,8),[[0,0],[0,0],[0,0],[0,0],[1,0],[1,0],[1,0],[1,0]]);
   assert.deepEqual(result.primes,Array(8).fill(true),'deterministic primality positives');
   assert.deepEqual(result.composites,Array(8).fill(false),'deterministic primality negatives');
