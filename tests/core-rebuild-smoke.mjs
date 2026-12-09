@@ -27,7 +27,7 @@ try {
   assert.equal(pwaManifest.start_url,'./core-rebuild.html','manifest launches the tested core program');
   await page.evaluate(()=>navigator.serviceWorker.register('./service-worker.js'));
   await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.active,{timeout:20000});
-  const offlineShell=await page.evaluate(()=>caches.open('prime-pyramid-shell-v1').then(async cache=>(await cache.keys()).map(r=>new URL(r.url).pathname)));
+  const offlineShell=await page.evaluate(()=>caches.open('prime-pyramid-shell-v3-row-opacity').then(async cache=>(await cache.keys()).map(r=>new URL(r.url).pathname)));
   assert.ok(offlineShell.some(path=>path.endsWith('/core-rebuild.html'))&&offlineShell.some(path=>path.endsWith('/manifest.webmanifest')),'service worker caches the app shell and manifest for offline launch');
   await page.waitForFunction(() => !!window.ppCoreRebuildTestAPI,{timeout:30000}).catch(()=>assert.fail('Core API did not initialize; browser errors: '+errors.join(' | ')));
   const result = await page.evaluate(() => {
@@ -234,8 +234,9 @@ try {
       }
   }
   assert.ok(tier150.renderedPointCount<=4000,'150-tier view caps rendered points for mobile performance');
-  assert.ok(tier150.labelRects.every(box=>box.n%2===1),'only odd-numbered A/C positions receive numeric labels; B/D are empty');
-  assert.ok(tier150.renderedPointNumbers.every(n=>n%2===1),'only odd-numbered A/C positions receive number dots; B/D are skipped');
+  assert.ok(tier150.labelRects.some(box=>box.n%2===0),'even-numbered B/D positions receive numeric labels');
+  assert.ok(tier150.renderedPointNumbers.some(n=>n%2===0),'even-numbered B/D positions receive number dots');
+  assert.deepEqual([...new Set(tier150.renderedPointNumbers.map(n=>(n-1)%4))].sort(),[0,1,2,3],'ordinary number markers are rendered across all four faces');
   // Full million-integer coverage: count/checkpoint must stay exact over repeated worker batches.
   const millionBaseline=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
   await page.locator('#scanBatch').fill('100000'); await page.locator('#scanStart').fill('2'); await page.locator('#scanGo').click();
