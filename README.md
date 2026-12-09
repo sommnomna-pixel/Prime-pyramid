@@ -6,7 +6,7 @@ Calculations run locally in your browser. Prime candidates and modular filters a
 
 **Data note:** browser storage is specific to the site origin. Data saved by a locally opened HTML file does not automatically transfer to GitHub Pages. Export important research results from the old copy before switching.
 
-GitHub Pages deployment will be configured through GitHub Actions.
+GitHub Pages is deployed automatically through GitHub Actions.
 ## Native Mersenne placement
 
 Mersenne values are represented as the actual integers `2^p - 1`, not as exponent-number substitutes. The native Mersenne pin uses `BigInt` to calculate the exact integer, pyramid ring, and within-ring slot. Values that fit the currently generated pyramid use their ordinary node coordinates. Larger values are shown on the same four-face pyramid through a clearly labelled scale lens: their exact ring/slot address is retained while the selected ring is compressed onto the visible outer shell. This avoids claiming that billions of intervening tiers are rendered. The pin can be selected to open a Mersenne detail card showing exponent, decimal digit count, ring address scale, face, and placement mode.
@@ -102,9 +102,7 @@ The verified-prime constellation renderer now calls a shared exact finite enumer
 
 ## Isolated core rebuild preview
 
-The current foundation work is available at [core-rebuild.html](https://sommnomna-pixel.github.io/Prime-pyramid/core-rebuild.html). It is a separate single-file interactive prototype; the existing main application remains untouched while the core is being rebuilt. The prototype currently provides canonical four-face integer assignment, inspectable tier/slot addresses, deterministic primality checks for safe JavaScript integers, monotonic compressed placement beyond the visible tiers, and a sequential start/stop trail. Two-finger input supports combined pinch zoom and pan; one finger rotates and taps inspect a point.
-
-A dedicated Playwright smoke test now covers the prototype itself, including the face/tier/slot map, prime/composite cases, phone-sized layout, trail progression, pause state and runtime errors. Passing these checks is a baseline only: the prototype is not yet the production replacement, and large-scale BigInt addressing, fast exhaustive search, Mersenne-family overlays and full research controls remain in the rebuild roadmap.
+The current interactive rebuild is documented below. The legacy `index.html` remains available for reference, but the actively deployed app and its ongoing development are in `core-rebuild.html`.
 
 
 ## Current interactive core rebuild
@@ -120,7 +118,7 @@ The current GitHub Pages test build is [Prime Pyramid Core](https://sommnomna-pi
 - **Mersenne search:** sieves prime exponents, runs Lucas–Lehmer, and draws the exact `M(p)=2^p−1` candidate-address trail. A gold candidate is LL-confirmed; cyan marks a tested composite candidate.
 - **Exact integer scan:** deterministic primality classification for the supported unsigned 64-bit domain, with exact BigInt checkpoints. A browser regression checks at least one million consecutive integers and compares its prime count to an independent sieve.
 - **BigInt candidate search:** examines odd candidates from an exact decimal starting value. It uses deterministic testing below `2^64` and 32 fixed Miller–Rabin bases above that range. Above `2^64`, a hit is labelled **probable**, not a proof; use independent verification before claiming a prime discovery.
-- **Session discoveries:** verified results are kept in a recent-results panel, can be focused on the pyramid, and have a FactorDB reference check. FactorDB status `U` means not listed there; it does not establish that a prime is the first ever found.
+- **Session prime findings:** proven and probable results are kept in a recent-results panel, can be focused on the pyramid, and have a FactorDB reference check. MR32 results remain probable, not certified. FactorDB status `U` means not listed there; it does not establish that a prime is the first ever found.
 
 ### Install on iPhone / offline use
 
