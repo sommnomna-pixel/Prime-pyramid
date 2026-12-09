@@ -46,8 +46,11 @@ try {
   assert.deepEqual(firstFacePositions[0],{x:0,y:1,z:0},'integer 1 remains the apex on face A');
   const tierGeometry=await page.evaluate(()=>{const api=window.ppCoreRebuildTestAPI;document.getElementById('tiers').value='40';document.getElementById('tiers').dispatchEvent(new Event('input',{bubbles:true}));const rows=[1,5,13,25,41,61].map(n=>{const a=api.address(n),p=api.xyz(a);return{n,row:a.r,slot:a.c,radial:Math.hypot(p.x,p.z)}});return rows});
   assert.ok(tierGeometry.slice(1).every((p,i)=>p.radial>tierGeometry[i].radial),'integer row rings must move monotonically outward from apex; no later row may fold inward');
-  const faceSlotEnds=await page.evaluate(()=>{const api=window.ppCoreRebuildTestAPI;const a=api.address(9),p=api.xyz(a),t=.06+.9*(a.r-1)/Math.max(1,40-2),d=[[0,1],[1,0],[0,-1],[-1,0]][(a.f+1)%4],u=.1;return{a,p,t,d,u}});
-  assert.ok(Math.abs(faceSlotEnds.p.x-faceSlotEnds.d[0]*faceSlotEnds.t*faceSlotEnds.u)<1e-12&&Math.abs(faceSlotEnds.p.z-faceSlotEnds.d[1]*faceSlotEnds.t*faceSlotEnds.u)<1e-12,'outer row slots are inset 10% from both face edges');
+  const faceSlotEnds=await page.evaluate(()=>{const api=window.ppCoreRebuildTestAPI;const a=api.address(9),p=api.xyz(a),t=.06+.9*(a.r-1)/Math.max(1,40-2),d=[[0,1],[1,0],[0,-1],[-1,0]][(a.f+1)%4],u=.9;return{a,p,t,d,u}});
+  assert.ok(Math.abs(faceSlotEnds.p.x-faceSlotEnds.d[0]*faceSlotEnds.t*faceSlotEnds.u)<1e-12&&Math.abs(faceSlotEnds.p.z-faceSlotEnds.d[1]*faceSlotEnds.t*faceSlotEnds.u)<1e-12,'last slot is inset 10% from its outer face edge');
+
+  const insetPair=await page.evaluate(()=>{const api=window.ppCoreRebuildTestAPI;return [5,9].map(n=>{const a=api.address(n),p=api.xyz(a),t=.06+.9*(a.r-1)/Math.max(1,40-2),c=[[0,1],[1,0],[0,-1],[-1,0]][a.f],d=[[0,1],[1,0],[0,-1],[-1,0]][(a.f+1)%4];return{u:a.u,x:p.x,z:p.z,expectedX:(c[0]*(1-(.1+.8*a.u))+d[0]*(.1+.8*a.u))*t,expectedZ:(c[1]*(1-(.1+.8*a.u))+d[1]*(.1+.8*a.u))*t}})});
+  assert.ok(insetPair.every(p=>Math.abs(p.x-p.expectedX)<1e-12&&Math.abs(p.z-p.expectedZ)<1e-12),'first and last row slots are both inset 10% from their respective face edges');
   assert.equal(new Set(firstFacePositions.map(p=>`${p.x},${p.y},${p.z}`)).size,4,'integers 1A, 2B, 3C and 4D must occupy distinct face locations, not overlap at the apex');
   assert.deepEqual(result.tierSlots.slice(0,8),[[0,0],[0,0],[0,0],[0,0],[1,0],[1,0],[1,0],[1,0]]);
   const lowTierLabels=await page.evaluate(()=>{const api=window.ppCoreRebuildTestAPI;document.getElementById('tiers').value='9';document.getElementById('tiers').dispatchEvent(new Event('input',{bubbles:true}));return api.getState()});
