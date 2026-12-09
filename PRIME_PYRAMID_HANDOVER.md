@@ -98,3 +98,6 @@ Create an interactive four-sided geometric prime explorer. Geometry and visual p
 
 
 - Follow-up after deployment: GitHub Pages deployment succeeded for edge-inset commit `6f1c0c7`, but browser regression failed because the test expected the final slot's interpolation parameter to be 0.1. For the last slot the correct inset parameter is 0.9 (10% inward from the opposite edge). Corrected the assertion and added a paired first/last-slot check; geometry itself already applies the symmetric 10% inset. Re-run browser validation.
+
+
+- User requested labels directly under their location points, a slightly smaller font as zoom increases, and numbers further from face edges. Implemented centre-aligned labels directly below each dot (7px gap), smooth font reduction from 10px toward 7px as zoom rises, and symmetric 18% edge inset for both ordinary and BigInt/Mersenne coordinates. Added rendered point coordinates to test state and browser assertions for centred label alignment and zoom font scaling. Updated edge inset regression wording and bumped service-worker cache to v7.
