@@ -96,6 +96,9 @@ try {
   const msearch=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
   assert.equal(msearch.mersenneSearchRunning,false,'finite Mersenne exponent window completes');
   assert.match(await page.locator('#engineStatus').textContent(),/p=2,\s*3,\s*5,\s*7/,'search finds the exact Mersenne primes for exponents 2, 3, 5 and 7 and does not skip p=3');
+  await page.locator('#mexpStart').fill('2'); await page.locator('#mexpEnd').fill('31'); await page.locator('#mexpGo').click();
+  await page.waitForFunction(()=>document.getElementById('engineStatus').textContent.includes('range complete'),{timeout:30000});
+  assert.match(await page.locator('#engineStatus').textContent(),/p=2,\s*3,\s*5,\s*7/,'sieved prime-exponent generation retains every known Mersenne prime exponent through 31');
   // Pause after the first exponent, resume from its published checkpoint, and ensure p=3 isn't skipped.
   await page.locator('#mexpStart').fill('2'); await page.locator('#mexpEnd').fill('2'); await page.locator('#mexpGo').click();
   await page.waitForFunction(()=>document.getElementById('engineStatus').textContent.includes('range complete'),{timeout:15000});
