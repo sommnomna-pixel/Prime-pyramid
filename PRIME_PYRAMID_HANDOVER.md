@@ -66,3 +66,5 @@ Create an interactive four-sided geometric prime explorer. Geometry and visual p
 ## Change log
 
 - 2026-12-10: Created this handover after the two-build continuity error. Verified README identifies `core-rebuild.html` as the active test build and `index.html` as legacy.
+
+- Follow-up: CI exposed that collision suppression reduced tier-32 label count below the existing density expectation. Changed the active prototype to use stride 1 through tier 40, then coarser adaptive strides at higher tiers; collision checks still prevent label rectangles from overlapping. Need validation of this change in the latest workflow.
