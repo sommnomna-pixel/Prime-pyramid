@@ -15,7 +15,7 @@ try {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.goto(`http://127.0.0.1:${server.address().port}/`, { waitUntil: 'load' });
-  await page.waitForFunction(() => !!window.ppCoreRebuildTestAPI);
+  await page.waitForFunction(() => !!window.ppCoreRebuildTestAPI,{timeout:30000}).catch(()=>assert.fail('Core API did not initialize; browser errors: '+errors.join(' | ')));
   const result = await page.evaluate(() => {
     const api = window.ppCoreRebuildTestAPI;
     const faces = Array.from({length:8},(_,i)=>api.address(i+1).f);
