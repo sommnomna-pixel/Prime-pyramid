@@ -4,7 +4,14 @@ import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
 const html = await readFile(new URL('../core-rebuild.html', import.meta.url));
+const serviceWorker = await readFile(new URL('../service-worker.js', import.meta.url));
+const manifest = await readFile(new URL('../manifest.webmanifest', import.meta.url));
+const icon = await readFile(new URL('../icons/prime-pyramid.svg', import.meta.url));
 const server = createServer((req, res) => {
+  const path = new URL(req.url, 'http://localhost').pathname;
+  if(path==='/service-worker.js'){res.writeHead(200,{'content-type':'application/javascript'});return res.end(serviceWorker)}
+  if(path==='/manifest.webmanifest'){res.writeHead(200,{'content-type':'application/manifest+json'});return res.end(manifest)}
+  if(path==='/icons/prime-pyramid.svg'){res.writeHead(200,{'content-type':'image/svg+xml'});return res.end(icon)}
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
   res.end(html);
 });
@@ -15,6 +22,13 @@ try {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.goto(`http://127.0.0.1:${server.address().port}/`, { waitUntil: 'load' });
+  const pwaManifest=await page.evaluate(()=>fetch('./manifest.webmanifest').then(r=>r.json()));
+  assert.equal(pwaManifest.display,'standalone','manifest provides an installable standalone app mode');
+  assert.equal(pwaManifest.start_url,'./core-rebuild.html','manifest launches the tested core program');
+  await page.evaluate(()=>navigator.serviceWorker.register('./service-worker.js'));
+  await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.active,{timeout:20000});
+  const offlineShell=await page.evaluate(()=>caches.open('prime-pyramid-shell-v1').then(async cache=>(await cache.keys()).map(r=>new URL(r.url).pathname)));
+  assert.ok(offlineShell.some(path=>path.endsWith('/core-rebuild.html'))&&offlineShell.some(path=>path.endsWith('/manifest.webmanifest')),'service worker caches the app shell and manifest for offline launch');
   await page.waitForFunction(() => !!window.ppCoreRebuildTestAPI,{timeout:30000}).catch(()=>assert.fail('Core API did not initialize; browser errors: '+errors.join(' | ')));
   const result = await page.evaluate(() => {
     const api = window.ppCoreRebuildTestAPI;
