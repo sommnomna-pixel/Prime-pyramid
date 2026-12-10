@@ -93,3 +93,97 @@ test('combined relationship inspector preserves exact addresses and verified evi
   ok(i.constellations.results.some(x=>x.kind==='twin'&&x.start===29n));
   const j=rel.inspectRelationships(360);eq(j.classification.status,'composite');ok(rel.verifyFactorization(j.factorization));eq(j.neighbors.containingGap,8n);
 });
+
+import * as geo from '../math/overlays-v1.mjs';
+test('canonical track polynomial and periodic masks match direct arithmetic',()=>{
+  let cases=0;
+  for(const kind of ['fixed-slot','right-edge-offset'])for(let face=0;face<4;face++)for(const offset of [0n,1n,5n,100n,(1n<<100n)+3n]){
+    const track={kind,face,offset},pol=geo.trackPolynomial(track);
+    for(const pattern of ['single','twin','triplet026','triplet046','quadruplet']){
+      const profile=geo.modularTrackProfile(track,{moduli:[2n,3n,5n,7n,11n,13n],pattern});
+      for(const p of profile.profiles)for(let rr=0n;rr<p.prime;rr++){
+        const row=offset+((rr-offset%p.prime+p.prime)%p.prime),n=c.trackValue(row,face,offset,kind);
+        eq((pol.a*row+pol.b)*row+pol.c,n);
+        const actual=profile.offsets.filter(d=>(n+d)%p.prime===0n);
+        const block=p.blocked.find(x=>x.residue===rr);
+        eq(Boolean(block),actual.length>0);
+        if(block)eq(block.divisibleOffsets.join(','),actual.join(','));
+        eq(p.allowed.includes(rr),actual.length===0);
+        cases++;
+      }
+    }
+  }
+  eq(cases,8200);
+});
+test('CRT survival rational matches full residue enumeration',()=>{
+  for(const kind of ['fixed-slot','right-edge-offset'])for(let face=0;face<4;face++)for(const pattern of ['single','twin','triplet026','triplet046','quadruplet']){
+    const profile=geo.modularTrackProfile({kind,face,offset:3n},{moduli:[2n,3n,5n,7n],pattern});
+    const {numerator,denominator}=profile.periodicSurvival;eq(denominator,210n);
+    let survivors=0n;
+    for(let r=0n;r<denominator;r++)if(profile.profiles.every(p=>p.allowed.includes(r%p.prime)))survivors++;
+    eq(survivors,numerator);
+  }
+});
+test('residue filters preserve primes, prime equality exceptions and tuple semantics',()=>{
+  for(let n=1n;n<=10000n;n++){
+    const r=geo.residueAssessment(n);
+    if(trial(n))eq(r.status,'survivor');
+    if(r.members[0].status==='excluded-composite'){ok(!trial(n));for(const d of r.members[0].divisors)ok(n>d&&n%d===0n)}
+  }
+  for(const kind of Object.keys(rel.CONSTELLATIONS))for(const tuple of rel.enumerateConstellations(1,10000,kind))eq(geo.residueAssessment(tuple.start,{pattern:kind}).status,'survivor');
+  eq(geo.residueAssessment(1).status,'excluded');
+  for(const p of [2n,3n,5n,7n,11n,13n]){const x=geo.residueAssessment(p);eq(x.status,'survivor');ok(x.members[0].primeEqualityExceptions.includes(p))}
+  eq(geo.residueAssessment(17n*19n).status,'survivor'); // survivor need not be prime
+  rejects(()=>geo.residueAssessment(31,{moduli:[4n]}));rejects(()=>geo.residueAssessment(31,{moduli:[3n,3n]}));rejects(()=>geo.residueAssessment(31,{moduli:[]}));
+});
+test('bounded row and track overlays retain exact addresses and counts',()=>{
+  const full=geo.residueOverlay({firstTier:1,lastTier:44});
+  eq(full.points.length,3960);eq(new Set(full.points.map(x=>String(x.address.n))).size,3960);
+  eq(full.points[0].address.n,1n);eq(full.points.at(-1).address.n,3960n);
+  eq(Object.values(full.counts).reduce((a,b)=>a+b,0),3960);
+  for(const x of full.points){
+    eq(c.integerAtAddress(x.address.row,x.address.face,x.address.slot),x.address.n);
+    if(trial(x.address.n))eq(x.status,'survivor');
+  }
+  const faces=geo.residueOverlay({firstTier:4,lastTier:8,faces:[2]});
+  eq(faces.points.length,30);ok(faces.points.every(x=>x.address.face===2));
+  const firstRow=1n<<100n,track={kind:'right-edge-offset',face:2,offset:3n};
+  const overlay=geo.trackOverlay(track,{firstRow,lastRow:firstRow+127n,pattern:'twin'});
+  eq(overlay.points.length,128);
+  for(const x of overlay.points){eq(x.address.row-x.address.slot,3n);eq(x.address.face,2);eq(x.assessment.n,x.address.n)}
+  rejects(()=>geo.residueOverlay({firstTier:1,lastTier:150}));
+  rejects(()=>geo.residueOverlay({firstTier:1,lastTier:3,faces:[0,0]}));
+  rejects(()=>geo.trackOverlay(track,{firstRow:0n,lastRow:3n}));
+});
+test('relationship graph edges reconstruct valid mathematical identities',()=>{
+  for(let n=1n;n<=1000n;n++){
+    const g=geo.relationshipGraph(n,{trackRadius:2});
+    eq(g.selected,String(n));eq(g.nodes.length,new Set(g.nodes.map(x=>x.id)).size);
+    const nodes=new Map(g.nodes.map(x=>[x.id,x]));
+    for(const node of g.nodes){eq(node.id,String(node.address.n));if(node.classification==='prime')ok(trial(node.address.n))}
+    for(const e of g.edges){
+      eq(e.from,String(n));ok(nodes.has(e.to));ok(e.from!==e.to);
+      const target=BigInt(e.to);
+      if(e.kind==='prime-factor'){ok(trial(target));eq(n%(target**BigInt(e.exponent)),0n)}
+      else if(e.kind==='previous-prime'||e.kind==='next-prime'){ok(trial(target));eq(e.distance,target>n?target-n:n-target);for(let k=(target<n?target:n)+1n;k<(target>n?target:n);k++)ok(!trial(k))}
+      else if(e.kind==='mersenne-exponent')eq((1n<<target)-1n,n);
+      else if(e.kind==='fixed-slot'||e.kind==='right-edge-offset'){
+        const a=c.trackIdentity(n),b=c.trackIdentity(target);
+        eq(a.face,b.face);eq(b.row-a.row,BigInt(e.rowDelta));eq(e.kind==='fixed-slot'?a.fixedSlot:a.rightEdgeOffset,e.kind==='fixed-slot'?b.fixedSlot:b.rightEdgeOffset);
+      }else if(Object.hasOwn(rel.CONSTELLATIONS,e.kind))ok(g.groups.some(x=>x.kind===e.kind&&x.members.includes(e.to)&&x.members.includes(String(n))));
+      else if(e.kind==='unresolved-cofactor')eq(n%target,0n);else throw Error('unknown edge');
+    }
+    for(const tuple of g.groups){const offsets=rel.CONSTELLATIONS[tuple.kind],start=BigInt(tuple.members[0]);eq(tuple.members.join(','),offsets.map(d=>start+d).join(','));ok(tuple.members.every(x=>trial(BigInt(x))))}
+  }
+});
+test('astronomical relationship graph never fabricates proof or coordinates',()=>{
+  const n=(1n<<127n)-1n,g=geo.relationshipGraph(n,{classificationOptions:{allowProbable:true}}),s=geo.sceneData(g);
+  eq(g.nodes.find(x=>x.id===String(n)).classification,'probable');
+  eq(g.limits.factorizationComplete,false);eq(g.limits.previous,'unsupported-domain');
+  ok(!g.edges.some(x=>x.kind==='previous-prime'||x.kind==='next-prime'));
+  ok(g.edges.some(x=>x.kind==='mersenne-exponent'&&x.to==='127'));
+  for(const m of s.markers){eq(m.id,String(m.anchor.address.n));eq(m.anchor.faceFraction.numerator,m.anchor.address.slot);eq(m.anchor.faceFraction.denominator,m.anchor.address.row||1n);eq(c.integerAtAddress(m.anchor.address.row,m.anchor.face,m.anchor.address.slot),m.anchor.address.n)}
+  ok(s.links.every(x=>x.geometry.includes('not a traversed integer path')));
+  const a=geo.overlayAnchor(1);eq(a.faceFraction.numerator,0n);eq(a.faceFraction.denominator,1n);ok(a.firstRow);
+  rejects(()=>geo.relationshipGraph(31,{trackRadius:17}));
+});
