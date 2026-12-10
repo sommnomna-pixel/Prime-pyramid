@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: 22
       - name: Run mathematical and inline-script regression tests
-        run: node --test tests/mersenne-address.test.js
+        run: node --test tests/mersenne-address.test.js tests/canonical-v1.test.mjs
 
   # Legacy production-page smoke is non-blocking during the core rebuild; its mobile canvas resize currently stalls.
   # The replacement core's mobile and interaction checks below are independently required.
