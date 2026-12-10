@@ -1,0 +1,225 @@
+# Prime Pyramid X — master specification, reconciliation audit and implementation checklist
+
+**Audit date:** 2026-12-10. **Audited source:** main at 5ed37275c96ee614b8465cc09a8034db50e6fb71; core-rebuild.html blob 5474ef22f27e200dfcf2b4f414accd1c3398ecb9. Test-only correction 8a3982dd5c9ecbbbc478e55e928f1672ec94d7c3 (not a product fix). This document is the current consolidated product roadmap, not a claim that the backlog is implemented. The original registers remain immutable historical evidence.
+
+## 1. Evidence, scope and development point
+
+- Repository: https://github.com/sommnomna-pixel/Prime-pyramid ; main; active core-rebuild.html; legacy index.html must remain untouched.
+- Direct active preview: https://sommnomna-pixel.github.io/Prime-pyramid/core-rebuild.html ; root URL is legacy. Pages deployment for audited head passed (run 48392337581). Active validation run 48392337430 failed; its mathematical and legacy-browser jobs passed, but the required active browser job failed at tests/core-rebuild-smoke.mjs:50. This was an invalid expected-coordinate assertion omitting the first face corner contribution: for 9A, t=.06, u=.82, x=.0492, z=.0108, not z=0. The test-only patch retains both corner contributions and independently verifies the fixture is the final slot. Full rerun needed; no subsequent tests can be inferred to have passed from the failed run. No new physical iPhone test.
+- Inspected active source, README, handover, active browser regression source and error log, 100-decision register (relevant sections), implementation ledger, 50-subsystem progress matrix, 5 register parts (mechanically checked 5,000 sequential unique IDs), recovered earlier conversations and Build33 function inventory, Build37 audit 001–250, and historical Build19/26/32 module evidence. Older source and reports are not automatically proof of current runtime behavior. Earlier project artifacts may contain additional details; individual 5,000-item code/test trace and every historical conversation are NOT certified.
+- Earlier 250 decisions: historical Build37 audit remains a separate traceability input. D0001–D5000 are later subsystem requirements, not 5,000 independently validated features; the old progress ledger mixed legacy/branch status with present state. Do not use it as an active release certificate. All 50 ranges are carried forward below.
+- User-confirmed native touch rotation fix in handover is historical acceptance, not a fresh result at current SHA. Chromium is not physical iPhone Safari/Brave.
+- No product source changed during this audit. A single incorrect test assertion was repaired; documentation is updated. Do not claim defects fixed or all features shipped.
+
+**Current stage:** foundational interactive rebuild / stabilization (pre-research integration), not completed prime-discovery instrument. Earlier prototypes contained many research modules now absent. Restore with canonical geometry and tests; do not copy old coordinates or silently switch builds.
+
+### Historical sequence and decisions
+1. Nov 27: standalone HTML prime locator, exact search/coordinates, modular fingerprints and relationships; visual rather than brute-force discovery ambition. Earlier segmented sieve, modular shadow, polynomial/track tools, SVG fallback and exports reported in historical discussions.
+2. Build19: continuous four-face wrap, relationship and pattern layers, trail tools; Mersenne actual values mapped on the pyramid. Build26 added path and evolutionary search; Build32 added Frontier Atlas/multiscale and unified shell; Build33 catalogued all controls and common workflow. Build37 audit noted address/provenance/holdout/verification/QA gaps. Later reports describe Mersenne plus nine other families; recover actual family definitions before porting; no unsupported list inferred.
+3. Dec 8 13:53:50 UTC: user chose standalone HTML/HTTP development to avoid repeated GitHub update waits, provide a direct test link. Desired single-file prototype, no ZIP, publish only when needed. Independent HTTP link capability not established in this session; user explicitly reverted to GitHub Pages for now and rejected GitHack/HTMLPreview. Preserve preference, no fabricated preview, no paid hosting.
+4. Dec 8–10: rebuild to address overlapped controls, absent numbers and five-point looping. Two-build confusion discovered; native touch fix, 150-tier performance work, odd-only B/D optimization (later reversed), row/slot geometry correction, opacity, all four faces restored, low-tier missing-label fix, 10% inset later 18%, centered under-dot labels and smaller font on zoom. Latest deployment successful but active CI failed as described above.
+
+## 2. Locked target design
+
+One interactive, futuristic, game-like, low-clutter four-sided prime-discovery instrument with pyramid as dominant display. Low tiers are orientation; astronomical tiers are primary research objective. Geometry proposes hypotheses and directs computational effort; verified mathematics establishes primality. Goal: investigate potentially novel primes and eventually help guide a record-prime search; no guarantee a visual method predicts primes or beats existing search algorithms. Compare against ordinary search baselines.
+
+Canonical address: for positive n, q=floor((n-1)/4), f=(n-1) mod 4 (A=0,B=1,C=2,D=3); zero-based r is unique integer with T_r<=q<T_(r+1), T_r=r(r+1)/2; slot c=q-T_r. Level L=r+1 has L positions per face and cumulative 2L(L+1) integers. Inverse n=4(T_r+c)+f+1. Examples 1A/2B/3C/4D; 5A–12D on level 2; 13A–24D level 3. At level 150, mathematical capacity 45,300; display sampling not checked coverage. 1 is neither prime nor composite; only 2 is an even prime. For p>=2, M(p)=2^p-1 is always 3 mod 4 (face C under the locked mapping). Any apparent cross-face Mersenne result needs correction or a separately labelled exponent/comparison layer. Do not promise actual M values wrap through all faces; ordinary trails and general family paths may wrap.
+- One pure BigInt address engine, one inverse, versioned mapping, numeric fast path only if proven equivalent. Distinct geometry for first level: 1 at apex and 2/3/4 distinguishable anchors per established user-approved prototype. Insets are presentation, not topology.
+- All faces visible, all numbers eligible for display; default low-tier full display. High-tier density management disclosed; prime-only and optional odd/face filters are optional views, not deletions. Use green/teal dark canvas and gold emphasis; not legacy blue UI. Opacity 0–100 default 18; label centered under point 7px, font 10→7px as zoom increases, symmetric 18% edge inset. Maintain visual legibility without silently dropping low-tier numbers.
+- Camera orbit, pinch, two-finger vertical pan, reset, compact controls, return-to-selection / active-scale / trail; independent of selection, search, trail and workers. One consistent status legend, normal numbers and special-family layers separately toggleable.
+- Exact tier/address vs compressed display always distinguishable. Adaptive rolling windows, tier pulses and a continuous meteor/spark trail; when fast or beyond visible extent use scale transitions and active-region highlighting, not cyclic resets or upward zigzags. Never claim sampled navigation checked skipped values.
+- User controls Start/Stop on display. Stop pauses at exact checkpoint; resume no reset. Inspect while running; no camera action stops or changes search. Distinguish exact sequential navigation, exhaustive classification, candidate-filtered search, sampled scale flight and path-guided search.
+
+### Superseded, retained, and deferred
+| Earlier item | Disposition |
+|---|---|
+| 6r² ring capacity and unequal face segments [3r−1,3r−2,3r−1,3r−2] in original 100-decision register items 11–12 | Superseded by triangular rows and cyclic face mapping; old data needs mapping version, not reinterpretation. |
+| Configurable top/apex number/origin (decision 13, old Classic control) | Retain as proposed alternate view/offset only, not change canonical n=1 address; migration/semantics pending. |
+| B/D numbers omitted as optimization | Superseded; all faces restored. Optional filter may be implemented. Residual parity logic is defect, not accepted exception. |
+| 10% edge inset, side offsets, old zoom font behavior | Superseded by 18%, centered below points, reduced font as zoom rises. |
+| Legacy blue build | Reference/rollback only; do not develop there. Green/teal active reference retained. |
+| Separate incompatible Mersenne pyramid/exponent map | Actual value overlay on shared canonical geometry is primary; exponent map only explicitly labelled optional comparison. |
+| Standalone browser preview without GitHub | Preferred, currently blocked by lack of verified independent hosting; Pages fallback explicitly accepted. No GitHack, HTMLPreview or ZIP. |
+| SVG fallback, true WebGL mesh, sound, auto-rotate, specialist controls | Retain as backlog/optional where compatible; no evidence user permanently discarded them. True 3D renderer decision gated by mobile performance; current canvas is projected 3D geometry. |
+| Cloud/background computation | Deferred pending need, permissions, costs; local iPhone-first, no paid services without permission. Browser suspension cannot be promised continuous background work. |
+| All known primes database | Replace impossible complete materialization with finite source-versioned catalogues and queried ranges; authoritative reference checks, no false novelty. |
+| Independent proof / record discovery | Retained ultimate verification goal; never equate local test or missing DB record with first discovery. |
+
+## 3. Current active source reconciliation
+Statuses: C = code present, final active validation open; P = partial, defect or missing material acceptance; R = restore older functionality into active architecture; N = future requirement not evidenced active; S = superseded. Only [x] denotes actually verified specific audit evidence, not release acceptance. Priority P0 blocking, P1 core, P2 research, P3 production. Acceptance conditions in checklist are proposed engineering gates where user did not prescribe numeric thresholds.
+
+| ID | Requirement | Active evidence / status |
+|---|---|---|
+| A01 | Build identity | Confirmed main/source/deployment; handover + README. |
+| A02 | Face cycle, triangular rows, apex/anchors | C; addr/addressBigInt, xyz; latest test passed initial face/radial assertions before faulty inset assertion. Broader inverse tests missing. |
+| A03 | All-face low-tier dots and labels | C; draw loop no parity exclusion; 180 at L9 required by test, latest run did not reach it. |
+| A04 | Centered labels, zoom font, opacity, inset | C/P; draw sets 7px gap, 10→7px, 18% inset/opacity; priorityRects still uses old above-dot geometry and can conflict. |
+| A05 | Tier 150 / adaptive display | P; label stride/grid and dot sampling, target 4,000 points and <8s broad regression; real interaction responsiveness unverified. Sampling n%pointStride may bias face coverage. |
+| A06 | Mobile orbit, pinch, two-finger pan, tap/reset | C/P; native touch and mouse pointer handlers, historical user-confirmed rotation; current iPhone acceptance and dense hit accuracy open. |
+| A07 | Selected integer panel / locate | P; val/kind, exact decimal focus, hidden legacy find; HTML initially says COMPOSITE but show(1) corrects to NEITHER at initialization. Safe-number show() can round unbounded input. BigInt focus leaves small numbers untested even when exact classifier supports them. |
+| A08 | Canonical ordinary and huge plotting | P; xyz vs xyzBigInt different radial laws and first-row offsets. Small M(p) overlays can miss ordinary node; stale Mersenne point arrays after rescale; high-tier pulse uses Euclidean radius instead of tier radius. |
+| A09 | Step trail and safe pause | P; advance/go/halt; ordinary trail path draws odd only and ordinary out-of-range marker excludes B/D; ordinary traversal can project beyond viewport rather than roll; checkpoint and inspected value not fully independent; halt text reports Number trail even in BigInt mode. Boundary transition unsafe at MAX_SAFE_INTEGER. |
+| A10 | Scale Flight | P; doubles exact BigInt addresses, recenter, scale span; sampled, not exhaustive; recomputes prior addresses, no automatic performance budget/long-run proof. |
+| A11 | Prime-only and visual search mode | R; ordinary draw colors by face, not prime status. No ordinary prime-only, shadows/heatmap/path ranking controls. |
+| A12 | Exact integer classification | C/P; deterministic seven-base MR below 2^64 in worker; Number safe classifier; 1 neither after initialization. Worker exact scan should explicitly enforce 64-bit boundary before classifying all values; no new full active run. |
+| A13 | Exhaustive scan | C/P; batches, progress, checkpoint, million-sieve comparison defined; current test not reached. Rerun unreported tail safely; persist range/attempt vs distinct count, reject overlap and manual start change ambiguity. Scan not linked to active visual trail. |
+| A14 | BigInt odd-candidate search | C/P; exact below 2^64; MR32 probable above, bounded batch; distinguish filtered evens, exact checkpoint and record; no arbitrary-size proof engine. |
+| A15 | Mersenne overlay | P; literal 2^p−1 plotted for prime exponents, 80-sample overlay cap, exponent plot cap 20,000, focus cap 100,000; cannot navigate latest known record scale; markers not in ordinary pick list; known/proven/composite/not-tested legend and independent layer controls missing. |
+| A16 | Mersenne search and LL | P; prime-exponent sieve, p=2 special handling, finite search through 100,000, single LL capped 20,000; one worker, one recurrence, progress; no dual-reduction evidence record (legacy has it), no explicit individual LL stop, no persistent queue or frontier. |
+| A17 | Session discoveries and database | P; recent records + FactorDB check, auto-check first 3 opted-by-code hits (disclose before transmission), capped internal list but DOM not pruned, no durable proof/provenance ledger. U not proof new. |
+| A18 | Offline/install | P; manifest/service-worker wiring present; origin-specific storage; current active cache/install regression not reached, offline behavior not physically tested. |
+| A19 | Full inspector relationships, factors/certificates | R; earlier legacy math and relationship modules documented; not in active inspector. |
+| A20 | Prime tracks, columns, diagonal corridor research | R; old Classic/Euler/Path tools and user corridor examples; not in active. |
+| A21 | Evolutionary path search | R; earlier Build26/32 module; not active. |
+| A22 | Frontier Atlas and research notebook | R; earlier Build32/33/37 partial; active scale lens and session list are not equivalent; no JSON/CSV import/export in active. |
+| A23 | Other large-prime families and alignment comparison | R/N; earlier overlays reported, exact family definitions need recovery; active Mersenne only. |
+| A24 | Proof/known catalogue and external jobs | R/N; legacy known 52 snapshot (dated 2026-11-30), dual LL/Pratt/evidence cores reported; active no catalogue, certificate or external job handoff. |
+| A25 | Performance / scheduler / resilience | P; one worker killed when another begins, stopping wrong engine can terminate current one; no independent scheduler, durable jobs, worker error handling or resource cap strategy; synchronous redraw/address formatting work. |
+| A26 | Accessibility, unified simple/advanced UI | P/R; basic canvas label, responsive CSS; keyboard/history/assistive controls from legacy absent active; no final visual/contrast/motion audit. |
+| A27 | Research reproducibility | R/N; Build37 freeze/range partial, no active holdout, provenance, multiple testing, baseline or independent confirmation pipeline. |
+
+## 4. Release-blocking checklist (milestone M0: stable active prototype)
+
+- [x] M0.01 Verify active branch, file, source SHA, deployment and latest run; record exact evidence.
+- [x] M0.02 Locate first CI failure and repair mathematically wrong assertion without deleting the gate. Test-only commit 8a3982d. Await full rerun.
+- [ ] M0.03 Run all current active browser regressions to completion; fix every subsequent failure at root, do not relax tests to obtain green.
+- [ ] M0.04 Unify coordinate generation for Number and BigInt exact-node positions; test all four face seams, low tiers, inverse, first row and huge boundary. Distinguish scale projection.
+- [ ] M0.05 Eliminate old parity exclusions in ordinary trail/out-of-range marker; test contiguous A/B/C/D crossing, all numbers 1–100, all 180 at tier 9 and at tier seams.
+- [ ] M0.06 Preserve explicit 1=neither throughout loading; reject malformed/unsafe numbers, use exact decimal path; test above 2^53 and 2^64 boundary.
+- [ ] M0.07 Separate inspection, camera, pilot checkpoint, search checkpoint and scale state; resume safely, focus/tap/rotate/pinch/zoom/pan while running; prevent old trail/BigInt boundary reset or silent skip.
+- [ ] M0.08 Rolling scale and beyond-base progression; test tier 146–150 and long-running transition with exact n counters, no looping. Recompute all overlay coordinates on scale changes; fix active ring highlighting.
+- [ ] M0.09 Label bounds use actual centered below-dot coordinates; priority/occlusion handling, all low-tier labels, readable high-tier all-face sampling; 18% and opacity endpoints verify.
+- [ ] M0.10 Test mobile touch including one→two→one transitions, touchcancel, pan predominantly Y as requested, canvas scoping, page scroll outside, actual 3D camera pivot and portrait/landscape layout.
+- [ ] M0.11 Add prime/composite/unknown encoding and prime-only toggle as expected basic visual function, never treat face color as prime evidence.
+- [ ] M0.12 Active tier-150 browser regression + long-run profiling. Proposed device target responsive gestures (aim 30fps or more), progressive detail rather than freezing; existing 8s CI threshold is only hang guard, not interactive acceptance.
+- [ ] M0.13 Worker cancel/error/status consistency; isolate or explicitly serialize jobs; correct checkpoint counters, no skipped candidates, tested resume, no silent worker termination.
+- [ ] M0.14 Verify current service-worker manifest/cache and no stale shell; exact deployed SHA and preview, offline launch; physical iPhone 14 Pro Max Safari/Brave acceptance by user. Never mark device-tested based on simulation.
+- [ ] M0.15 Record release evidence and preserve rollback; do not move to integration as if stable until all P0 checks pass.
+
+## 5. Feature implementation plan (M1–M8)
+
+### M1 — Canonical mathematical engine and visual inspector
+- [ ] One pure, versioned integer/address/inverse API shared by renderer, atlas, workers and all families; test round trip, seams, first/last level slots, huge random/boundary values, legacy migration.
+- [ ] Modular arithmetic, wheel-6/30 (including 2,3,5 exceptions), exact sieve/segmented sieve, deterministic MR, arbitrary-precision probable test vs proof, exact symbolic values and robust formatting; port vetted legacy primitives not old address formulas.
+- [ ] Selected integer panel: n, face/level/slot, prime state/method, factorization and unresolved cofactors, gap and neighboring primes, residue classes, modular signature, polynomial/track identity, related Mersenne exponent, copyable details. Cross-highlight relationships only where mathematically justified; hit tests and exact factor reconstruction.
+- [ ] Reconcile quadratic track definitions under new mapping; derive formula rather than port ring convention. Exact track/inverse and row/gap/constellation enumeration tests, twin primes and both triplet patterns.
+- [ ] Ordinary prime-only view, all-numbers view, layer and optional face filter, known-prime dimming, selected relationship overlays, modular shadow/sieve heatmap, search-region glow. Explain every legend/state.
+- [ ] Restore locate, selected-location reset, tier/depth controls, view/camera controls, quick compare; configurable origin only separate view with canonical identity preserved.
+
+### M2 — Geometry, multi-scale, autonomous trail and UI
+- [ ] Single scene for ordinary and special families; projected 3D fallback and evaluate WebGL mesh against iPhone budgets (do not replace stable renderer prematurely). Accurate pick, depth/occlusion, label alignment, camera pivot and smooth interactions.
+- [ ] Compact display controls Start/Stop/speed, selected integer top-left, scale/zoom/opacity, return to active scale and trail, presets, reset; touch/keyboard/accessible status, reduced-motion alternative; optional sound and auto-rotate off by default.
+- [ ] Exact, path-follow, prime-filter, family and sampled-flight modes clearly distinguished. Follow fixed quadratic, prime-rich route, twin/triplet, multitrack/diagonal/hybrid path. Run independently from view; preserve job and selected-path IDs, resume after pause without reset, no upward zigzag or bottom loops.
+- [ ] Smooth meteor/glow/spark, active tier pulse, highlighted region, auto scale out/rolling windows and rate-limited frames when path too fast; exact counters remain visible, no lost checks.
+- [ ] Multiscale individual cells, region tiles, frontier emphasis and adaptive level-of-detail. Zoom in/out changes display only. Distinguish visible vs visited vs tested vs classified coverage. High tier is primary emphasis; scale lens explicitly approximate coordinates, exact address retained.
+- [ ] Simple / Advanced interface, one Explore → Hypothesize → Validate → Record workflow, no duplicate or overlapping controls. Green/teal reference, pyramid dominant. Screenshot/device acceptance.
+
+### M3 — Mersenne and other families
+- [ ] Source-dated, refreshable known Mersenne catalogue; last-known→frontier navigation, true value symbolic address at record-scale without giant decimal/allocations by default; distinguish prime exponent and M(p) primality.
+- [ ] Shared exact-node/scale-lens coordinates, selectable M(p) labels, details (exponent, digits, actual address, mode, proof, known status), independent normal/family layer toggles, multiple pins and cross-family comparison. Composite and unknown candidates remain available; exponent-position overlay separate and labelled.
+- [ ] Continuous prime-exponent frontier queue with individual/batch tests, exact per-exponent checkpoint, optional small-factor sieve, LL for prime p including 2, dual independent reduction cross-check + final residue, proof record; stop/resume, no missing exponents or false classification.
+- [ ] External test-job/log export/import, independent specialist verification and authoritative catalogue/coverage handoff for huge exponents; resource guards, avoid giant text, benchmark on supported devices. No claim local phone handles record-prime LL.
+- [ ] Recover and register actual definitions and source records of earlier nine additional family overlays; reintroduce each via canonical integer/symbolic address and valid family-specific candidate test. Keep family/exponent coordinates separate, compare matched ranges and intersections.
+
+### M4 — Geometric research and diagonal corridors
+- [ ] Restore Prime Path Discovery Lab, modular-shadow lab, Classic/Euler track and residue lab, alignment/column tools as unified workflow. Enumerate vertical, diagonal, straight, quadratic, cubic, modular wrap, hybrid/oscillating and cross-face paths with exact discrete address membership.
+- [ ] Investigate user-marked face C lines 3→139 (reported 6), 3→547 (6), 11→691 (11), 59→859 (15). Treat counts as historical observations pending exact membership and primality verification; do not force them to fit new geometry.
+- [ ] Enumerate all precisely defined diagonal corridors through n=1,000,000 (not one million tiers), all row totals and prime counts/ratios/percentages, exposure counts, per-face comparisons and row/local baseline, range boundaries, collision/intersection handling. Export reproducible results. Validate with independent sieve and direct enumeration.
+- [ ] Compare neighboring columns, same level/track/mod-30, exact offsets, prime gaps, constellations, matched-window alignment, permutation runs. Distinguish exact from near intersection and tolerance. Search mode shadows known/composite regions and highlights candidates without implying proof.
+- [ ] Rank candidate paths by density adjusted for local baseline, sample size, cost and sieve survivorship; preserve formula, membership, parameters and training/test ranges. Evaluate comparable random, wheel/sieve and ordinary prime-search baselines. No uncalibrated 'probability' labels.
+- [ ] Quick/Deep/Wide presets (historical 600/3,000/10,000 paths, resource-dependent), selectable ranked path, compare, forecast candidates, ray family scan, strongest alignment, clear rays, build exploratory score field, blind/out-of-sample test, test individual candidate.
+- [ ] Freeze hypothesis and selection rule before confirmation; disjoint training/holdout gap/fresh domain, reserve exact ranges, guard against overlap/dependence, multiple testing and cherry picking, log null and negative results. Report uncertainty and independent replication.
+
+### M5 — Evolutionary autonomous search / Frontier Atlas
+- [ ] Restore Evolution Lab: reproducible seed, candidate genome/shape, mutations/recombination, generation count, training-only fitness, budget, start/pause/resume/stop; independent holdout only after freeze. Don't optimize on confirmation data.
+- [ ] Evolution selects proposed paths and regions mapped onto same pyramid, shows candidates/paths and progress, ranked hypotheses, no automatic claim of prime/proof. Integrate chosen trail and verification queue.
+- [ ] Typed Atlas exact-address/symbolic records, stable tile IDs and mapping version, individual vs region rendering, exact inclusive ranges, coverage gap prioritization (novelty, structural score, cost, coverage weights), no overlapping-range double counting. Keep rendered/computed/classified coverage separate.
+- [ ] Range reservation, provenance and dependency ledger; frozen-path confirmation, independent validation and integrity test; record visual coverage, locate exact entry, review partial ranges. Check old classic vs Atlas mapping before importing.
+- [ ] Separate durable computation scheduler; queue isolation, job IDs, validated checkpoint state, progress, cancellation, resume/recovery, CPU/memory budgets, page-suspension limits and optional free external compute later only when approved.
+
+### M6 — Evidence, discovery database and notebook
+- [ ] Versioned candidate record (exact/symbolic value, family, mapping, path/seed, tested range, method/version, witness/residue/certificate, time, result, source, independent status, DB check); distinguish unknown, screened composite, probable, locally exact, independently verified, known and novelty unresolved.
+- [ ] Port bounded Pollard-rho factorization and Pratt proof certificate generation/verification within stated limits, exact reconstruction/recursion validation; import external proof format safely; independent audit for stronger claim.
+- [ ] Separate bundled catalogue and local discoveries; FactorDB/GIMPS/reference check source/date/status, consent before data sent, absence not proof of novelty, no automatic global-discovery claim. New prime finding list with focus-to-pyramid and verified records.
+- [ ] Central notebook, history/back-forward, bookmarks, named sessions, comparison pins, results/CSV and versioned full Atlas JSON import/export, external test jobs/logs, manifest/checksum, integrity/schema/migration, reject bad inputs without data loss. Preserve older data via explicit mapping conversion; never execute imported data.
+- [ ] Persistent local storage with quota/recovery, backup and restore test, origin migration local HTML ↔ Pages, no silent truncation. Session panel cap both records and DOM; keep full durable history separate.
+
+### M7 — Reliability, mobile and performance
+- [ ] Unit/property/fuzz tests exact addresses, inverse, Number/BigInt equivalence, all face boundaries, known prime/composite vectors and proof tampering, worker checkpoints, range ledger and migrations. Cross-check with independent algorithm.
+- [ ] Browser E2E for every user control and interaction, no console/runtime errors, worker failure/cancel/unsupported contexts, actual desktop and mobile gestures, layer toggles, overlays, imports, search continuity, offline. Chromium + WebKit + real iPhone Safari and Brave; portrait/landscape.
+- [ ] Measure rendering latency/frame rate, memory, battery/thermal and long-run progression; progressive rendering/caching/LOD, resource guards, no excessive BigInt/decimal conversions or synchronous large work. Profile million-number research; avoid misleading <8s render as responsiveness target.
+- [ ] Accessibility: full keyboard, readable contrast, screen reader labels/announcements, focus order, reduced motion, settings, clear error/recovery, input bounds, privacy/security audit. No network by default except disclosed reference requests.
+- [ ] Test standalone single HTML and Pages separately where available, offline PWA launch/cache refresh, direct runnable versioned links, no root/legacy confusion, origin data migration.
+
+### M8 — Research qualification and release
+- [ ] Reconcile 250 historical decisions and D0001–D5000 individually to code, test, explicit supersession/defer reason or open status; no made-up completion percentage. All historical requirements remain pending until evidence or disposition.
+- [ ] Record per-milestone commit/source blob, tested target, deployment SHA, named tests and results, limitations, actual physical-device acceptance, known issues and rollback.
+- [ ] Demonstrate reproducible held-out search benefit versus baseline at equal compute cost; if no benefit, report negative evidence and revise research strategy. Do not label geometric route prime prediction unless supported.
+- [ ] Demonstrate complete research workflow from visual hypothesis to exact candidate, proof, independent reproduction, catalogue/novelty check and reproducible export.
+- [ ] Only after acceptance call release ready; record-prime search is an ongoing research goal, not a guaranteed software milestone.
+
+## 6. D0001–D5000 subsystem crosswalk (all 50 ranges preserved)
+This is a current active-build mapping by subsystem, not a per-decision completion certification. C/P/R/N defined above. No range is closed. Historical implementation ledger is evidence of earlier work, not proof in core-rebuild.html.
+
+| # / range | Subsystem | Active state | Gate |
+|---|---|---|---|
+| 01 D0001–0100 | Integer identity | P | M0/M1 |
+| 02 D0101–0200 | Ring arithmetic | P | M1 |
+| 03 D0201–0300 | Four-face slots | P | M0/M1 |
+| 04 D0301–0400 | Origin/transforms | P/R | M1/M2 |
+| 05 D0401–0500 | Mersenne values | P | M3 |
+| 06 D0501–0600 | Mersenne catalogue | R | M3 |
+| 07 D0601–0700 | LL proof | P | M3/M6 |
+| 08 D0701–0800 | Primality | P | M1 |
+| 09 D0801–0900 | Factor/cofactor | R | M1/M6 |
+| 10 D0901–1000 | Sieve/filter | P/R | M1 |
+| 11 D1001–1100 | Quadratic tracks | R | M1/M4 |
+| 12 D1101–1200 | Residues | R | M1 |
+| 13 D1201–1300 | Modular sieve visualization | R | M1/M4 |
+| 14 D1301–1400 | Gaps/neighborhoods | R | M1 |
+| 15 D1401–1500 | Constellations/alignments | R | M4 |
+| 16 D1501–1600 | Hypothesis workbench | R | M4/M5 |
+| 17 D1601–1700 | Symbolic computation | P | M1/M3 |
+| 18 D1701–1800 | Large notation | P | M1/M3 |
+| 19 D1801–1900 | Provenance | R | M6 |
+| 20 D1901–2000 | Independent verification | R/N | M6/M8 |
+| 21 D2001–2100 | 3D mesh | N (canvas projection exists) | M2 |
+| 22 D2101–2200 | Rendering | P | M0/M2 |
+| 23 D2201–2300 | Camera/projection | P | M0/M2 |
+| 24 D2301–2400 | Picking | P | M0/M2 |
+| 25 D2401–2500 | Zoom/pan/rotation | P | M0/M2 |
+| 26 D2501–2600 | Mersenne marker/lens | P | M3 |
+| 27 D2601–2700 | Inspector | P/R | M1/M3 |
+| 28 D2701–2800 | Relationship graph | R | M1 |
+| 29 D2801–2900 | Navigation/search | P | M0/M2 |
+| 30 D2901–3000 | History/sessions | R | M6 |
+| 31 D3001–3100 | Workers | P | M0/M5 |
+| 32 D3101–3200 | Scheduler | N | M5 |
+| 33 D3201–3300 | Checkpoints/cancel | P | M0/M5 |
+| 34 D3301–3400 | Performance/memory | P | M0/M7 |
+| 35 D3401–3500 | Cache/incremental | P/R | M7 |
+| 36 D3501–3600 | Compatibility | P | M7 |
+| 37 D3601–3700 | Offline/storage | P/R | M6/M7 |
+| 38 D3701–3800 | Import/export | R | M6 |
+| 39 D3801–3900 | Reference data | R | M3/M6 |
+| 40 D3901–4000 | Schema/migrations | R/N | M6 |
+| 41 D4001–4100 | Accessibility | P/R | M7 |
+| 42 D4101–4200 | Keyboard/pointer | P/R | M0/M7 |
+| 43 D4201–4300 | Mobile/tablet | P | M0/M7 |
+| 44 D4301–4400 | Visual design | P | M2 |
+| 45 D4401–4500 | Error recovery | P | M0/M7 |
+| 46 D4501–4600 | Preferences | P/R | M2/M6 |
+| 47 D4601–4700 | Privacy/security | P | M6/M7 |
+| 48 D4701–4800 | Unit/property testing | P | M0/M7 |
+| 49 D4801–4900 | E2E | P (red at audited head) | M0/M7 |
+| 50 D4901–5000 | Release/governance | P | M8 |
+
+## 7. Development workflow and stop conditions
+On Yes to continuation, read handover then this specification, check live main README/source/head/deployment/CI, inspect exact feature and tests, take the first open prerequisite in M0; make coherent batches, test actual code, report evidence, update checklist and handover. Do not restart from legacy or invent new designs merely because a session changed. For each change record ID, requirement, acceptance criteria, code path, test result, commit, deployed target and unresolved blockers. Do not advance if critical tests fail; document deliberate deferment. Keep active source stable during historical porting; preserve rollback. User approval only where required (cost, external account, publication, data exposure or actual new product decision). Direct preview link each usable release.
+
+## 8. Sources
+- Main audited source and test: https://github.com/sommnomna-pixel/Prime-pyramid/tree/5ed37275c96ee614b8465cc09a8034db50e6fb71
+- Active validation failure: https://github.com/sommnomna-pixel/Prime-pyramid/actions/runs/48392337430
+- Pages deployment: https://github.com/sommnomna-pixel/Prime-pyramid/actions/runs/48392337581
+- Permanent handover, README, docs/100-design-decisions.md, docs/implementation-status.md and docs/decision-register/{README,progress,part-01..05}.md.
+- Historical user conversations (Nov 27–Dec 10), Build33 function inventory/streamlining plan, Build37 decisions 001–250 audit, earlier Build19/26/32 artifacts. Historical source status does not certify active code. Full 250 and 5,000 item trace closure remains M8.
