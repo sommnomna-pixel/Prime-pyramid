@@ -7,6 +7,48 @@ const html = await readFile(new URL('../core-rebuild.html', import.meta.url));
 const serviceWorker = await readFile(new URL('../service-worker.js', import.meta.url));
 const manifest = await readFile(new URL('../manifest.webmanifest', import.meta.url));
 const icon = await readFile(new URL('../icons/prime-pyramid.svg', import.meta.url));
+// Source-level property sweep: all tier and span slider combinations, beyond the
+// two live-browser traces below. Run the actual production geometry functions,
+// not a duplicate formula. This tests model-space depth, not screen projection.
+function auditContinuousLens(source) {
+  const extract = (start, end) => {
+    const a = source.indexOf(start), b = source.indexOf(end, a);
+    assert.ok(a >= 0 && b > a, 'geometry source anchors must exist: ' + start);
+    return source.slice(a, b);
+  };
+  const run = new Function(
+    extract('const FACE_EDGE_INSET', 'function xyz(a)') + '\n' +
+    extract('function isqrtBigInt', '// Off-main-thread integer engine') + `
+    let tier=9,bigScaleActive=false,pilotLens=true,bigScaleAnchor=1n,bigScaleWindow=32;
+    let count=0,transitions=0;
+    function check(n,previous,previousY){
+      const a=addressBigInt(n);
+      bigScaleAnchor=a.row||1n;
+      bigScaleActive=a.row>=BigInt(tier);
+      const point=xyzBigInt(a), prior=xyzBigInt(addressBigInt(previous));
+      if(!Number.isFinite(point.y)||point.y>previousY+1e-12||point.y>prior.y+1e-12)
+        throw Error('Model-space trail reversed: tier '+tier+', span '+bigScaleWindow+', n '+n);
+      count++;
+      return point.y;
+    }
+    for(tier=3;tier<=150;tier++) {
+      for(bigScaleWindow=4;bigScaleWindow<=128;bigScaleWindow+=4) {
+        let n=1n;bigScaleActive=false;
+        let y=xyzBigInt(addressBigInt(n)).y;
+        for(let i=0;i<256;i++){const next=n*2n;y=check(next,n,y);n=next;}
+        n=BigInt(2*tier*(tier+1))-3n;bigScaleActive=false;
+        y=xyzBigInt(addressBigInt(n)).y;
+        for(let i=0;i<12;i++){const next=n+1n;y=check(next,n,y);n=next;transitions++;}
+      }
+    }
+    return {count,transitions};
+    `);
+  return run();
+}
+const lensAudit = auditContinuousLens(html.toString('utf8'));
+assert.deepEqual(lensAudit,{count:1269248,transitions:56832});
+console.log('Continuous tier lens property sweep:', JSON.stringify(lensAudit));
+
 const server = createServer((req, res) => {
   const path = new URL(req.url, 'http://localhost').pathname;
   if(path==='/service-worker.js'){res.writeHead(200,{'content-type':'application/javascript'});return res.end(serviceWorker)}
