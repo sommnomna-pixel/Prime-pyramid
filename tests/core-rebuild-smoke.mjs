@@ -265,6 +265,26 @@ try {
   assert.equal(liveAudit.before,liveAudit.after);assert.equal(liveAudit.selected,'97');assert.equal(liveAudit.running,true);
   await page.waitForFunction(n=>BigInt(window.ppCoreRebuildTestAPI.getState().trailBig)>BigInt(n),liveAudit.after,{timeout:5000});
   assert.equal(await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState().selectedBig),'97');
+  // Real native touch event handlers must preserve the running exact pilot and its checkpoint.
+  const gestureAudit=await page.evaluate(()=>{const api=window.ppCoreRebuildTestAPI,$=id=>document.getElementById(id),cv=$('cv');
+    $('reset').click();const before=api.getState(),rect=cv.getBoundingClientRect();const pt=(id,x,y)=>new Touch({identifier:id,target:cv,clientX:rect.left+x,clientY:rect.top+y,pageX:rect.left+x+scrollX,pageY:rect.top+y+scrollY});
+    const fire=(type,touches,changed)=>!cv.dispatchEvent(new TouchEvent(type,{bubbles:true,cancelable:true,touches,changedTouches:changed}));
+    const p=before.renderedPoints.find(q=>q.n===37);const target=pt(70,p.x,p.y);const tapStart=fire('touchstart',[target],[target]),tapEnd=fire('touchend',[],[target]);const tapped=api.getState();
+    const a=pt(71,100,180),b=pt(71,145,212);const rotateStart=fire('touchstart',[a],[a]),rotateMove=fire('touchmove',[b],[b]);fire('touchend',[],[b]);const rotated=api.getState();
+    const c=pt(72,110,190),d=pt(73,230,190),e=pt(72,80,227),f=pt(73,260,227);const pinchStart=fire('touchstart',[c,d],[c,d]),pinchMove=fire('touchmove',[e,f],[e,f]);fire('touchend',[],[e,f]);const pinched=api.getState();
+    return{before:before.trailBig,after:pinched.trailBig,running:pinched.running,selection:tapped.selectedBig,finalSelection:pinched.selectedBig,rotate:rotated.yaw!==tapped.yaw&&rotated.pitch!==tapped.pitch,pinch:pinched.zoom!==rotated.zoom,pan:pinched.panY!==rotated.panY,prevented:tapStart&&tapEnd&&rotateStart&&rotateMove&&pinchStart&&pinchMove};
+  });
+  assert.equal(gestureAudit.before,gestureAudit.after,'gesture actions cannot mutate pilot checkpoint within the same event turn');
+  assert.equal(gestureAudit.running,true);assert.equal(gestureAudit.selection,'37','tap selects a real rendered node during pilot');assert.equal(gestureAudit.finalSelection,'37');
+  assert.ok(gestureAudit.rotate&&gestureAudit.pinch&&gestureAudit.pan&&gestureAudit.prevented,'native touch rotation, pinch and pan work while pilot runs');
+  await page.waitForFunction(n=>BigInt(window.ppCoreRebuildTestAPI.getState().trailBig)>BigInt(n),gestureAudit.after,{timeout:5000});
+  assert.equal(await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState().selectedBig),'37','tapped selection persists during continuing pilot');
+  // Run an exact scan concurrently with pilot and ensure navigation does not change its input/checkpoint.
+  const concurrent=await page.evaluate(()=>{const api=window.ppCoreRebuildTestAPI,$=id=>document.getElementById(id);$('scanStart').value='100';$('scanBatch').value='100';$('scanGo').click();const before=api.getState();api.focusBig('101',false);const after=api.getState();return {scanBefore:before.scanNext,scanAfter:after.scanNext,trailBefore:before.trailBig,trailAfter:after.trailBig,running:after.running,engineRunning:after.engineRunning}});
+  assert.equal(concurrent.scanBefore,concurrent.scanAfter);assert.equal(concurrent.trailBefore,concurrent.trailAfter);assert.ok(concurrent.running&&concurrent.engineRunning);
+  await page.waitForFunction(n=>{const s=window.ppCoreRebuildTestAPI.getState();return BigInt(s.scanNext)>100n&&BigInt(s.trailBig)>BigInt(n)},concurrent.trailAfter,{timeout:15000});
+  await page.locator('#scanStop').click();
+  assert.equal(await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState().running),true,'pausing scan does not stop navigation');
   await page.locator('#halt').click();
   await page.locator('#reset').click();
   
