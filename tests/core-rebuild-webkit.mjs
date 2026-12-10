@@ -82,6 +82,47 @@ try {
   const landscape=await page.evaluate(()=>({view:document.getElementById('view').getBoundingClientRect().toJSON(),controls:['go','flight','halt','frameTrail'].map(id=>document.getElementById(id).getBoundingClientRect().toJSON()),trail:window.ppCoreRebuildTestAPI.getState().trailBig}));
   assert.equal(landscape.trail,result.stepped.trailBig);
   for(const c of landscape.controls)assert.ok(c.x>=landscape.view.x&&c.right<=landscape.view.right&&c.bottom<=landscape.view.bottom);
+  await page.setViewportSize({width:430,height:932});
+
+  // Dispatch taps at actual rendered ordinary, label, high-tier and summary targets.
+  await page.reload();
+  await page.waitForFunction(()=>!!window.ppCoreRebuildTestAPI);
+  const selectionAudit=await page.evaluate(()=>{
+    const api=window.ppCoreRebuildTestAPI,$=id=>document.getElementById(id),cv=$('cv');
+    const tap=(p,jitter=0)=>{
+      const r=cv.getBoundingClientRect(),point=(x,y)=>({identifier:1,clientX:r.left+x,clientY:r.top+y});
+      const a=point(p.x,p.y),b=point(p.x+jitter,p.y+jitter);
+      const fire=(type,touches,changedTouches=touches)=>{const e=new Event(type,{bubbles:true,cancelable:true});Object.defineProperties(e,{touches:{value:touches},changedTouches:{value:changedTouches}});cv.dispatchEvent(e)};
+      fire('touchstart',[a]);if(jitter)fire('touchmove',[b]);fire('touchend',[],[b]);
+      return api.getState().selectedBig;
+    };
+    const s=api.getState(),dot=s.renderedPoints.find(q=>q.n===37),camera=[s.yaw,s.pitch,s.panX,s.panY];
+    const ordinary=tap(dot,3),after=api.getState();
+    const label=after.labelRects.find(b=>{const x=b.x+b.w/2,y=b.y+b.h/2;
+      return b.n!==37&&x>0&&y>0&&x<cv.clientWidth&&y<cv.clientHeight&&
+      after.renderedPoints.every(q=>Math.hypot(q.x-x,q.y-y)>=6)&&
+      after.labelRects.filter(q=>x>=q.x&&x<=q.x+q.w&&y>=q.y&&y<=q.y+q.h).length===1});
+    const labelled=label?tap({x:label.x+label.w/2,y:label.y+label.h/2}):null;
+    api.focusBig('1',false);$('pilotSeed').click();
+    for(let i=0;i<180;i++){$('flight').click();$('halt').click()}
+    const flight=api.getState(),sample=flight.flightMarks.find(q=>q.n!==flight.trailBig&&Math.hypot(q.x-flight.baseHit.x,q.y-flight.baseHit.y)>24&&!(q.x>=flight.baseHit.rect.x&&q.x<=flight.baseHit.rect.x+flight.baseHit.rect.w&&q.y>=flight.baseHit.rect.y&&q.y<=flight.baseHit.rect.y+flight.baseHit.rect.h)&&flight.overlayHits.every(o=>o.kind==='flight'||Math.hypot(q.x-o.x,q.y-o.y)>6));
+    const sampled=sample?tap(sample):null,inspected=api.getState();
+    const base=tap(inspected.baseHit),expanded=api.getState();
+    return {ordinary,camera,afterCamera:[after.yaw,after.pitch,after.panX,after.panY],label:label?.n??null,labelled,sample:sample?.n??null,sampled,checkpoint:flight.trailBig,inspectedCheckpoint:inspected.trailBig,history:flight.bigTrailValueCount,base,expandedCheckpoint:expanded.trailBig,expandedHistory:expanded.bigTrailValueCount,aggregated:expanded.baseAggregated,baseLabels:expanded.labelCount};
+  });
+  assert.equal(selectionAudit.ordinary,'37','small finger jitter must still select the exact ordinary dot');
+  assert.deepEqual(selectionAudit.afterCamera,selectionAudit.camera,'tap must not move camera');
+  assert.notEqual(selectionAudit.label,null,'visible non-overlapping number label exists');
+  assert.equal(selectionAudit.labelled,String(selectionAudit.label),'tap a printed number, not just its dot');
+  assert.notEqual(selectionAudit.sample,null,'a historical sample is visible');
+  assert.equal(selectionAudit.sampled,selectionAudit.sample,'historical exact BigInt sample must be selectable');
+  assert.equal(selectionAudit.inspectedCheckpoint,selectionAudit.checkpoint);
+  assert.equal(selectionAudit.base,'1','compressed summary opens base integers');
+  assert.equal(selectionAudit.aggregated,false);
+  assert.equal(selectionAudit.baseLabels,180);
+  assert.equal(selectionAudit.expandedCheckpoint,selectionAudit.checkpoint);
+  assert.equal(selectionAudit.expandedHistory,selectionAudit.history);
+
   assert.deepEqual(errors,[]);
   console.log('WebKit compatibility passed: 180 doublings, compressed base, spacing, synthetic gestures, recenter, resume and layout.');
 } finally {

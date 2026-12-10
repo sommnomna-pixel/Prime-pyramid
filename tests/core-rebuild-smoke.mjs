@@ -69,7 +69,7 @@ try {
   assert.equal(pwaManifest.start_url,'./core-rebuild.html','manifest launches the tested core program');
   await page.evaluate(()=>navigator.serviceWorker.register('./service-worker.js'));
   await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.active,{timeout:20000});
-  const offlineShell=await page.evaluate(()=>caches.open('prime-pyramid-shell-v13-flight-lod').then(async cache=>(await cache.keys()).map(r=>new URL(r.url).pathname)));
+  const offlineShell=await page.evaluate(()=>caches.open('prime-pyramid-shell-v14-selectable-overlays').then(async cache=>(await cache.keys()).map(r=>new URL(r.url).pathname)));
   assert.ok(offlineShell.some(path=>path.endsWith('/core-rebuild.html'))&&offlineShell.some(path=>path.endsWith('/manifest.webmanifest')),'service worker caches the app shell and manifest for offline launch');
   await page.waitForFunction(() => !!window.ppCoreRebuildTestAPI,{timeout:30000}).catch(()=>assert.fail('Core API did not initialize; browser errors: '+errors.join(' | ')));
   const result = await page.evaluate(() => {
@@ -422,6 +422,46 @@ try {
   assert.equal(flightPresentation.after.zoom,1);
   assert.equal(flightPresentation.after.panX,0);assert.equal(flightPresentation.after.panY,0);
   assert.ok(flightPresentation.returnVisible);
+
+  // Dispatch taps at actual rendered ordinary, label, high-tier and summary targets.
+  await page.reload();
+  await page.waitForFunction(()=>!!window.ppCoreRebuildTestAPI);
+  const selectionAudit=await page.evaluate(()=>{
+    const api=window.ppCoreRebuildTestAPI,$=id=>document.getElementById(id),cv=$('cv');
+    const tap=(p,jitter=0)=>{
+      const r=cv.getBoundingClientRect(),point=(x,y)=>({identifier:1,clientX:r.left+x,clientY:r.top+y});
+      const a=point(p.x,p.y),b=point(p.x+jitter,p.y+jitter);
+      const fire=(type,touches,changedTouches=touches)=>{const e=new Event(type,{bubbles:true,cancelable:true});Object.defineProperties(e,{touches:{value:touches},changedTouches:{value:changedTouches}});cv.dispatchEvent(e)};
+      fire('touchstart',[a]);if(jitter)fire('touchmove',[b]);fire('touchend',[],[b]);
+      return api.getState().selectedBig;
+    };
+    const s=api.getState(),dot=s.renderedPoints.find(q=>q.n===37),camera=[s.yaw,s.pitch,s.panX,s.panY];
+    const ordinary=tap(dot,3),after=api.getState();
+    const label=after.labelRects.find(b=>{const x=b.x+b.w/2,y=b.y+b.h/2;
+      return b.n!==37&&x>0&&y>0&&x<cv.clientWidth&&y<cv.clientHeight&&
+      after.renderedPoints.every(q=>Math.hypot(q.x-x,q.y-y)>=6)&&
+      after.labelRects.filter(q=>x>=q.x&&x<=q.x+q.w&&y>=q.y&&y<=q.y+q.h).length===1});
+    const labelled=label?tap({x:label.x+label.w/2,y:label.y+label.h/2}):null;
+    api.focusBig('1',false);$('pilotSeed').click();
+    for(let i=0;i<180;i++){$('flight').click();$('halt').click()}
+    const flight=api.getState(),sample=flight.flightMarks.find(q=>q.n!==flight.trailBig&&Math.hypot(q.x-flight.baseHit.x,q.y-flight.baseHit.y)>24&&!(q.x>=flight.baseHit.rect.x&&q.x<=flight.baseHit.rect.x+flight.baseHit.rect.w&&q.y>=flight.baseHit.rect.y&&q.y<=flight.baseHit.rect.y+flight.baseHit.rect.h)&&flight.overlayHits.every(o=>o.kind==='flight'||Math.hypot(q.x-o.x,q.y-o.y)>6));
+    const sampled=sample?tap(sample):null,inspected=api.getState();
+    const base=tap(inspected.baseHit),expanded=api.getState();
+    return {ordinary,camera,afterCamera:[after.yaw,after.pitch,after.panX,after.panY],label:label?.n??null,labelled,sample:sample?.n??null,sampled,checkpoint:flight.trailBig,inspectedCheckpoint:inspected.trailBig,history:flight.bigTrailValueCount,base,expandedCheckpoint:expanded.trailBig,expandedHistory:expanded.bigTrailValueCount,aggregated:expanded.baseAggregated,baseLabels:expanded.labelCount};
+  });
+  assert.equal(selectionAudit.ordinary,'37','small finger jitter must still select the exact ordinary dot');
+  assert.deepEqual(selectionAudit.afterCamera,selectionAudit.camera,'tap must not move camera');
+  assert.notEqual(selectionAudit.label,null,'visible non-overlapping number label exists');
+  assert.equal(selectionAudit.labelled,String(selectionAudit.label),'tap a printed number, not just its dot');
+  assert.notEqual(selectionAudit.sample,null,'a historical sample is visible');
+  assert.equal(selectionAudit.sampled,selectionAudit.sample,'historical exact BigInt sample must be selectable');
+  assert.equal(selectionAudit.inspectedCheckpoint,selectionAudit.checkpoint);
+  assert.equal(selectionAudit.base,'1','compressed summary opens base integers');
+  assert.equal(selectionAudit.aggregated,false);
+  assert.equal(selectionAudit.baseLabels,180);
+  assert.equal(selectionAudit.expandedCheckpoint,selectionAudit.checkpoint);
+  assert.equal(selectionAudit.expandedHistory,selectionAudit.history);
+
   // Measure the real renderer while the pilot crosses seams and trims its bounded history.
   await page.reload();
   const endurance=await page.evaluate(()=>{
