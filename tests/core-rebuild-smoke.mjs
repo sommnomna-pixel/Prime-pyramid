@@ -27,7 +27,7 @@ try {
   assert.equal(pwaManifest.start_url,'./core-rebuild.html','manifest launches the tested core program');
   await page.evaluate(()=>navigator.serviceWorker.register('./service-worker.js'));
   await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.active,{timeout:20000});
-  const offlineShell=await page.evaluate(()=>caches.open('prime-pyramid-shell-v8-screen-space-labels').then(async cache=>(await cache.keys()).map(r=>new URL(r.url).pathname)));
+  const offlineShell=await page.evaluate(()=>caches.open('prime-pyramid-shell-v9-canonical-geometry').then(async cache=>(await cache.keys()).map(r=>new URL(r.url).pathname)));
   assert.ok(offlineShell.some(path=>path.endsWith('/core-rebuild.html'))&&offlineShell.some(path=>path.endsWith('/manifest.webmanifest')),'service worker caches the app shell and manifest for offline launch');
   await page.waitForFunction(() => !!window.ppCoreRebuildTestAPI,{timeout:30000}).catch(()=>assert.fail('Core API did not initialize; browser errors: '+errors.join(' | ')));
   const result = await page.evaluate(() => {
@@ -57,6 +57,17 @@ try {
   const lowTierLabels=await page.evaluate(()=>{const api=window.ppCoreRebuildTestAPI;document.getElementById('tiers').value='9';document.getElementById('tiers').dispatchEvent(new Event('input',{bubbles:true}));return api.getState()});
   assert.equal(lowTierLabels.labelCount,180,'all 180 integer labels must be visible at nine tiers, with none suppressed by label collision filtering');
   assert.equal(lowTierLabels.renderedPointCount,180,'all 180 integer markers must be visible at nine tiers');
+  assert.deepEqual([...lowTierLabels.renderedPointNumbers].sort((a,b)=>a-b),Array.from({length:180},(_,i)=>i+1),'every exact address 1–180 is drawn, not just an equal marker count');
+  const geometryAudit=await page.evaluate(()=>{const api=window.ppCoreRebuildTestAPI,slider=document.getElementById('tiers');let checked=0;
+    const check=(n,compareNumber=true)=>{const a=api.addressBigInt(n);if(api.integerAtAddress(a.row,a.face,a.slot)!==n)return 'inverse '+n;if(compareNumber){const b=api.address(Number(n)),p=api.xyz(b),q=api.xyzBigInt(a);if(b.f!==a.face||BigInt(b.r)!==a.row||BigInt(b.c)!==a.slot)return 'address '+n;if(Object.keys(p).some(k=>p[k]!==q[k]))return 'coordinate '+n;}checked++;return null};
+    for(const level of [9,150]){slider.value=String(level);slider.dispatchEvent(new Event('input',{bubbles:true}));const max=2*level*(level+1);for(let n=1;n<=max+4;n++){const error=check(BigInt(n));if(error)return {checked,error}}}
+    for(const n of [(1n<<53n)-1n,1n<<53n,(1n<<64n)-1n,1n<<64n,(1n<<1279n)-1n]){const error=check(n,n<=9007199254740991n);if(error)return {checked,error};const p=api.xyzBigInt(api.addressBigInt(n));if(!Object.values(p).every(Number.isFinite))return {checked,error:'nonfinite '+n};}
+    const row=1n<<512n;for(const f of [0,1,2,3])for(const slot of [0n,row/2n,row]){const n=api.integerAtAddress(row,f,slot),a=api.addressBigInt(n);if(a.row!==row||a.face!==f||a.slot!==slot)return {checked,error:'huge seam'};checked++}
+    slider.value='9';slider.dispatchEvent(new Event('input',{bubbles:true}));return {checked,error:null};});
+  assert.equal(geometryAudit.error,null,'exact Number/BigInt placement and canonical inverse: '+geometryAudit.error);
+  assert.ok(geometryAudit.checked>=45500,'all rendered addresses, row/face seams, and huge boundaries checked');
+  console.log('Canonical address/coordinate checks:',geometryAudit.checked);
+
 
   const labelPlacement=await page.evaluate(()=>{const api=window.ppCoreRebuildTestAPI;document.getElementById('tiers').value='9';document.getElementById('tiers').dispatchEvent(new Event('input',{bubbles:true}));const state=api.getState(),point=state.renderedPoints.find(p=>p.n===5),box=state.labelRects.find(q=>q.n===5),fontAtOne=state.labelFontSize;document.getElementById('zoom').value='3';document.getElementById('zoom').dispatchEvent(new Event('input',{bubbles:true}));return{point,box,fontAtOne,fontAtThree:api.getState().labelFontSize}});
   assert.ok(Math.abs((labelPlacement.box.x+labelPlacement.box.w/2)-labelPlacement.point.x)<2&&labelPlacement.box.y>labelPlacement.point.y,'each number label is centred directly below its corresponding point');
@@ -124,10 +135,17 @@ try {
   const started=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
   assert.equal(started.running,true);
   assert.ok(started.trail>=4,'trail increments integer-by-integer');
-  await page.locator('#halt').click();
-  const stopped=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
+  const ordinaryPause=await page.evaluate(()=>{const api=window.ppCoreRebuildTestAPI,before=api.getState();document.getElementById('halt').click();return {before,after:api.getState()}});
+  const stopped=ordinaryPause.after;
   assert.equal(stopped.running,false,'stop pauses without resetting the trail');
-  assert.equal(stopped.trail,started.trail,'stop preserves current trail integer');
+  assert.equal(stopped.trail,ordinaryPause.before.trail,'stop preserves current trail integer at the actual stop event');
+  await page.waitForTimeout(180);
+  assert.equal(await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState().trail),stopped.trail,'ordinary trail stays frozen after stop');
+  const seam=await page.evaluate(()=>{const api=window.ppCoreRebuildTestAPI;api.inspect(180);const steps=[];for(let i=0;i<4;i++){document.getElementById('go').click();document.getElementById('halt').click();const s=api.getState();steps.push({n:s.trail,face:api.address(s.trail).f,drawn:s.drawnOrdinaryTrail,markers:s.drawnOutsideMarkers,point:s.renderedPoints.find(p=>p.n===s.trail)});}return steps});
+  assert.deepEqual(seam.map(x=>x.n),[181,182,183,184],'ordinary pilot crosses the visible-tier seam without skipping B or D');
+  assert.deepEqual(seam.map(x=>x.face),[0,1,2,3],'ordinary pilot wraps through all four faces');
+  for(const x of seam){assert.ok(x.markers.includes(x.n)&&x.point&&Number.isFinite(x.point.x)&&Number.isFinite(x.point.y),'out-of-tier marker is rendered on every face');assert.deepEqual(x.drawn,Array.from({length:61},(_,i)=>x.n-60+i),'drawn path includes every sequential address, including evens');}
+
   await page.locator('summary').filter({hasText:'Prime engine & Mersenne overlay'}).click();
   await page.locator('#scanBatch').fill('1000');
   await page.locator('#scanStart').fill('2');
@@ -149,6 +167,8 @@ try {
   await page.locator('#plotMersenne').click();
   const overlayState=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
   assert.ok(overlayState.mersenneCount>=1&&overlayState.mersenneCount<=11,'overlay samples prime exponents only');
+  const overlayAudit=await page.evaluate(()=>{const api=window.ppCoreRebuildTestAPI,slider=document.getElementById('tiers');const check=()=>api.getState().mersenneGeometry.every(m=>{const n=(1n<<BigInt(m.p))-1n,q=api.xyzBigInt(api.addressBigInt(n));return Object.keys(q).every(k=>m.point[k]===q[k])});const initial=check();slider.value='16';slider.dispatchEvent(new Event('input',{bubbles:true}));const changed=check();slider.value='9';slider.dispatchEvent(new Event('input',{bubbles:true}));const small=api.getState().mersenneGeometry.find(m=>m.p===2);const ordinary=api.xyz(api.address(3));return {initial,changed,restored:check(),exact:small&&Object.keys(ordinary).every(k=>small.point[k]===ordinary[k])};});
+  assert.deepEqual(overlayAudit,{initial:true,changed:true,restored:true,exact:true},'Mersenne overlay is recomputed at tier changes and M(2) sits on integer 3');
   await page.locator('#mexpStart').fill('2');
   await page.locator('#mexpEnd').fill('7');
   await page.locator('#mexpGo').click();
@@ -200,14 +220,15 @@ try {
   const bigRun=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
   assert.equal(bigRun.selectedBig,bigRun.trailBig,'high-tier autopilot selection and exact trail counter remain synchronized');
   assert.ok(bigRun.bigTrailLength>=2,'high-tier autopilot draws a continuous trail segment');
-  await page.locator('#halt').click();
-  const bigStopped=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
+  const bigPause=await page.evaluate(()=>{const api=window.ppCoreRebuildTestAPI,before=api.getState();document.getElementById('halt').click();return {before,after:api.getState()}});
+  const bigStopped=bigPause.after;
   assert.equal(bigStopped.running,false,'high-tier trail pauses without resetting the BigInt checkpoint');
-  assert.equal(bigStopped.trailBig,bigRun.trailBig,'pause preserves exact high-tier integer');
+  assert.equal(bigStopped.trailBig,bigPause.before.trailBig,'pause preserves exact high-tier integer at actual stop event');
+  await page.waitForTimeout(180);
+  assert.equal(await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState().trailBig),bigStopped.trailBig,'high-tier checkpoint stays frozen after stop');
   await page.locator('#go').click();
-  const tapCheckpoint=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState().trailBig);
-  await page.evaluate(()=>window.ppCoreRebuildTestAPI.inspect(7));
-  const inspectedPilot=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
+  const inspection=await page.evaluate(()=>{const api=window.ppCoreRebuildTestAPI,before=api.getState().trailBig;api.inspect(7);return {before,after:api.getState()}});
+  const tapCheckpoint=inspection.before,inspectedPilot=inspection.after;
   assert.equal(inspectedPilot.trailBig,tapCheckpoint,'inspecting an ordinary integer must not reset the high-tier pilot checkpoint');
   assert.equal(inspectedPilot.bigFlight,false,'inspection must not switch the current exact step mode');
   await page.waitForFunction(n=>BigInt(window.ppCoreRebuildTestAPI.getState().trailBig)>BigInt(n),tapCheckpoint,{timeout:5000});
