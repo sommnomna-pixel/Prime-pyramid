@@ -27,7 +27,7 @@ try {
   assert.equal(pwaManifest.start_url,'./core-rebuild.html','manifest launches the tested core program');
   await page.evaluate(()=>navigator.serviceWorker.register('./service-worker.js'));
   await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.active,{timeout:20000});
-  const offlineShell=await page.evaluate(()=>caches.open('prime-pyramid-shell-v7-centered-labels').then(async cache=>(await cache.keys()).map(r=>new URL(r.url).pathname)));
+  const offlineShell=await page.evaluate(()=>caches.open('prime-pyramid-shell-v8-screen-space-labels').then(async cache=>(await cache.keys()).map(r=>new URL(r.url).pathname)));
   assert.ok(offlineShell.some(path=>path.endsWith('/core-rebuild.html'))&&offlineShell.some(path=>path.endsWith('/manifest.webmanifest')),'service worker caches the app shell and manifest for offline launch');
   await page.waitForFunction(() => !!window.ppCoreRebuildTestAPI,{timeout:30000}).catch(()=>assert.fail('Core API did not initialize; browser errors: '+errors.join(' | ')));
   const result = await page.evaluate(() => {
@@ -224,7 +224,13 @@ try {
   await page.locator('#tiers').evaluate(e=>{e.value='32';e.dispatchEvent(new Event('input',{bubbles:true}))});
   await page.locator('#zoom').evaluate(e=>{e.value='1';e.dispatchEvent(new Event('input',{bubbles:true}))});
   const tierLabels=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState().labelCount);
-  assert.ok(tierLabels>100,'tier 32 remains labelled with adaptive density instead of disappearing into unlabeled dots');
+  assert.ok(tierLabels>100,'tier 32 remains labelled with adaptive density instead of disappearing into unlabeled dots: '+tierLabels);
+  // Independently check the default camera, not only the camera left by high-tier flight.
+  await page.locator('#reset').click();
+  const tier32Default=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
+  assert.ok(tier32Default.visibleLabelCount>100,'tier 32 default camera has >100 labels entirely inside the canvas: '+tier32Default.visibleLabelCount);
+  for(const box of tier32Default.labelRects){const point=tier32Default.renderedPoints.find(p=>p.n===box.n);assert.ok(point&&Math.abs(box.x+box.w/2-point.x)<1e-9&&box.y===point.y+7,'every packed label is centered below its own rendered point');}
+  console.log('Tier 32 labels:',tierLabels,'default visible:',tier32Default.visibleLabelCount);
   const tier150Measure=await page.evaluate(()=>{
     const slider=document.getElementById('tiers'),start=performance.now();
     slider.value='150';slider.dispatchEvent(new Event('input',{bubbles:true}));
@@ -232,7 +238,9 @@ try {
   });
   const tier150=tier150Measure.state;
   assert.equal(tier150.tier,150,'exploration tier control reaches the requested 150-row ceiling');
-  assert.ok(tier150.labelCount>100,'150-tier view retains adaptive numeric labels');
+  assert.ok(tier150.labelCount>100,'150-tier view retains adaptive numeric labels: '+tier150.labelCount);
+  assert.ok(tier150.visibleLabelCount>100,'tier 150 default camera retains >100 on-canvas labels: '+tier150.visibleLabelCount);
+  console.log('Tier 150 labels:',tier150.labelCount,'visible:',tier150.visibleLabelCount,'markers:',tier150.renderedPointCount,'render ms:',tier150Measure.elapsed.toFixed(1));
   assert.ok(tier150Measure.elapsed<8000,`tier-150 synchronous render completes within 8 seconds (actual ${tier150Measure.elapsed.toFixed(1)}ms)`);
   // Verify non-overlap efficiently with the same coarse spatial partition, rather than O(n²) pair comparisons.
   const occupied=new Map(),cellW=64,cellH=16;
