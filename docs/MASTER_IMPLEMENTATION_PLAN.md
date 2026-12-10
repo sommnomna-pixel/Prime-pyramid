@@ -272,3 +272,8 @@ On Yes to continuation, read handover then this specification, check live main R
 ### M0.14 device follow-up — high-tier trail reversal
 
 The iPhone report showed nine display tiers and 2^45, consistent with sampled Scale Flight. The browser regression reproduced a backwards jump in model height at 128 → 256. The former lens centered the new row independently of the base geometry. The following lens now compresses all layers together and tracks the frontier continuously. Manual high-tier focus keeps its centered placement. The test checks model height across frames and compares consecutive addresses within the same frame, through 46 doublings at nine tiers and the 45300 → 45301 crossing at 150 tiers. Camera perspective can still move a point vertically on screen as it wraps around a face. Release source blob e6703de720863611362ea7e9c7f3c0990e96d4fb, shell V12. M0.14 and M0.15 remain open for physical retest. Recheck the reported nine-tier flight from 1 before the remaining Safari/Brave acceptance checks.
+
+
+### M0.14 additional regression evidence
+
+Test-only commit `b4db655863bd2d6a4cf5b1c055379d821605eba3` adds a property sweep using the actual V12 production geometry functions. Independently executed 1,269,248 model-space progression checks across all 148 visible-tier settings and 32 scale-span settings: 256 sampled doublings and 12 sequential seam steps per combination. Zero backwards depth transitions or non-finite heights detected. No product-source change; CI for the added test not yet confirmed. Existing Chromium validation 48531493720 passed. M0.14/M0.15 remain open pending real iPhone Safari/Brave acceptance, including the nine-tier flight retest. This is not a guarantee of screen-space monotonicity under camera perspective.
