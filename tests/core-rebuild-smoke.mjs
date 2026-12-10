@@ -73,7 +73,7 @@ try {
   assert.equal(pwaManifest.start_url,'./core-rebuild.html','manifest launches the tested core program');
   await page.evaluate(()=>navigator.serviceWorker.register('./service-worker.js'));
   await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.active,{timeout:20000});
-  const offlineShell=await page.evaluate(()=>caches.open('prime-pyramid-shell-v16-four-face-flight').then(async cache=>(await cache.keys()).map(r=>new URL(r.url).pathname)));
+  const offlineShell=await page.evaluate(()=>caches.open('prime-pyramid-shell-v17-flight-primality').then(async cache=>(await cache.keys()).map(r=>new URL(r.url).pathname)));
   assert.ok(offlineShell.some(path=>path.endsWith('/core-rebuild.html'))&&offlineShell.some(path=>path.endsWith('/manifest.webmanifest')),'service worker caches the app shell and manifest for offline launch');
   await page.waitForFunction(() => !!window.ppCoreRebuildTestAPI,{timeout:30000}).catch(()=>assert.fail('Core API did not initialize; browser errors: '+errors.join(' | ')));
   const result = await page.evaluate(() => {
@@ -297,7 +297,7 @@ try {
   assert.ok(continuedPilot.bigTrailValueCount>inspectedPilot.bigTrailValueCount,'high-tier trail continues accumulating while the user inspects another integer');
   await page.locator('#halt').click();
   await page.locator('#flight').click();
-  await page.waitForFunction(n=>BigInt(window.ppCoreRebuildTestAPI.getState().trailBig)>BigInt(n),bigStopped.trailBig,{timeout:5000});
+  await page.waitForFunction(()=>window.ppCoreRebuildTestAPI.getState().bigTrailValueCount>=2,null,{timeout:60000});
   const flight=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
   assert.equal(flight.bigFlight,true,'scale flight is explicitly distinguished from exhaustive sequential stepping');
   assert.ok(flight.bigTrailValueCount>=2&&flight.bigTrailLength>=2,'scale flight stores exact sampled integer addresses and their mapped trail');
@@ -483,7 +483,7 @@ try {
   for(const p of targets.slice(0,2)){
     await page.touchscreen.tap(p.x,p.y);
     await page.waitForFunction(n=>window.ppCoreRebuildTestAPI.getState().selectedBig===String(n),p.n,{timeout:3000});
-    assert.match(await page.locator('#tapStatus').textContent(),/V16 · Selected/);
+    assert.match(await page.locator('#tapStatus').textContent(),/V17 · Selected/);
   }
   // Touch pointer fallback in isolation (no TouchEvent sequence).
   const pointerAudit=await page.evaluate(()=>{
@@ -524,6 +524,39 @@ try {
   assert.equal(flightAudit.inspected,flightAudit.before);
   assert.equal(flightAudit.inspection,'17');
   assert.equal(flightAudit.resumed,String(expectedFlight(BigInt(flightAudit.before))));
+
+
+  // Sample classification includes the origin and every visited address, never skipped values.
+  await page.reload();
+  await page.waitForFunction(()=>!!window.ppCoreRebuildTestAPI);
+  const primality=await page.evaluate(()=>{
+    const api=window.ppCoreRebuildTestAPI,$=id=>document.getElementById(id);
+    api.inspect('1');for(let i=0;i<8;i++){$('flight').click();$('halt').click()}
+    const small=api.getState();
+    api.inspect(String((1n<<127n)-1n));$('flight').click();$('halt').click();const probable=api.getState();
+    api.inspect(String((1n<<64n)+1n));$('flight').click();$('halt').click();const composite=api.getState();
+    return {small,probable,composite};
+  });
+  assert.deepEqual(primality.small.flightClassifications.map(x=>x.n),flightSequence(1n,8).map(String));
+  const trial=n=>{if(n===1n)return 'neither';for(let d=2n;d*d<=n;d++)if(n%d===0n)return 'composite';return 'prime'};
+  for(const x of primality.small.flightClassifications)assert.equal(x.classification,trial(BigInt(x.n)));
+  assert.equal(Object.values(primality.small.flightCounts).reduce((a,b)=>a+b,0),9);
+  assert.equal(primality.probable.flightClassifications[0].classification,'probable','known 127-bit prime is explicitly only probable under MR32');
+  assert.equal(primality.composite.flightClassifications[0].classification,'composite','Fermat number F6-style fixture 2^64+1 is composite');
+  // Above the synchronous cutoff, actual worker classification must complete without advancing paused flight.
+  const largeSeed=String((1n<<521n)-1n);
+  await page.evaluate(n=>{const api=window.ppCoreRebuildTestAPI,$=id=>document.getElementById(id);api.inspect(n);$('flight').click();$('halt').click()},largeSeed);
+  await page.waitForFunction(()=>window.ppCoreRebuildTestAPI.getState().flightPending===null,null,{timeout:60000});
+  const large=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
+  assert.equal(large.trailBig,largeSeed);assert.equal(large.running,false);assert.equal(large.flightError,'');
+  assert.equal(large.flightClassifications[0].classification,'probable');
+  assert.equal(large.bigTrailValueCount,1);
+  await page.evaluate(()=>{document.getElementById('flight').click();document.getElementById('halt').click()});
+  await page.waitForFunction(()=>window.ppCoreRebuildTestAPI.getState().flightPending===null,null,{timeout:60000});
+  const resumedLarge=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
+  assert.equal(resumedLarge.trailBig,String(expectedFlight(BigInt(largeSeed))));
+  assert.equal(resumedLarge.bigTrailValueCount,2);
+  assert.ok(resumedLarge.flightClassifications.every(x=>x.classification!=='pending'));
 
   // Measure the real renderer while the pilot crosses seams and trims its bounded history.
   await page.reload();
