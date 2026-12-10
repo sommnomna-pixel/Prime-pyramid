@@ -1,4 +1,4 @@
-const CACHE_NAME='prime-pyramid-shell-v11-rolling-trail';
+const CACHE_NAME='prime-pyramid-shell-v12-continuous-tier-lens';
 const SHELL=['./core-rebuild.html','./manifest.webmanifest','./icons/prime-pyramid.svg'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('prime-pyramid-shell-')&&key!==CACHE_NAME).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));

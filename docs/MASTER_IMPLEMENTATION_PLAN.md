@@ -268,3 +268,7 @@ On Yes to continuation, read handover then this specification, check live main R
 - Pages deployment: https://github.com/sommnomna-pixel/Prime-pyramid/actions/runs/48392337581
 - Permanent handover, README, docs/100-design-decisions.md, docs/implementation-status.md and docs/decision-register/{README,progress,part-01..05}.md.
 - Historical user conversations (Nov 27–Dec 10), Build33 function inventory/streamlining plan, Build37 decisions 001–250 audit, earlier Build19/26/32 artifacts. Historical source status does not certify active code. Full 250 and 5,000 item trace closure remains M8.
+
+### M0.14 device follow-up — high-tier trail reversal
+
+The iPhone report showed nine display tiers and 2^45, consistent with sampled Scale Flight. The browser regression reproduced a backwards jump in model height at 128 → 256. The former lens centered the new row independently of the base geometry. The following lens now compresses all layers together and tracks the frontier continuously. Manual high-tier focus keeps its centered placement. The test checks model height across frames and compares consecutive addresses within the same frame, through 46 doublings at nine tiers and the 45300 → 45301 crossing at 150 tiers. Camera perspective can still move a point vertically on screen as it wraps around a face. Release source blob e6703de720863611362ea7e9c7f3c0990e96d4fb, shell V12. M0.14 and M0.15 remain open for physical retest. Recheck the reported nine-tier flight from 1 before the remaining Safari/Brave acceptance checks.

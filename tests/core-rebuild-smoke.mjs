@@ -27,7 +27,7 @@ try {
   assert.equal(pwaManifest.start_url,'./core-rebuild.html','manifest launches the tested core program');
   await page.evaluate(()=>navigator.serviceWorker.register('./service-worker.js'));
   await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.active,{timeout:20000});
-  const offlineShell=await page.evaluate(()=>caches.open('prime-pyramid-shell-v11-rolling-trail').then(async cache=>(await cache.keys()).map(r=>new URL(r.url).pathname)));
+  const offlineShell=await page.evaluate(()=>caches.open('prime-pyramid-shell-v12-continuous-tier-lens').then(async cache=>(await cache.keys()).map(r=>new URL(r.url).pathname)));
   assert.ok(offlineShell.some(path=>path.endsWith('/core-rebuild.html'))&&offlineShell.some(path=>path.endsWith('/manifest.webmanifest')),'service worker caches the app shell and manifest for offline launch');
   await page.waitForFunction(() => !!window.ppCoreRebuildTestAPI,{timeout:30000}).catch(()=>assert.fail('Core API did not initialize; browser errors: '+errors.join(' | ')));
   const result = await page.evaluate(() => {
@@ -335,6 +335,25 @@ try {
   const millionLimit=Number(millionNext-1n),millionSieve=new Uint8Array(millionLimit+1).fill(1);millionSieve[0]=millionSieve[1]=0;
   for(let p=2;p*p<=millionLimit;p++)if(millionSieve[p])for(let n=p*p;n<=millionLimit;n+=p)millionSieve[n]=0;
   assert.equal(millionState.primeCount-millionBaseline.primeCount,millionSieve.reduce((sum,v)=>sum+v,0),'million-scan prime total must agree with an independent sieve');
+  // The world-depth of the head and the trail itself must never fold toward the apex at a lens transition.
+  for(const trace of [{tiers:9,seed:1,steps:46,flight:true},{tiers:150,seed:45298,steps:6,flight:false}]){
+    await page.reload();
+    const failure=await page.evaluate(({tiers,seed,steps,flight})=>{
+      const api=window.ppCoreRebuildTestAPI,$=id=>document.getElementById(id);
+      $('tiers').value=String(tiers);$('tiers').dispatchEvent(new Event('input'));
+      api.inspect(seed);$('pilotSeed').click();
+      let n=BigInt(seed),lastY=api.xyzBigInt(api.addressBigInt(n)).y;
+      for(let i=0;i<steps;i++){
+        $(flight?'flight':'go').click();$('halt').click();
+        const head=BigInt(api.getState().trailBig),point=api.xyzBigInt(api.addressBigInt(head));
+        if(head!==(flight?n*2n:n+1n)||point.y>lastY+1e-12||point.y>api.xyzBigInt(api.addressBigInt(n)).y+1e-12)
+          return 'Display reversed at '+head+' from y='+lastY+' to '+point.y;
+        n=head;lastY=point.y;
+      }
+      return null;
+    },trace);
+    assert.equal(failure,null);
+  }
   // Measure the real renderer while the pilot crosses seams and trims its bounded history.
   await page.reload();
   const endurance=await page.evaluate(()=>{
