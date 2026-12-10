@@ -27,7 +27,7 @@ try {
   assert.equal(pwaManifest.start_url,'./core-rebuild.html','manifest launches the tested core program');
   await page.evaluate(()=>navigator.serviceWorker.register('./service-worker.js'));
   await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.active,{timeout:20000});
-  const offlineShell=await page.evaluate(()=>caches.open('prime-pyramid-shell-v10-exact-independent-pilot').then(async cache=>(await cache.keys()).map(r=>new URL(r.url).pathname)));
+  const offlineShell=await page.evaluate(()=>caches.open('prime-pyramid-shell-v11-rolling-trail').then(async cache=>(await cache.keys()).map(r=>new URL(r.url).pathname)));
   assert.ok(offlineShell.some(path=>path.endsWith('/core-rebuild.html'))&&offlineShell.some(path=>path.endsWith('/manifest.webmanifest')),'service worker caches the app shell and manifest for offline launch');
   await page.waitForFunction(() => !!window.ppCoreRebuildTestAPI,{timeout:30000}).catch(()=>assert.fail('Core API did not initialize; browser errors: '+errors.join(' | ')));
   const result = await page.evaluate(() => {
@@ -148,7 +148,7 @@ try {
   const seam=await page.evaluate(()=>{const api=window.ppCoreRebuildTestAPI;api.inspect(180);document.getElementById('pilotSeed').click();const steps=[];for(let i=0;i<4;i++){document.getElementById('go').click();document.getElementById('halt').click();const s=api.getState();steps.push({n:s.trail,face:api.address(s.trail).f,drawn:s.drawnOrdinaryTrail,markers:s.drawnOutsideMarkers,point:s.renderedPoints.find(p=>p.n===s.trail)});}return steps});
   assert.deepEqual(seam.map(x=>x.n),[181,182,183,184],'ordinary pilot crosses the visible-tier seam without skipping B or D');
   assert.deepEqual(seam.map(x=>x.face),[0,1,2,3],'ordinary pilot wraps through all four faces');
-  for(const x of seam){assert.ok(x.markers.includes(x.n)&&x.point&&Number.isFinite(x.point.x)&&Number.isFinite(x.point.y),'out-of-tier marker is rendered on every face');assert.deepEqual(x.drawn,Array.from({length:61},(_,i)=>x.n-60+i),'drawn path includes every sequential address, including evens');}
+  for(const x of seam){assert.ok(x.markers.includes(x.n)&&x.point&&Number.isFinite(x.point.x)&&Number.isFinite(x.point.y),'out-of-tier marker is rendered on every face');assert.deepEqual(x.drawn,Array.from({length:x.n-179},(_,i)=>180+i),'drawn path includes every sequential address, including evens');}
 
   await page.locator('summary').filter({hasText:'Prime engine & Mersenne overlay'}).click();
   await page.locator('#scanStart').fill('18446744073709551616');
@@ -335,6 +335,119 @@ try {
   const millionLimit=Number(millionNext-1n),millionSieve=new Uint8Array(millionLimit+1).fill(1);millionSieve[0]=millionSieve[1]=0;
   for(let p=2;p*p<=millionLimit;p++)if(millionSieve[p])for(let n=p*p;n<=millionLimit;n+=p)millionSieve[n]=0;
   assert.equal(millionState.primeCount-millionBaseline.primeCount,millionSieve.reduce((sum,v)=>sum+v,0),'million-scan prime total must agree with an independent sieve');
+  // Measure the real renderer while the pilot crosses seams and trims its bounded history.
+  await page.reload();
+  const endurance=await page.evaluate(()=>{
+    const api=window.ppCoreRebuildTestAPI,$=id=>document.getElementById(id);
+    $('tiers').value='150';$('tiers').dispatchEvent(new Event('input'));
+    const samples=[];
+    function run(seed,count,flight=false){
+      api.inspect(seed);$('pilotSeed').click();
+      let expected=BigInt(seed);
+      for(let step=0;step<count;step++){
+        const start=performance.now();
+        $(flight?'flight':'go').click();$('halt').click();
+        samples.push(performance.now()-start);
+        expected=flight?expected*2n:expected+1n;
+        const state=api.getState(),a=api.addressBigInt(expected);
+        if(state.trailBig!==String(expected)||Math.abs(state.activeRingRadius-(1-api.xyzBigInt(a).y)/2)>1e-12)
+          throw Error('Checkpoint or ring diverged at '+expected);
+        if(flight&&state.drawnOrdinaryTrail.length)throw Error('Sampled flight fabricated intermediate visits');
+      }
+      return api.getState();
+    }
+    for(let level=146;level<150;level++)run(2*level*(level+1)-2,5);
+    const beyond=run(45298,265),flight=run(45301,30,true);
+    samples.sort((a,b)=>a-b);
+    return {last:beyond.trailBig,length:beyond.bigTrailLength,flightAnchor:flight.bigScaleAnchor,
+      median:samples[Math.floor(samples.length*.5)],p95:samples[Math.floor(samples.length*.95)]};
+  });
+  assert.equal(endurance.last,'45563');assert.equal(endurance.length,240);
+  assert.ok(BigInt(endurance.flightAnchor)>1000n);
+  console.log('Tier 150, 315 step/pause cycles (ms):',JSON.stringify(endurance));
+  await page.reload();
+  await page.locator('#numberLayer').selectOption('prime');
+  const primeDots=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState().renderedPointNumbers);
+  const primes=Array.from({length:179},(_,i)=>i+2).filter(n=>{
+    for(let d=2;d*d<=n;d++)if(n%d===0)return false;
+    return true;
+  });
+  assert.deepEqual(primeDots.sort((a,b)=>a-b),primes);
+  await page.locator('#numberLayer').selectOption('all');
+  for(const opacity of [0,100]){
+    const state=await page.locator('#faceOpacity').evaluate((e,v)=>{
+      e.value=v;e.dispatchEvent(new Event('input'));return window.ppCoreRebuildTestAPI.getState();
+    },String(opacity));
+    assert.equal(state.faceOpacity,opacity);assert.equal(state.labelCount,180);
+  }
+  const gestures=await page.evaluate(()=>{
+    const cv=document.getElementById('cv'),api=window.ppCoreRebuildTestAPI;
+    const send=(type,points)=>cv.dispatchEvent(new TouchEvent(type,{bubbles:true,cancelable:true,
+      touches:points.map(([identifier,clientX,clientY])=>new Touch({identifier,clientX,clientY,target:cv}))}));
+    send('touchstart',[[1,120,150]]);
+    send('touchstart',[[1,120,150],[2,170,150]]);
+    send('touchmove',[[1,140,180],[2,190,180]]);
+    const pan=api.getState();
+    send('touchend',[[1,140,180]]);send('touchmove',[[1,169,200]]);
+    const orbit=api.getState();
+    send('touchcancel',[]);send('touchmove',[[1,205,230]]);
+    return {dx:pan.panX,dy:pan.panY,orbit:orbit.yaw!==pan.yaw,cancel:api.getState().yaw===orbit.yaw,
+      selected:api.getState().selected};
+  });
+  assert.deepEqual(gestures,{dx:5,dy:30,orbit:true,cancel:true,selected:1});
+  await page.setViewportSize({width:844,height:390});
+  assert.ok((await page.locator('#view').boundingBox()).height<390);
+  const outsideScroll=await page.evaluate(()=>{window.scrollTo(0,0);return document.documentElement.scrollHeight>innerHeight});
+  assert.ok(outsideScroll);await page.mouse.move(4,380);await page.mouse.wheel(0,300);
+  await page.waitForFunction(()=>scrollY>0);
+  const owner=await page.evaluate(()=>{
+    const $=id=>document.getElementById(id),api=window.ppCoreRebuildTestAPI;
+    $('scanGo').click();$('bigSearchStop').click();$('mexpGo').click();
+    const active=api.getState();$('scanStop').click();
+    return [active.workerOwner,active.engineRunning,api.getState().workerOwner];
+  });
+  assert.deepEqual(owner,['exact scan',true,null]);
+  await page.locator('#bigSearchGo').evaluate(b=>b.click());
+  await page.waitForFunction(()=>BigInt(window.ppCoreRebuildTestAPI.getState().bigSearchChecked)>0n);
+  const paused=await page.evaluate(()=>{document.getElementById('bigSearchStop').click();return window.ppCoreRebuildTestAPI.getState()});
+  await page.locator('#bigSearchGo').evaluate(b=>b.click());
+  await page.waitForFunction(n=>BigInt(window.ppCoreRebuildTestAPI.getState().bigSearchNext)>BigInt(n),paused.bigSearchNext);
+  const resumed=await page.evaluate(()=>{document.getElementById('bigSearchStop').click();return window.ppCoreRebuildTestAPI.getState()});
+  assert.equal(BigInt(resumed.bigSearchChecked)-BigInt(paused.bigSearchChecked),(BigInt(resumed.bigSearchNext)-BigInt(paused.bigSearchNext))/2n);
+  await page.evaluate(async()=>{await navigator.serviceWorker.ready});
+  await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  await page.context().setOffline(true);
+  await page.goto(new URL('/core-rebuild.html',page.url()).href);
+  assert.equal(await page.locator('#kind').textContent(),'NEITHER');
+  assert.equal(await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState().renderedPointCount),180);
+  await page.context().setOffline(false);
+  // The previous shell must be removed on upgrade without clearing another app's cache.
+  const upgrade=await browser.newContext();
+  await upgrade.addInitScript(()=>{window.Worker=class extends Worker{
+    constructor(url,options){super(url,options);window.lastCreatedWorker=this}
+  }});
+  const fresh=await upgrade.newPage();
+  await fresh.route('**/seed-cache',route=>route.fulfill({contentType:'text/html',body:'<title>Cache fixture</title>'}));
+  await fresh.goto(new URL('/seed-cache',page.url()).href);
+  await fresh.evaluate(async()=>{
+    await caches.open('prime-pyramid-shell-v10-exact-independent-pilot');
+    await caches.open('other-project-cache');
+  });
+  await fresh.goto(new URL('/core-rebuild.html',page.url()).href);
+  await fresh.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  const keys=await fresh.evaluate(()=>caches.keys());
+  assert.ok(!keys.includes('prime-pyramid-shell-v10-exact-independent-pilot'));
+  assert.ok(keys.includes('other-project-cache'));
+  const recovered=await fresh.evaluate(()=>{
+    const $=id=>document.getElementById(id),api=window.ppCoreRebuildTestAPI;
+    $('scanGo').click();window.lastCreatedWorker.dispatchEvent(new Event('error'));
+    const stopped=api.getState(),status=$('engineStatus').textContent;
+    $('scanGo').click();const retry=api.getState();$('scanStop').click();
+    return [stopped.engineRunning,status,retry.workerOwner,retry.scanNext===stopped.scanNext];
+  });
+  assert.equal(recovered[0],false);assert.match(recovered[1],/interrupted/);
+  assert.deepEqual(recovered.slice(2),['exact scan',true]);
+  await upgrade.close();
   assert.deepEqual(errors,[],'core preview has no runtime errors');
   process.stdout.write('Core rebuild smoke passed: exact face/tier/slot mapping, primality, mobile layout, sequential trail and pause/resume state.\\n');
 } finally {
