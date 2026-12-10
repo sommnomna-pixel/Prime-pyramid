@@ -27,7 +27,7 @@ try {
   assert.equal(pwaManifest.start_url,'./core-rebuild.html','manifest launches the tested core program');
   await page.evaluate(()=>navigator.serviceWorker.register('./service-worker.js'));
   await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.active,{timeout:20000});
-  const offlineShell=await page.evaluate(()=>caches.open('prime-pyramid-shell-v9-canonical-geometry').then(async cache=>(await cache.keys()).map(r=>new URL(r.url).pathname)));
+  const offlineShell=await page.evaluate(()=>caches.open('prime-pyramid-shell-v10-exact-independent-pilot').then(async cache=>(await cache.keys()).map(r=>new URL(r.url).pathname)));
   assert.ok(offlineShell.some(path=>path.endsWith('/core-rebuild.html'))&&offlineShell.some(path=>path.endsWith('/manifest.webmanifest')),'service worker caches the app shell and manifest for offline launch');
   await page.waitForFunction(() => !!window.ppCoreRebuildTestAPI,{timeout:30000}).catch(()=>assert.fail('Core API did not initialize; browser errors: '+errors.join(' | ')));
   const result = await page.evaluate(() => {
@@ -124,6 +124,10 @@ try {
   assert.notEqual(afterOrbit.pitch,beforeOrbit.pitch,'vertical canvas drag changes orbit pitch');
   assert.equal(afterOrbit.selected,beforeOrbit.selected,'dragging rotates the view without selecting a number');
   await page.locator('#scanStart').evaluate(e=>{e.value='9007199254740993'});
+  const inputAudit=await page.evaluate(()=>{const api=window.ppCoreRebuildTestAPI;const initial=document.getElementById('kind').textContent,initialStatus=document.getElementById('selectionStatus').textContent;const bad=['','0','-1','1.5','1e3','0x10','1 2','+4',9007199254740992,1.2,NaN,Infinity];let rejected=0;for(const value of bad){try{api.inspect(value)}catch{rejected++}}const unchanged=api.getState().selectedBig;const exact=api.parsePositiveInteger('9007199254740993').toString();const classifications=[1n,2n,9007199254740993n,18446744073709551557n,18446744073709551615n,18446744073709551616n].map(n=>api.deterministicPrime64(n));return{initial,initialStatus,rejected,total:bad.length,unchanged,exact,classifications}});
+  assert.equal(inputAudit.initial,'NEITHER');assert.match(inputAudit.initialStatus,/neither/);
+  assert.equal(inputAudit.rejected,inputAudit.total);assert.equal(inputAudit.unchanged,'1');assert.equal(inputAudit.exact,'9007199254740993');
+  assert.deepEqual(inputAudit.classifications,[false,true,false,true,false,null],'deterministic classification ends before 2^64, including even out-of-domain input');
   const exactScanStart=await page.evaluate(()=>({type:document.getElementById('scanStart').type,value:window.ppCoreRebuildTestAPI.parseScanStart().toString()}));
   assert.equal(exactScanStart.type,'text','scan start must use a text field to avoid IEEE-754 rounding');
   assert.equal(exactScanStart.value,'9007199254740993','scan parser must preserve integers above Number.MAX_SAFE_INTEGER exactly');
@@ -141,12 +145,18 @@ try {
   assert.equal(stopped.trail,ordinaryPause.before.trail,'stop preserves current trail integer at the actual stop event');
   await page.waitForTimeout(180);
   assert.equal(await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState().trail),stopped.trail,'ordinary trail stays frozen after stop');
-  const seam=await page.evaluate(()=>{const api=window.ppCoreRebuildTestAPI;api.inspect(180);const steps=[];for(let i=0;i<4;i++){document.getElementById('go').click();document.getElementById('halt').click();const s=api.getState();steps.push({n:s.trail,face:api.address(s.trail).f,drawn:s.drawnOrdinaryTrail,markers:s.drawnOutsideMarkers,point:s.renderedPoints.find(p=>p.n===s.trail)});}return steps});
+  const seam=await page.evaluate(()=>{const api=window.ppCoreRebuildTestAPI;api.inspect(180);document.getElementById('pilotSeed').click();const steps=[];for(let i=0;i<4;i++){document.getElementById('go').click();document.getElementById('halt').click();const s=api.getState();steps.push({n:s.trail,face:api.address(s.trail).f,drawn:s.drawnOrdinaryTrail,markers:s.drawnOutsideMarkers,point:s.renderedPoints.find(p=>p.n===s.trail)});}return steps});
   assert.deepEqual(seam.map(x=>x.n),[181,182,183,184],'ordinary pilot crosses the visible-tier seam without skipping B or D');
   assert.deepEqual(seam.map(x=>x.face),[0,1,2,3],'ordinary pilot wraps through all four faces');
   for(const x of seam){assert.ok(x.markers.includes(x.n)&&x.point&&Number.isFinite(x.point.x)&&Number.isFinite(x.point.y),'out-of-tier marker is rendered on every face');assert.deepEqual(x.drawn,Array.from({length:61},(_,i)=>x.n-60+i),'drawn path includes every sequential address, including evens');}
 
   await page.locator('summary').filter({hasText:'Prime engine & Mersenne overlay'}).click();
+  await page.locator('#scanStart').fill('18446744073709551616');
+  const boundaryBefore=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState().checkedCount);
+  await page.locator('#scanGo').click();
+  await page.waitForFunction(()=>document.getElementById('engineStatus').textContent.includes('exceeds that limit'),{timeout:5000});
+  const boundary=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
+  assert.equal(boundary.scanNext,'18446744073709551616');assert.equal(boundary.checkedCount,boundaryBefore);assert.equal(boundary.engineRunning,false);
   await page.locator('#scanBatch').fill('1000');
   await page.locator('#scanStart').fill('2');
   await page.locator('#scanGo').click();
@@ -188,7 +198,10 @@ try {
   const mrChecks=await page.evaluate(n=>({prime:window.ppCoreRebuildTestAPI.probablePrimeBigInt(BigInt(n)),composite:window.ppCoreRebuildTestAPI.probablePrimeBigInt(BigInt(n)*3n)}),mersenne127);
   assert.equal(mrChecks.prime,true,'MR32 recognizes the known 127-bit Mersenne prime as a probable prime');
   assert.equal(mrChecks.composite,false,'MR32 rejects a clear multiple of the 127-bit Mersenne prime');
-  await page.locator('#focusBig').fill(mersenne127); await page.locator('#bigScanBatch').fill('16'); await page.locator('#bigSearchGo').click();
+  await page.locator('#bigSearchStart').fill(mersenne127);
+  await page.evaluate(()=>window.ppCoreRebuildTestAPI.focusBig('97',false));
+  assert.equal(await page.locator('#bigSearchStart').inputValue(),mersenne127,'focus does not overwrite search input');
+  await page.locator('#bigScanBatch').fill('16'); await page.locator('#bigSearchGo').click();
   await page.waitForFunction(()=>BigInt(window.ppCoreRebuildTestAPI.getState().bigSearchChecked)>=16n,{timeout:15000});
   await page.locator('#bigSearchStop').click();
   const bigSearch=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
@@ -215,10 +228,11 @@ try {
   const recentered=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
   assert.equal(recentered.bigScaleAnchor,await page.evaluate(n=>window.ppCoreRebuildTestAPI.addressBigInt(BigInt(n)).row.toString(),hugeFocus.toString()),'recenter control derives its anchor from the exact selected BigInt address');
   await page.locator('#speed').evaluate(e=>{e.value='60';e.dispatchEvent(new Event('input',{bubbles:true}))});
+  await page.locator('#pilotSeed').click();
   await page.locator('#go').click();
   await page.waitForFunction(n=>BigInt(window.ppCoreRebuildTestAPI.getState().trailBig)>BigInt(n),hugeFocus.toString(),{timeout:5000});
   const bigRun=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
-  assert.equal(bigRun.selectedBig,bigRun.trailBig,'high-tier autopilot selection and exact trail counter remain synchronized');
+  assert.equal(bigRun.selectedBig,bigRun.trailBig,'selection follows pilot until manual inspection');
   assert.ok(bigRun.bigTrailLength>=2,'high-tier autopilot draws a continuous trail segment');
   const bigPause=await page.evaluate(()=>{const api=window.ppCoreRebuildTestAPI,before=api.getState();document.getElementById('halt').click();return {before,after:api.getState()}});
   const bigStopped=bigPause.after;
@@ -233,6 +247,7 @@ try {
   assert.equal(inspectedPilot.bigFlight,false,'inspection must not switch the current exact step mode');
   await page.waitForFunction(n=>BigInt(window.ppCoreRebuildTestAPI.getState().trailBig)>BigInt(n),tapCheckpoint,{timeout:5000});
   const continuedPilot=await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState());
+  assert.equal(continuedPilot.selectedBig,'7','manual selection persists while pilot advances');
   assert.ok(continuedPilot.bigTrailValueCount>inspectedPilot.bigTrailValueCount,'high-tier trail continues accumulating while the user inspects another integer');
   await page.locator('#halt').click();
   await page.locator('#flight').click();
@@ -241,6 +256,17 @@ try {
   assert.equal(flight.bigFlight,true,'scale flight is explicitly distinguished from exhaustive sequential stepping');
   assert.ok(flight.bigTrailValueCount>=2&&flight.bigTrailLength>=2,'scale flight stores exact sampled integer addresses and their mapped trail');
   await page.locator('#halt').click();
+  const pilotAudit=await page.evaluate(()=>{const api=window.ppCoreRebuildTestAPI,$=id=>document.getElementById(id);const pause=api.getState().trailBig;api.inspect('11');$('go').click();$('halt').click();const resume=api.getState();api.focusBig('9007199254740990',false);$('pilotSeed').click();const steps=[];for(let i=0;i<4;i++){$('go').click();$('halt').click();const s=api.getState();steps.push({n:s.trailBig,selected:s.selectedBig,number:s.trail})}return{pause,resume:resume.trailBig,inspection:resume.selectedBig,steps}});
+  assert.equal(BigInt(pilotAudit.resume),BigInt(pilotAudit.pause)+1n,'pause then inspect then resume retains checkpoint');
+  assert.equal(pilotAudit.inspection,'11');
+  assert.deepEqual(pilotAudit.steps.map(s=>s.n),['9007199254740991','9007199254740992','9007199254740993','9007199254740994'],'exact progression across Number safety boundary');
+  assert.deepEqual(pilotAudit.steps.map(s=>s.selected),pilotAudit.steps.map(s=>s.n));assert.equal(pilotAudit.steps[1].number,null);
+  const liveAudit=await page.evaluate(()=>{const api=window.ppCoreRebuildTestAPI,$=id=>document.getElementById(id);api.focusBig('8',false);$('pilotSeed').click();$('go').click();const before=api.getState();api.focusBig('97',true);$('zoom').value='2';$('zoom').dispatchEvent(new Event('input'));$('bigScaleRecenter').click();const after=api.getState();return{before:before.trailBig,after:after.trailBig,selected:after.selectedBig,running:after.running}});
+  assert.equal(liveAudit.before,liveAudit.after);assert.equal(liveAudit.selected,'97');assert.equal(liveAudit.running,true);
+  await page.waitForFunction(n=>BigInt(window.ppCoreRebuildTestAPI.getState().trailBig)>BigInt(n),liveAudit.after,{timeout:5000});
+  assert.equal(await page.evaluate(()=>window.ppCoreRebuildTestAPI.getState().selectedBig),'97');
+  await page.locator('#halt').click();
+  await page.locator('#reset').click();
   
   await page.locator('#tiers').evaluate(e=>{e.value='32';e.dispatchEvent(new Event('input',{bubbles:true}))});
   await page.locator('#zoom').evaluate(e=>{e.value='1';e.dispatchEvent(new Event('input',{bubbles:true}))});
