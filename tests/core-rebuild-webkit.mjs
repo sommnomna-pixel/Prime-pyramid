@@ -1,0 +1,90 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { webkit, devices } from 'playwright';
+
+// Desktop-hosted WebKit with phone-sized emulation, not physical Safari.
+const files = {
+  '/core-rebuild.html':['core-rebuild.html','text/html'],
+  '/service-worker.js':['service-worker.js','application/javascript'],
+  '/manifest.webmanifest':['manifest.webmanifest','application/manifest+json'],
+  '/icons/prime-pyramid.svg':['icons/prime-pyramid.svg','image/svg+xml']
+};
+const bodies = new Map(await Promise.all(Object.entries(files).map(async ([path,[file,type]]) =>
+  [path,{body:await readFile(new URL('../'+file,import.meta.url)),type}])));
+const server=createServer((req,res)=>{
+  const entry=bodies.get(new URL(req.url,'http://localhost').pathname);
+  if(!entry){res.writeHead(404);res.end();return;}
+  res.writeHead(200,{'content-type':entry.type});res.end(entry.body);
+});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+let browser;
+try {
+  browser=await webkit.launch({headless:true});
+  const context=await browser.newContext({...devices['iPhone 13'],viewport:{width:430,height:932},screen:{width:430,height:932}});
+  const page=await context.newPage(),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.goto('http://127.0.0.1:'+server.address().port+'/core-rebuild.html');
+  await page.waitForFunction(()=>!!window.ppCoreRebuildTestAPI,null,{timeout:15000});
+  const result=await page.evaluate(()=>{
+    const api=window.ppCoreRebuildTestAPI,$=id=>document.getElementById(id),cv=$('cv');
+    const initial=api.getState();
+    api.inspect(1);$('pilotSeed').click();
+    for(let i=0;i<180;i++){$('flight').click();$('halt').click();}
+    const flight=api.getState();
+    // Exercise application handlers using synthetic touch payloads, not OS gestures.
+    const r=cv.getBoundingClientRect(),t=(identifier,x,y)=>({identifier,clientX:r.left+x,clientY:r.top+y});
+    const fire=(type,touches,changedTouches=touches)=>{
+      const event=new Event(type,{bubbles:true,cancelable:true});
+      Object.defineProperties(event,{touches:{value:touches},changedTouches:{value:changedTouches}});
+      cv.dispatchEvent(event);return event.defaultPrevented;
+    };
+    const a=t(1,100,140),b=t(1,145,165);
+    const start=fire('touchstart',[a]),move=fire('touchmove',[b]),end=fire('touchend',[],[b]);
+    const rotated=api.getState();
+    const c=t(2,100,180),d=t(3,210,180),e=t(2,70,220),f=t(3,240,220);
+    fire('touchstart',[c,d]);fire('touchmove',[e,f]);fire('touchend',[],[e,f]);
+    const pinched=api.getState();
+    $('frameTrail').click();
+    const centered=api.getState();
+    const controls=['go','flight','halt','frameTrail'].map(id=>$(id).getBoundingClientRect().toJSON());
+    const view=$('view').getBoundingClientRect().toJSON();
+    $('go').click();$('halt').click();
+    return {initial,flight,rotated,pinched,centered,stepped:api.getState(),controls,view,prevented:start&&move&&end,touchAction:getComputedStyle(cv).touchAction};
+  });
+  assert.equal(result.initial.labelCount,180);
+  assert.equal(result.initial.renderedPointCount,180);
+  assert.equal(result.flight.trailBig,String(1n<<180n));
+  assert.equal(result.flight.bigTrailValueCount,181);
+  assert.equal(result.flight.baseAggregated,true);
+  assert.equal(result.flight.labelCount,0);
+  assert.ok(result.flight.flightMarks.length>0&&result.flight.flightMarks.length<=32);
+  for(const [i,p] of result.flight.flightMarks.entries()){
+    assert.ok(BigInt(p.n)>0n&&(BigInt(p.n)&(BigInt(p.n)-1n))===0n);
+    for(const q of result.flight.flightMarks.slice(0,i))assert.ok(Math.hypot(p.x-q.x,p.y-q.y)>=8);
+  }
+  assert.equal(result.touchAction,'none');
+  assert.equal(result.prevented,true);
+  assert.notEqual(result.rotated.yaw,result.flight.yaw);
+  assert.notEqual(result.rotated.pitch,result.flight.pitch);
+  assert.notEqual(result.pinched.zoom,result.rotated.zoom);
+  assert.notEqual(result.pinched.panY,result.rotated.panY);
+  assert.equal(result.centered.trailBig,result.flight.trailBig);
+  assert.equal(result.centered.bigTrailValueCount,181);
+  assert.equal(result.centered.zoom,1);
+  assert.equal(result.centered.panX,0);
+  assert.equal(result.centered.panY,0);
+  assert.equal(result.centered.running,false);
+  assert.equal(result.stepped.trailBig,String((1n<<180n)+1n));
+  for(const c of result.controls)assert.ok(c.width>0&&c.x>=result.view.x&&c.right<=result.view.right&&c.bottom<=result.view.bottom,'control must fit viewport');
+  await page.setViewportSize({width:932,height:430});
+  await page.waitForFunction(()=>document.getElementById('view').getBoundingClientRect().width>700);
+  const landscape=await page.evaluate(()=>({view:document.getElementById('view').getBoundingClientRect().toJSON(),controls:['go','flight','halt','frameTrail'].map(id=>document.getElementById(id).getBoundingClientRect().toJSON()),trail:window.ppCoreRebuildTestAPI.getState().trailBig}));
+  assert.equal(landscape.trail,result.stepped.trailBig);
+  for(const c of landscape.controls)assert.ok(c.x>=landscape.view.x&&c.right<=landscape.view.right&&c.bottom<=landscape.view.bottom);
+  assert.deepEqual(errors,[]);
+  console.log('WebKit compatibility passed: 180 doublings, compressed base, spacing, synthetic gestures, recenter, resume and layout.');
+} finally {
+  if(browser)await browser.close();
+  await new Promise(resolve=>server.close(resolve));
+}

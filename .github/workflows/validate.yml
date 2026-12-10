@@ -56,3 +56,16 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run core rebuild browser regressions (required)
         run: node tests/core-rebuild-smoke.mjs
+
+  # Desktop WebKit compatibility does not replace physical iPhone acceptance.
+  core-rebuild-webkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps webkit
+      - run: node tests/core-rebuild-webkit.mjs
