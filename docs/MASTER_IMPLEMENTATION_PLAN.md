@@ -277,3 +277,10 @@ The iPhone report showed nine display tiers and 2^45, consistent with sampled Sc
 ### M0.14 additional regression evidence
 
 Test-only commit `b4db655863bd2d6a4cf5b1c055379d821605eba3` adds a property sweep using the actual V12 production geometry functions. Independently executed 1,269,248 model-space progression checks across all 148 visible-tier settings and 32 scale-span settings: 256 sampled doublings and 12 sequential seam steps per combination. Zero backwards depth transitions or non-finite heights detected. No product-source change; CI for the added test not yet confirmed. Existing Chromium validation 48531493720 passed. M0.14/M0.15 remain open pending real iPhone Safari/Brave acceptance, including the nine-tier flight retest. This is not a guarantee of screen-space monotonicity under camera perspective.
+
+
+### M0.14 — physical Safari Scale Flight retest passed
+
+- User explicitly reported: “The scale flight is operating correctly now I tested it in safari.” Record the previously reported high-tier trail reversal as resolved in the user's Safari test of the V12 active prototype (source blob `e6703de720863611362ea7e9c7f3c0990e96d4fb`). Exact run length/tier settings were not stated; do not infer them.
+- Expanded property-test CI succeeded at documentation commit `26013f65f003122f4e4d6117cd67bbe0f7e8c16d` ([validation run 48563065360](https://github.com/sommnomna-pixel/Prime-pyramid/actions/runs/48563065360)). Pages deployment succeeded at `15044a62ae9b8d7ac71beca05b759da4a6741eb5` ([run 48563100367](https://github.com/sommnomna-pixel/Prime-pyramid/actions/runs/48563100367)).
+- Remaining M0.14 gate: confirm sequential Step trail across 45300 at 150 visible tiers, camera gestures and pause/resume, portrait/landscape and offline reload in Safari and Brave where not already explicitly confirmed. Brave Scale Flight acceptance also outstanding. Do not reopen the resolved Safari Scale Flight fault unless new evidence arises. M0.15 release evidence remains open. No app code or cache changes made in this acceptance update.
