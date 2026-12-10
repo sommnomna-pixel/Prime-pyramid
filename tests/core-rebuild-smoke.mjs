@@ -69,7 +69,7 @@ try {
   assert.equal(pwaManifest.start_url,'./core-rebuild.html','manifest launches the tested core program');
   await page.evaluate(()=>navigator.serviceWorker.register('./service-worker.js'));
   await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.active,{timeout:20000});
-  const offlineShell=await page.evaluate(()=>caches.open('prime-pyramid-shell-v14-selectable-overlays').then(async cache=>(await cache.keys()).map(r=>new URL(r.url).pathname)));
+  const offlineShell=await page.evaluate(()=>caches.open('prime-pyramid-shell-v15-native-tap').then(async cache=>(await cache.keys()).map(r=>new URL(r.url).pathname)));
   assert.ok(offlineShell.some(path=>path.endsWith('/core-rebuild.html'))&&offlineShell.some(path=>path.endsWith('/manifest.webmanifest')),'service worker caches the app shell and manifest for offline launch');
   await page.waitForFunction(() => !!window.ppCoreRebuildTestAPI,{timeout:30000}).catch(()=>assert.fail('Core API did not initialize; browser errors: '+errors.join(' | ')));
   const result = await page.evaluate(() => {
@@ -461,6 +461,33 @@ try {
   assert.equal(selectionAudit.baseLabels,180);
   assert.equal(selectionAudit.expandedCheckpoint,selectionAudit.checkpoint);
   assert.equal(selectionAudit.expandedHistory,selectionAudit.history);
+
+
+  // Browser-driven input, not dispatchEvent: hit-test the actual composited viewport.
+  await page.reload();
+  await page.waitForFunction(()=>!!window.ppCoreRebuildTestAPI);
+  await page.locator('#cv').scrollIntoViewIfNeeded();
+  const targets=await page.evaluate(()=>{
+    const api=window.ppCoreRebuildTestAPI,cv=document.getElementById('cv'),r=cv.getBoundingClientRect(),s=api.getState();
+    return s.renderedPoints.filter(p=>p.n!==1&&p.x>8&&p.y>8&&p.x<r.width-8&&p.y<r.height-8&&
+      r.left+p.x>0&&r.top+p.y>0&&r.left+p.x<innerWidth&&r.top+p.y<innerHeight&&
+      document.elementFromPoint(r.left+p.x,r.top+p.y)===cv&&
+      s.renderedPoints.every(q=>q.n===p.n||Math.hypot(q.x-p.x,q.y-p.y)>5))
+      .map(p=>({n:p.n,x:r.left+p.x,y:r.top+p.y})).slice(0,3);
+  });
+  assert.ok(targets.length>=2,'at least two actual canvas hit targets');
+  for(const p of targets.slice(0,2)){
+    await page.touchscreen.tap(p.x,p.y);
+    await page.waitForFunction(n=>window.ppCoreRebuildTestAPI.getState().selectedBig===String(n),p.n,{timeout:3000});
+    assert.match(await page.locator('#tapStatus').textContent(),/V15 · Selected/);
+  }
+  // Touch pointer fallback in isolation (no TouchEvent sequence).
+  const pointerAudit=await page.evaluate(()=>{
+    const api=window.ppCoreRebuildTestAPI,cv=document.getElementById('cv'),r=cv.getBoundingClientRect(),s=api.getState(),p=s.renderedPoints.find(q=>q.n===37);
+    for(const type of ['pointerdown','pointerup'])cv.dispatchEvent(new PointerEvent(type,{pointerType:'touch',pointerId:91,isPrimary:true,clientX:r.left+p.x,clientY:r.top+p.y,bubbles:true,cancelable:true}));
+    return api.getState().selectedBig;
+  });
+  assert.equal(pointerAudit,'37','pointer-only touch fallback must select an integer');
 
   // Measure the real renderer while the pilot crosses seams and trims its bounded history.
   await page.reload();
