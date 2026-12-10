@@ -69,7 +69,7 @@ try {
   assert.equal(pwaManifest.start_url,'./core-rebuild.html','manifest launches the tested core program');
   await page.evaluate(()=>navigator.serviceWorker.register('./service-worker.js'));
   await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.active,{timeout:20000});
-  const offlineShell=await page.evaluate(()=>caches.open('prime-pyramid-shell-v12-continuous-tier-lens').then(async cache=>(await cache.keys()).map(r=>new URL(r.url).pathname)));
+  const offlineShell=await page.evaluate(()=>caches.open('prime-pyramid-shell-v13-flight-lod').then(async cache=>(await cache.keys()).map(r=>new URL(r.url).pathname)));
   assert.ok(offlineShell.some(path=>path.endsWith('/core-rebuild.html'))&&offlineShell.some(path=>path.endsWith('/manifest.webmanifest')),'service worker caches the app shell and manifest for offline launch');
   await page.waitForFunction(() => !!window.ppCoreRebuildTestAPI,{timeout:30000}).catch(()=>assert.fail('Core API did not initialize; browser errors: '+errors.join(' | ')));
   const result = await page.evaluate(() => {
@@ -396,6 +396,32 @@ try {
     },trace);
     assert.equal(failure,null);
   }
+  // High-tier visual LOD keeps sampled history without drawing connecting chords.
+  await page.reload();
+  const flightPresentation=await page.evaluate(()=>{
+    const api=window.ppCoreRebuildTestAPI,$=id=>document.getElementById(id);
+    api.inspect(1);$('pilotSeed').click();
+    for(let i=0;i<180;i++){$('flight').click();$('halt').click()}
+    const before=api.getState();
+    $('zoom').value='3.5';$('zoom').dispatchEvent(new Event('input'));
+    $('frameTrail').click();
+    const after=api.getState();
+    return {before,after,returnVisible:!$('frameTrail').hidden};
+  });
+  assert.equal(flightPresentation.before.trailBig,String(1n<<180n));
+  assert.equal(flightPresentation.before.bigTrailValueCount,181);
+  assert.equal(flightPresentation.before.baseAggregated,true);
+  assert.equal(flightPresentation.before.labelCount,0);
+  assert.ok(flightPresentation.before.flightMarks.length>0&&flightPresentation.before.flightMarks.length<=32);
+  for(const [i,p] of flightPresentation.before.flightMarks.entries()){
+    assert.ok(BigInt(p.n)>0n&&(BigInt(p.n)&(BigInt(p.n)-1n))===0n,'each visible mark represents an actual doubling sample');
+    for(const q of flightPresentation.before.flightMarks.slice(0,i))assert.ok(Math.hypot(p.x-q.x,p.y-q.y)>=8,'flight marks must not pile up');
+  }
+  assert.equal(flightPresentation.after.trailBig,flightPresentation.before.trailBig);
+  assert.equal(flightPresentation.after.bigTrailValueCount,flightPresentation.before.bigTrailValueCount);
+  assert.equal(flightPresentation.after.zoom,1);
+  assert.equal(flightPresentation.after.panX,0);assert.equal(flightPresentation.after.panY,0);
+  assert.ok(flightPresentation.returnVisible);
   // Measure the real renderer while the pilot crosses seams and trims its bounded history.
   await page.reload();
   const endurance=await page.evaluate(()=>{
