@@ -166,3 +166,10 @@ Physical-device update: the user reports the browser test seemed fine and believ
 ### M0.14 device follow-up — high-tier trail reversal
 
 The iPhone report showed nine display tiers and 2^45, consistent with sampled Scale Flight. The browser regression reproduced a backwards jump in model height at 128 → 256. The former lens centered the new row independently of the base geometry. The following lens now compresses all layers together and tracks the frontier continuously. Manual high-tier focus keeps its centered placement. The test checks model height across frames and compares consecutive addresses within the same frame, through 46 doublings at nine tiers and the 45300 → 45301 crossing at 150 tiers. Camera perspective can still move a point vertically on screen as it wraps around a face. Release source blob e6703de720863611362ea7e9c7f3c0990e96d4fb, shell V12. M0.14 and M0.15 remain open for physical retest. Recheck the reported nine-tier flight from 1 before the remaining Safari/Brave acceptance checks.
+
+
+### M0.14 expanded continuous-lens property regression
+
+- Test-only commit `b4db655863bd2d6a4cf5b1c055379d821605eba3` adds a source-level sweep of the actual geometry functions to `tests/core-rebuild-smoke.mjs`. No change to the active HTML (blob `e6703de720863611362ea7e9c7f3c0990e96d4fb`), legacy page or V12 shell.
+- Executed the exact new property sweep against the current source in an isolated JS runtime: all 148 visible tier settings (3–150), all 32 scale-span settings (4–128 by 4), 256 sampled doublings and 12 sequential steps at each base seam, totaling 1,269,248 checks including 56,832 sequential checks. No model-space backward movement or non-finite height detected. This supplements, not replaces, the previous full Chromium validation (run 48531493720, successful) and physical device retest. New CI run not yet verified when recorded.
+- M0.14 and M0.15 remain open. Next: physical iPhone retest of nine-tier Scale Flight from 1 (V12), then remaining Safari/Brave checklist. Do not claim screen-space monotonicity under arbitrary camera projection, verified device acceptance, or completion of later milestones.
