@@ -3,6 +3,10 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
+// Independent face-cycle oracle: increment from twice n until the next face matches.
+function expectedFlight(n){let m=n*2n;while((m-1n)%4n!==n%4n)m++;return m;}
+function flightSequence(seed,count){const values=[seed];for(let i=0;i<count;i++)values.push(expectedFlight(values.at(-1)));return values;}
+
 const html = await readFile(new URL('../core-rebuild.html', import.meta.url));
 const serviceWorker = await readFile(new URL('../service-worker.js', import.meta.url));
 const manifest = await readFile(new URL('../manifest.webmanifest', import.meta.url));
@@ -35,7 +39,7 @@ function auditContinuousLens(source) {
       for(bigScaleWindow=4;bigScaleWindow<=128;bigScaleWindow+=4) {
         let n=1n;bigScaleActive=false;
         let y=xyzBigInt(addressBigInt(n)).y;
-        for(let i=0;i<256;i++){const next=n*2n;y=check(next,n,y);n=next;}
+        for(let i=0;i<256;i++){const next=nextScaleFlight(n);if((next-1n)%4n!==n%4n)throw Error('Flight face did not advance');y=check(next,n,y);n=next;}
         n=BigInt(2*tier*(tier+1))-3n;bigScaleActive=false;
         y=xyzBigInt(addressBigInt(n)).y;
         for(let i=0;i<12;i++){const next=n+1n;y=check(next,n,y);n=next;transitions++;}
@@ -69,7 +73,7 @@ try {
   assert.equal(pwaManifest.start_url,'./core-rebuild.html','manifest launches the tested core program');
   await page.evaluate(()=>navigator.serviceWorker.register('./service-worker.js'));
   await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.active,{timeout:20000});
-  const offlineShell=await page.evaluate(()=>caches.open('prime-pyramid-shell-v15-native-tap').then(async cache=>(await cache.keys()).map(r=>new URL(r.url).pathname)));
+  const offlineShell=await page.evaluate(()=>caches.open('prime-pyramid-shell-v16-four-face-flight').then(async cache=>(await cache.keys()).map(r=>new URL(r.url).pathname)));
   assert.ok(offlineShell.some(path=>path.endsWith('/core-rebuild.html'))&&offlineShell.some(path=>path.endsWith('/manifest.webmanifest')),'service worker caches the app shell and manifest for offline launch');
   await page.waitForFunction(() => !!window.ppCoreRebuildTestAPI,{timeout:30000}).catch(()=>assert.fail('Core API did not initialize; browser errors: '+errors.join(' | ')));
   const result = await page.evaluate(() => {
@@ -388,7 +392,7 @@ try {
       for(let i=0;i<steps;i++){
         $(flight?'flight':'go').click();$('halt').click();
         const head=BigInt(api.getState().trailBig),point=api.xyzBigInt(api.addressBigInt(head));
-        if(head!==(flight?n*2n:n+1n)||point.y>lastY+1e-12||point.y>api.xyzBigInt(api.addressBigInt(n)).y+1e-12)
+        if(head!==(flight?api.nextScaleFlight(n):n+1n)||point.y>lastY+1e-12||point.y>api.xyzBigInt(api.addressBigInt(n)).y+1e-12)
           return 'Display reversed at '+head+' from y='+lastY+' to '+point.y;
         n=head;lastY=point.y;
       }
@@ -408,13 +412,13 @@ try {
     const after=api.getState();
     return {before,after,returnVisible:!$('frameTrail').hidden};
   });
-  assert.equal(flightPresentation.before.trailBig,String(1n<<180n));
+  assert.equal(flightPresentation.before.trailBig,String(flightSequence(1n,180).at(-1)));
   assert.equal(flightPresentation.before.bigTrailValueCount,181);
   assert.equal(flightPresentation.before.baseAggregated,true);
   assert.equal(flightPresentation.before.labelCount,0);
   assert.ok(flightPresentation.before.flightMarks.length>0&&flightPresentation.before.flightMarks.length<=32);
   for(const [i,p] of flightPresentation.before.flightMarks.entries()){
-    assert.ok(BigInt(p.n)>0n&&(BigInt(p.n)&(BigInt(p.n)-1n))===0n,'each visible mark represents an actual doubling sample');
+    assert.ok(flightSequence(1n,180).map(String).includes(p.n),'each visible mark represents an actual face-cycling sample');
     for(const q of flightPresentation.before.flightMarks.slice(0,i))assert.ok(Math.hypot(p.x-q.x,p.y-q.y)>=8,'flight marks must not pile up');
   }
   assert.equal(flightPresentation.after.trailBig,flightPresentation.before.trailBig);
@@ -479,7 +483,7 @@ try {
   for(const p of targets.slice(0,2)){
     await page.touchscreen.tap(p.x,p.y);
     await page.waitForFunction(n=>window.ppCoreRebuildTestAPI.getState().selectedBig===String(n),p.n,{timeout:3000});
-    assert.match(await page.locator('#tapStatus').textContent(),/V15 · Selected/);
+    assert.match(await page.locator('#tapStatus').textContent(),/V16 · Selected/);
   }
   // Touch pointer fallback in isolation (no TouchEvent sequence).
   const pointerAudit=await page.evaluate(()=>{
@@ -488,6 +492,38 @@ try {
     return api.getState().selectedBig;
   });
   assert.equal(pointerAudit,'37','pointer-only touch fallback must select an integer');
+
+
+  // Restart from a newly selected integer on each face, and resume without reseeding.
+  await page.reload();
+  await page.waitForFunction(()=>!!window.ppCoreRebuildTestAPI);
+  const flightAudit=await page.evaluate(()=>{
+    const api=window.ppCoreRebuildTestAPI,$=id=>document.getElementById(id),results=[];
+    for(const seed of ['37','38','39','40','9007199254740993','9007199254740994','9007199254740995','9007199254740996']){
+      api.inspect(seed);
+      // Do not click the explicit seed button: Scale Flight itself must adopt this selection.
+      $('flight').click();$('halt').click();
+      const first=api.getState();
+      for(let i=0;i<7;i++){$('flight').click();$('halt').click()}
+      const last=api.getState();
+      results.push({seed,origin:first.pilotOrigin,history:last.flightHistory,checkpoint:last.trailBig,selected:last.selectedBig});
+    }
+    // Inspection while running must not reseed or interrupt the pilot.
+    $('flight').click();const before=api.getState();api.inspect('17');const inspected=api.getState();$('halt').click();
+    $('flight').click();$('halt').click();const resumed=api.getState();
+    return {results,before:before.trailBig,inspected:inspected.trailBig,inspection:inspected.selectedBig,resumed:resumed.trailBig};
+  });
+  for(const item of flightAudit.results){
+    const expected=flightSequence(BigInt(item.seed),8).map(String);
+    assert.equal(item.origin,item.seed,'Scale Flight begins at selected integer');
+    assert.deepEqual(item.history,expected,'actual samples cycle all four canonical faces');
+    assert.equal(item.checkpoint,expected.at(-1));
+    assert.equal(item.selected,item.checkpoint);
+    assert.equal(new Set(item.history.map(n=>String((BigInt(n)-1n)%4n))).size,4);
+  }
+  assert.equal(flightAudit.inspected,flightAudit.before);
+  assert.equal(flightAudit.inspection,'17');
+  assert.equal(flightAudit.resumed,String(expectedFlight(BigInt(flightAudit.before))));
 
   // Measure the real renderer while the pilot crosses seams and trims its bounded history.
   await page.reload();
@@ -502,7 +538,7 @@ try {
         const start=performance.now();
         $(flight?'flight':'go').click();$('halt').click();
         samples.push(performance.now()-start);
-        expected=flight?expected*2n:expected+1n;
+        expected=flight?api.nextScaleFlight(expected):expected+1n;
         const state=api.getState(),a=api.addressBigInt(expected);
         if(state.trailBig!==String(expected)||Math.abs(state.activeRingRadius-(1-api.xyzBigInt(a).y)/2)>1e-12)
           throw Error('Checkpoint or ring diverged at '+expected);
