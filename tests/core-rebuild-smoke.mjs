@@ -3,11 +3,13 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
+const preview = process.env.PP_M1 === '1';
+const build = preview ? 'Prime-Pyramid-M1.html' : 'core-rebuild.html';
 // Independent face-cycle oracle: increment from twice n until the next face matches.
 function expectedFlight(n){let m=n*2n;while((m-1n)%4n!==n%4n)m++;return m;}
 function flightSequence(seed,count){const values=[seed];for(let i=0;i<count;i++)values.push(expectedFlight(values.at(-1)));return values;}
 
-const html = await readFile(new URL('../core-rebuild.html', import.meta.url));
+const html = await readFile(new URL('../'+build, import.meta.url));
 const serviceWorker = await readFile(new URL('../service-worker.js', import.meta.url));
 const manifest = await readFile(new URL('../manifest.webmanifest', import.meta.url));
 const icon = await readFile(new URL('../icons/prime-pyramid.svg', import.meta.url));
@@ -22,7 +24,9 @@ function auditContinuousLens(source) {
   };
   const run = new Function(
     extract('const FACE_EDGE_INSET', 'function xyz(a)') + '\n' +
-    extract('function isqrtBigInt', '// Off-main-thread integer engine') + `
+    (preview ? extract('function makeMath()', 'const {evidence,serializeEvidence,restoreEvidence}') +
+      'const {addressBigInt}=math;'+extract('function nextScaleFlight','// Off-main-thread integer engine')
+      : extract('function isqrtBigInt', '// Off-main-thread integer engine')) + `
     let tier=9,bigScaleActive=false,pilotLens=true,bigScaleAnchor=1n,bigScaleWindow=32;
     let count=0,transitions=0;
     function check(n,previous,previousY){
@@ -483,7 +487,7 @@ try {
   for(const p of targets.slice(0,2)){
     await page.touchscreen.tap(p.x,p.y);
     await page.waitForFunction(n=>window.ppCoreRebuildTestAPI.getState().selectedBig===String(n),p.n,{timeout:3000});
-    assert.match(await page.locator('#tapStatus').textContent(),/V17 · Selected/);
+    assert.match(await page.locator('#tapStatus').textContent(),preview ? /M1 · Selected/ : /V17 · Selected/);
   }
   // Touch pointer fallback in isolation (no TouchEvent sequence).
   const pointerAudit=await page.evaluate(()=>{
@@ -657,6 +661,7 @@ try {
     await caches.open('other-project-cache');
   });
   await fresh.goto(new URL('/core-rebuild.html',page.url()).href);
+  if(preview) await fresh.evaluate(()=>navigator.serviceWorker.register('./service-worker.js'));
   await fresh.waitForFunction(()=>!!navigator.serviceWorker.controller);
   const keys=await fresh.evaluate(()=>caches.keys());
   assert.ok(!keys.includes('prime-pyramid-shell-v10-exact-independent-pilot'));

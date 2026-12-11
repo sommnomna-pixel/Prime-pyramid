@@ -1,0 +1,990 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="theme-color" content="#061321"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Prime Pyramid · Geometric Prime Explorer</title>
+<style>
+:root{color-scheme:dark;--ink:#e9fff9;--muted:#9bbdb9;--teal:#58d8c1;--gold:#ffd27a;--edge:#285c5d}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -15%,#173b42 0%,#07141c 45%,#03070d 82%);color:var(--ink);font:14px/1.45 ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+header{padding:18px clamp(14px,3vw,30px) 15px;background:linear-gradient(100deg,#07151cdd,#0b2529c9 55%,#101a27dd);border-bottom:1px solid #326d67;box-shadow:0 8px 35px #0007;position:relative}
+header:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--teal),#ffd27a,transparent);opacity:.65}
+h1{margin:0;font-size:clamp(23px,4.5vw,34px);font-weight:850;letter-spacing:.12em;text-shadow:0 0 24px #58d8c144}
+header p{margin:5px 0 0;color:#a9d0c9;font-size:10px;letter-spacing:.17em;text-transform:uppercase}
+main{max-width:1360px;margin:auto;padding:clamp(8px,1.8vw,20px)}
+.view{height:min(72svh,850px);min-height:390px;position:relative;border:1px solid #397e78;border-radius:19px;overflow:hidden;background:radial-gradient(ellipse at center,#102c38,#06131d 65%,#02080e);box-shadow:0 0 0 1px #143a3b inset,0 18px 60px #0008,0 0 34px #3bd7bc16;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none}
+.view:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(0deg,transparent 0px,transparent 3px,#8ce9d006 4px);mix-blend-mode:screen}
+.view:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(125deg,#8df4d20c,transparent 35%,transparent 70%,#f4c46b09)}
+canvas{width:100%;height:100%;display:block;touch-action:none!important;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.legacy-control{display:none!important}
+.read{position:absolute;top:14px;left:14px;z-index:2;background:#04131be0;border:1px solid #7bb9a76b;border-left:2px solid var(--gold);border-radius:12px;padding:10px 14px;min-width:135px;max-width:min(55%,420px);backdrop-filter:blur(12px);box-shadow:0 8px 30px #0005;pointer-events:none}
+.read small{display:block;color:#a3c5bf;font-size:9px;letter-spacing:.16em}
+.read strong{display:block;color:#ffe2a0;font-size:clamp(14px,4vw,24px);overflow-wrap:anywhere;max-width:calc(100vw - 75px);font-variant-numeric:tabular-nums;text-shadow:0 0 18px #ffd27a45}
+.read span{color:#74e6d0;font-size:10px;font-weight:850;letter-spacing:.1em}
+.trail-return{position:absolute;right:9px;top:9px;z-index:2;font-size:10px;padding:7px 10px;min-height:36px;color:#baffdf}.trail-return[hidden]{display:none}
+.pilot{position:absolute;left:14px;bottom:14px;z-index:2;display:flex;gap:8px;padding:8px;background:#04131be8;border:1px solid #4a8c8270;border-radius:14px;backdrop-filter:blur(12px);box-shadow:0 8px 30px #0006}
+select,button,input{font:inherit;color:inherit;background:#102b34;border:1px solid #477d7777;border-radius:10px;padding:9px 12px;min-height:42px;transition:border-color .18s,background .18s,transform .18s}
+button{font-size:11px;font-weight:800;letter-spacing:.07em;cursor:pointer;background:linear-gradient(145deg,#163a42,#0b202a);box-shadow:0 3px 10px #0002}
+button:hover{border-color:#72e0c5;background:linear-gradient(145deg,#1b4a4c,#102a35)}
+button:active{transform:translateY(1px)}
+.run{color:#baffdf;border-color:#71dfb17a;background:linear-gradient(145deg,#174b43,#102c32)}
+.stop{color:#ffd3c2;border-color:#ff92926b}
+.hint{padding:12px 5px;color:#a5c8c0;font-size:10px;letter-spacing:.04em}
+details{background:linear-gradient(145deg,#0a1c25ed,#07131ce8);border:1px solid #28575b;border-radius:15px;margin-top:11px;overflow:hidden;box-shadow:0 10px 28px #0003}
+summary{padding:14px 16px;font-weight:850;cursor:pointer;letter-spacing:.08em;text-transform:uppercase;font-size:11px;color:#c7f5e9;list-style-position:inside}
+details[open] summary{border-bottom:1px solid #28575b;background:#10262d}
+.tools{padding:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+label{display:grid;gap:6px;color:#9fc7bf;font-size:10px;letter-spacing:.04em;min-width:0}
+label input{width:100%;min-width:0}
+input[type=range]{accent-color:#65d9be;padding:4px 0;background:transparent;border:0;min-height:28px}
+input[type=text],input[type=number]{background:#07161e;border-color:#28575b}
+.wide{grid-column:1/-1}
+.status{color:#a9d9cd;font-size:11px;line-height:1.6}.prime-results{grid-column:1/-1;border:1px solid #386d67;border-radius:12px;background:#06141bdd;padding:10px;min-width:0}.prime-results header{padding:0;background:none;border:0;box-shadow:none;display:flex;justify-content:space-between;color:#bff7e8;font-size:11px}.prime-results header:after{display:none}.prime-results ol{margin:8px 0 0;padding:0;list-style:none;max-height:170px;overflow:auto;display:grid;gap:6px}.prime-results li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;align-items:center;border-bottom:1px solid #1e4244;padding:5px 0}.prime-results .result-name{font-size:10px;color:#e4f8ef;overflow-wrap:anywhere}.prime-results .db-state{font-size:9px;color:#8dc7ba}.prime-results .result-actions{display:flex;gap:5px;align-items:center}.prime-results button,.prime-results a{font-size:9px;min-height:28px;padding:5px 7px;text-decoration:none}.prime-results a{color:#ffd27a;border:1px solid #6c5d37;border-radius:7px}
+@media(max-width:560px){header{padding:14px 13px 12px}header p{font-size:8px;letter-spacing:.11em}.view{height:64svh;min-height:370px;border-radius:15px}.read{top:9px;left:9px;padding:8px 10px}.pilot{left:9px;bottom:9px;padding:6px;gap:5px}.pilot button{padding:8px 10px;min-height:38px;font-size:10px}.tools{grid-template-columns:1fr 1fr;gap:9px;padding:10px}.wide{grid-column:1/-1}.hint{font-size:9px}}
+@media(orientation:landscape) and (max-height:500px){.view{height:76svh;min-height:210px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+<header><h1>PRIME PYRAMID</h1><p>M1 preview · Geometric prime exploration · exact integer topology · four-face addressing</p></header>
+<main><section class="view" id="view"><canvas id="cv" aria-label="Interactive four-face number pyramid"></canvas><div class="read"><small>SELECTED INTEGER</small><strong id="val">1</strong><span id="kind">NEITHER</span></div><button class="trail-return" id="frameTrail" hidden>◎ CENTER TRAIL</button><div class="pilot"><button class="run" id="go">▶ STEP TRAIL</button><button class="run" id="flight">✦ SCALE FLIGHT</button><button class="stop" id="halt">■ STOP</button></div></section>
+<style>
+#m1,#dev{overflow-wrap:anywhere}
+#m1 .tools,#dev .tools{grid-template-columns:1fr 1fr}
+#m1 .tools>*,#dev .tools>*{min-width:0}
+#m1 select,#m1 input,#m1 textarea{font-size:16px;width:100%;min-width:0}
+#m1 textarea{background:#061419;color:var(--ink);border:1px solid var(--edge);border-radius:10px;padding:10px}
+#facts,#compare,#devState{white-space:pre-wrap;font-variant-numeric:tabular-nums;line-height:1.65;color:#c0e4dc}
+#facts{border-left:2px solid var(--teal);padding-left:12px}
+#links{display:flex;gap:6px;flex-wrap:wrap}
+#links button{max-width:100%;letter-spacing:0}
+#chip,#mStatus,#dev a{color:var(--gold)}
+#dev button{border-radius:32px}
+#dev a{text-align:center;padding:10px}
+#originGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;text-align:center}
+#originGrid button{padding:4px;letter-spacing:0;min-width:0}
+</style>
+<details id="m1"><summary>Mathematical inspector · <span id="chip">1</span></summary>
+<div class="tools">
+<label>Exact integer<input type="text" inputmode="numeric" id="target" placeholder="59"></label>
+<button id="jump" class="run">Locate</button>
+<button id="returnN">Centre selection</button><button id="pin">Pin for comparison</button>
+<div class="wide" id="compare"></div>
+<button id="corridor">Explore 59 → 859</button><button id="clearLayers">Clear layers &amp; reset view</button>
+<label>Ordinary faces<select id="faces"><option value="*">All faces</option><option>A</option><option>B</option><option>C</option><option>D</option><option value="-">Hide dots</option></select></label>
+<label>Relationship layer<select id="layer"><option value="">Off</option><option value="all">All links</option><option value="fixed-slot">Fixed slot</option><option value="right-edge-offset">Right offset</option><option value="track">Both tracks</option><option value="prime">Prime neighbours &amp; tuples</option><option value="factor">Factors &amp; exponent</option></select></label>
+<label>Modular shading<select id="shadow"><option value="">Off</option><option value="on">Sieve &amp; glow</option><option value="heat">Divisor count</option></select></label>
+<label>Proven prime dots<select id="dim"><option value="">Bright</option><option value="on">Dim</option></select></label>
+<div class="wide status">Shading fades displayed multiples of 2, 3, 5, 7, 11 and 13 except the primes themselves. Divisor count uses stronger coral rings for more distinct small divisors. Mint halos mark survivors, including possible composites. Cyan and lilac lines follow fixed slots and right offsets. Gold links show prime neighbours or tuples. Coral marks factors or exponents. Links can overlap under compression. Tap a ring or choose a value below. Single-track views label only that track. Face and prime filters affect ordinary dots only.</div>
+<div id="facts" class="wide"></div><div id="links" class="wide"></div>
+<button id="originView">Local origin at selection</button><button id="closeOrigin">Hide local view</button>
+<div id="originNote" class="wide status"></div><div id="originGrid" class="wide"></div>
+<label>Mersenne exponent<input type="text" id="power" inputmode="numeric" maxlength="1024" placeholder="127"></label><button id="symbol">Inspect 2ᵖ − 1</button>
+<div id="symbolText" class="wide status"></div>
+<button id="copyN">Copy details</button><button id="exportN">Export JSON</button>
+<label class="wide">Canonical evidence · paste an exported record to check it<textarea id="record" rows="2" maxlength="524288" spellcheck="false"></textarea></label>
+<button id="restoreN">Verify &amp; locate</button><button id="downloadN">Save JSON file</button>
+<div class="wide status" id="mStatus" role="status"></div>
+</div></details>
+<details id="dev"><summary>Development controls</summary><div class="tools">
+<div class="wide" id="devState" role="status">M1 · Isolated inspector preview</div>
+<button class="wide run" id="continueDev">▷ Continue development</button>
+<button id="viewBuild">◉ View build</button><button id="testDev">✓ Test &amp; fix</button>
+<button id="faultDev">⚑ Report fault</button><button id="auditDev">◎ Audit &amp; status</button>
+<button id="researchDev">◇ Research</button><button id="designDev">⚙ Adjust design</button>
+<a href="https://github.com/sommnomna-pixel/Prime-pyramid/blob/m1-canonical-preparation/docs/MASTER_IMPLEMENTATION_PLAN.md">Master plan</a>
+<a href="https://github.com/sommnomna-pixel/Prime-pyramid/blob/m1-canonical-preparation/PRIME_PYRAMID_HANDOVER.md">Handover</a>
+</div></details>
+<div class="hint"><strong id="tapStatus" aria-live="polite">M1 · Tap a number to inspect</strong><br><span id="flightPrimality">Scale Flight primality: not started</span><br>Face sequence: 1A · 2B · 3C · 4D · 5A… All four faces display their own numbers and markers. Gold dots are prime, teal composite, grey neither or untested. Face letters identify position. Rings mark selection and trail. Scale Flight starts at a newly selected integer while paused, then samples roughly double the value on the next face; Stop/Scale Flight resumes unless another integer is selected. Each visited sample is classified: gold = prime below 2^64, violet = probable prime (MR32), teal = composite, grey = neither or pending. Skipped integers are not tested. Compressed base tiers use a summary marker. Tap a number, dot, sample or family marker to inspect it. Tap the compressed base summary to expand it; drag to rotate, pinch to zoom.</div>
+<details open><summary>Core controls</summary><div class="tools"><label>Visible tiers<input id="tiers" type="range" min="3" max="150" value="9"></label><label><span>Ordinary numbers</span><select id="numberLayer"><option value="all">All integers</option><option value="prime">Primes only</option></select></label><label>Zoom<input id="zoom" type="range" min=".5" max="3.5" step=".05" value="1"></label><label>Face opacity <output id="opacityValue">18%</output><input id="faceOpacity" type="range" min="0" max="100" step="1" value="18"></label><label class="legacy-control">Find integer<input id="find" type="number" min="1" value="1"></label><button id="locate" class="legacy-control">LOCATE</button><button id="reset">RESET VIEW</button><label class="wide">Exact BigInt focus (decimal; no floating-point conversion)<input id="focusBig" type="text" inputmode="numeric" autocomplete="off" placeholder="Paste an exact integer, including hundreds of digits"></label><button id="focusExact" class="wide">FOCUS EXACT BIGINT ADDRESS</button><button id="pilotSeed">SET TRAIL START TO SELECTION</button><button id="pilotFollow">RETURN TO ACTIVE TRAIL</button><button id="inspectBase">INSPECT BASE TIERS</button><div class="wide status" id="pilotCheckpoint" aria-live="polite">Trail not started · starts at selection</div><div class="wide status" id="selectionStatus" aria-live="polite"></div><button id="focusMersenne">FOCUS M(p) VALUE</button><button id="focusLastMersenne">FOCUS LAST VERIFIED MERSENNE PRIME</button><label class="wide">High-tier scale span (binary tier doublings)<input id="bigScaleWindow" type="range" min="4" max="128" step="4" value="32"></label><button id="bigScaleRecenter" class="wide">RECENTER HIGH-TIER WINDOW ON SELECTED INTEGER</button><label class="wide">Trail speed<input id="speed" type="range" min="60" max="800" step="20" value="220"></label><div id="status" class="status wide">Paused · ready</div></div></details>
+<details><summary>Prime engine & Mersenne overlay</summary><div class="tools">
+<label>Scan start integer (exact decimal)<input id="scanStart" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="2"></label><label>Scan batch size<input id="scanBatch" type="number" min="100" max="100000" value="10000"></label><button id="scanGo" class="run">START EXACT SCAN</button><button id="scanStop" class="stop">PAUSE SCAN</button><label class="wide">BigInt search start / resume (exact decimal)<input id="bigSearchStart" type="text" inputmode="numeric" autocomplete="off" value="2"></label><label>BigInt odd-candidate batch<input id="bigScanBatch" type="number" min="16" max="10000" value="128"></label><button id="bigSearchGo" class="run">START BIGINT PRIME SEARCH</button><button id="bigSearchStop" class="stop">PAUSE BIGINT SEARCH</button>
+<label>Mersenne exponent start<input id="mersenneStart" type="number" min="2" value="2"></label><label>Mersenne exponent end<input id="mersenneEnd" type="number" min="2" value="1279"></label><button id="plotMersenne">PLOT M(p) ADDRESS TRAIL</button>
+<label class="wide">Lucas–Lehmer exponent p<input id="llExponent" type="number" min="2" value="31"></label><button id="llRun">RUN LUCAS–LEHMER TEST</button><button id="llStop">STOP LUCAS–LEHMER TEST</button><label>Mersenne search exponent start<input id="mexpStart" type="number" min="2" max="100000" value="1281"></label><label>Mersenne search exponent end<input id="mexpEnd" type="number" min="2" max="100000" value="5000"></label><button id="mexpGo" class="run">CONTINUE MERSENNE PRIME SEARCH</button><button id="mexpStop" class="stop">PAUSE MERSENNE SEARCH</button><div id="engineStatus" class="status wide">Exact scan idle · Mersenne overlay clear</div><section class="prime-results"><header><span>Prime findings & candidates · session</span><span id="primeResultCount">0</span></header><ol id="primeResults"></ol><small class="db-state">FactorDB P/PRP/U is a reference status; U does not prove a prime is newly discovered.</small></section>
+</div></details></main>
+<script>
+function makeMath(){const math={};
+(()=>{
+// M1 preparation: pure canonical arithmetic; not imported by V17.
+const ADDRESS_SCHEMA='pp.canonical.triangular.v1';
+const FACE_NAMES=Object.freeze(['A','B','C','D']);
+const UINT64_LIMIT=1n<<64n;
+const WHEEL30=Object.freeze([1,7,11,13,17,19,23,29]);
+function parsePositiveInteger(value,min=1n){let n;if(typeof value==='bigint')n=value;else if(typeof value==='number'){if(!Number.isSafeInteger(value))throw new RangeError('Use exact decimal text for integers outside the safe Number range');n=BigInt(value)}else if(typeof value==='string'&&/^[0-9]+$/.test(value.trim()))n=BigInt(value.trim());else throw new RangeError('Enter a positive integer using decimal digits only');if(n<min)throw new RangeError('Integer must be at least '+min);return n}
+function isqrtBigInt(n){if(n<0n)throw new RangeError('negative square root');if(n<2n)return n;let x=1n<<BigInt((n.toString(2).length+1)>>1);for(;;){let y=(x+n/x)>>1n;if(y>=x)return x;x=y}}
+function addressBigInt(n){if(typeof n!=='bigint'||n<1n)throw new RangeError('address requires a positive BigInt');const z=n-1n,f=z%4n,q=z/4n;let r=(isqrtBigInt(8n*q+1n)-1n)>>1n,start=r*(r+1n)/2n;while(q<start){r--;start=r*(r+1n)/2n}while(q>=start+r+1n){r++;start=r*(r+1n)/2n}return{n,face:Number(f),row:r,slot:q-start,tier:r+1n}}
+function integerAtAddress(row,faceIndex,slot){if(typeof row!=='bigint'||typeof slot!=='bigint'||row<0n||slot<0n||slot>row||!Number.isInteger(faceIndex)||faceIndex<0||faceIndex>3)throw new RangeError('invalid canonical row/face/slot');return 4n*(row*(row+1n)/2n+slot)+BigInt(faceIndex)+1n}
+// One increasing radial scale for base rows, visited history and family overlays.
+let lensCache;
+function deterministicPrime64(n){if(typeof n!=='bigint')throw new TypeError('Expected BigInt');if(n<2n)return false;if(n>18446744073709551615n)return null;for(let p of [2n,3n,5n,7n,11n,13n,17n,19n,23n,29n,31n,37n]){if(n===p)return true;if(n%p===0n)return false}let d=n-1n,s=0;while((d&1n)===0n){d>>=1n;s++}for(let a of [2n,325n,9375n,28178n,450775n,9780504n,1795265022n]){a%=n;if(a===0n)continue;let x=modPowBig(a,d,n);if(x===1n||x===n-1n)continue;let pass=false;for(let j=1;j<s;j++){x=x*x%n;if(x===n-1n){pass=true;break}}if(!pass)return false}return true}
+function probablePrimeBigInt(n){n=parsePositiveInteger(n);if(n<2n)return false;const small=[2n,3n,5n,7n,11n,13n,17n,19n,23n,29n,31n,37n];for(const p of small){if(n===p)return true;if(n%p===0n)return false}let d=n-1n,s=0;while((d&1n)===0n){d>>=1n;s++}const bases=[2n,3n,5n,7n,11n,13n,17n,19n,23n,29n,31n,37n,41n,43n,47n,53n,59n,61n,67n,71n,73n,79n,83n,89n,97n,101n,103n,107n,109n,113n,127n,131n];for(let a of bases){a%=n;if(a===0n)continue;let x=modPowBig(a,d,n);if(x===1n||x===n-1n)continue;let pass=false;for(let r=1;r<s;r++){x=x*x%n;if(x===n-1n){pass=true;break}}if(!pass)return false}return true}function modPowBig(a,e,m){if(typeof a!=="bigint"||typeof e!=="bigint"||typeof m!=="bigint"||m<1n||e<0n)throw RangeError("Invalid modular power");let z=1n%m;a=(a%m+m)%m;while(e){if(e&1n)z=z*a%m;a=a*a%m;e>>=1n}return z}
+function address(value){const a=addressBigInt(parsePositiveInteger(value));return Object.freeze({...a,schema:ADDRESS_SCHEMA,faceName:FACE_NAMES[a.face]})}
+function tierBounds(tier){const t=parsePositiveInteger(tier);return {tier:t,first:2n*(t-1n)*t+1n,last:2n*t*(t+1n),count:4n*t}}
+function serializeAddress(value){const a=address(value);return {schema:a.schema,n:String(a.n),face:a.face,row:String(a.row),slot:String(a.slot),tier:String(a.tier)}}
+function restoreAddress(r){if(!r||r.schema!==ADDRESS_SCHEMA||typeof r.n!=='string'||!(/^[1-9][0-9]*$/).test(r.n))throw new TypeError('Canonical record with exact decimal n required');const expected=serializeAddress(r.n);for(const k of ['face','row','slot','tier'])if(r[k]!==expected[k])throw new RangeError('Inconsistent canonical '+k);return address(r.n)}
+// Legacy geometry is incompatible. Migrate by exact integer only.
+function migrateLegacyInteger(value){return serializeAddress(value)}
+function mod(n,m){if(typeof n!=='bigint'||typeof m!=='bigint'||m<1n)throw new RangeError('BigInt arguments and positive modulus required');return ((n%m)+m)%m}
+function gcd(a,b){if(typeof a!=='bigint'||typeof b!=='bigint')throw new TypeError('BigInt required');a=a<0n?-a:a;b=b<0n?-b:b;while(b)[a,b]=[b,a%b];return a}
+function wheelCandidate(value,wheel=30){const n=parsePositiveInteger(value);if(wheel!==6&&wheel!==30)throw new RangeError('Supported wheels: 6, 30');return (wheel===6?[2n,3n]:[2n,3n,5n]).includes(n)||(n>1n&&gcd(n,BigInt(wheel))===1n)}
+function modularSignature(value,moduli=[2n,3n,4n,5n,6n,7n,11n,30n]){const n=parsePositiveInteger(value);return moduli.map(m=>({modulus:m,residue:mod(n,m)}))}
+function classify(value,{allowProbable=false}={}){const n=parsePositiveInteger(value);if(n===1n)return {n,status:'neither',method:'definition',exact:true};const result=deterministicPrime64(n);if(result!==null)return {n,status:result?'prime':'composite',method:'deterministic MR64',exact:true};for(const factor of [2n,3n,5n,7n,11n,13n,17n,19n,23n,29n,31n,37n])if(n%factor===0n)return {n,status:'composite',method:'small divisor',factor,exact:true};if(!allowProbable)return {n,status:'untested',method:'none',exact:false};const pass=probablePrimeBigInt(n);return {n,status:pass?'probable':'composite',method:'MR32',exact:!pass}}
+function trackValue(row,face,offset,kind='fixed-slot'){if(typeof row!=='bigint'||typeof offset!=='bigint'||offset<0n)throw new RangeError('BigInt row/offset required');if(kind!=='fixed-slot'&&kind!=='right-edge-offset')throw new RangeError('Unsupported track');return integerAtAddress(row,face,kind==='fixed-slot'?offset:row-offset)}
+function trackIdentity(value){const a=address(value);return {row:a.row,face:a.face,fixedSlot:a.slot,rightEdgeOffset:a.row-a.slot}}
+function mersenneExponent(value){const n=parsePositiveInteger(value),m=n+1n;return (m&(m-1n))===0n?BigInt(m.toString(2).length-1):null}
+function mersenneValue(exponent,{maxExponent=1000000}={}){const p=parsePositiveInteger(exponent);if(!Number.isSafeInteger(maxExponent)||maxExponent<1||maxExponent>1000000||p>BigInt(maxExponent))throw new RangeError('Mersenne materialization limit');return (1n<<p)-1n}
+function compactInteger(value,maxDigits=24){const s=String(parsePositiveInteger(value));if(!Number.isSafeInteger(maxDigits)||maxDigits<8)throw new RangeError('maxDigits >= 8 required');if(s.length<=maxDigits)return s;const left=Math.ceil((maxDigits-1)/2),right=maxDigits-1-left;return s.slice(0,left)+'…'+s.slice(-right)}
+function sieve(limit){if(!Number.isSafeInteger(limit)||limit<0||limit>10000000)throw new RangeError('sieve limit 0..10,000,000');const flags=new Uint8Array(limit+1);flags.fill(1,2);for(let p=2;p*p<=limit;p++)if(flags[p])for(let n=p*p;n<=limit;n+=p)flags[n]=0;return flags}
+function segmentedPrimes(start,end){if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<start||end>1e12||end-start+1>1000000)throw new RangeError('segment bounds: 0..10^12, max width 1,000,000');const flags=new Uint8Array(end-start+1);flags.fill(1);const root=Math.floor(Math.sqrt(end)),base=sieve(root);for(let p=2;p<=root;p++)if(base[p])for(let n=Math.max(p*p,Math.ceil(start/p)*p);n<=end;n+=p)flags[n-start]=0;const primes=[];for(let n=Math.max(2,start);n<=end;n++)if(flags[n-start])primes.push(n);return primes}
+function inspectInteger(value,options={}){const a=address(value);return {address:a,classification:classify(a.n,options),modularSignature:modularSignature(a.n),wheel6:wheelCandidate(a.n,6),wheel30:wheelCandidate(a.n,30),tracks:trackIdentity(a.n),mersenneExponent:mersenneExponent(a.n)}}
+
+// Exact notation survives even when materializing the integer is impractical.
+function mersenneSymbol(exponent){
+  const p=parsePositiveInteger(exponent);
+  return {kind:'mersenne',exponent:p,expression:'2^'+p+' − 1',bits:p,face:p===1n?0:2};
+}
+
+// An alternate audience-facing origin is a view transform only. Never serialize
+// the local slots as canonical coordinates or substitute them in a proof.
+function offsetView(origin,tiers=3){
+  const start=parsePositiveInteger(origin);
+  if(!Number.isSafeInteger(tiers)||tiers<1||tiers>16)throw RangeError('Expected 1 to 16 local tiers');
+  const result=[];
+  for(let k=1n;k<=2n*BigInt(tiers*(tiers+1));k++)
+    result.push({local:address(k),canonical:address(start+k-1n)});
+  return result;
+}
+
+Object.assign(math,{ADDRESS_SCHEMA,FACE_NAMES,UINT64_LIMIT,WHEEL30,parsePositiveInteger,isqrtBigInt,addressBigInt,integerAtAddress,deterministicPrime64,probablePrimeBigInt,modPowBig,address,tierBounds,serializeAddress,restoreAddress,migrateLegacyInteger,mod,gcd,wheelCandidate,modularSignature,classify,trackValue,trackIdentity,mersenneExponent,mersenneValue,compactInteger,sieve,segmentedPrimes,inspectInteger,mersenneSymbol,offsetView});})();
+(()=>{
+// M1 isolated research relationships. Exact evidence only; bounded incomplete work is explicit.
+const {address,parsePositiveInteger,deterministicPrime64,UINT64_LIMIT,gcd,isqrtBigInt,inspectInteger}=math;
+
+function boundedInt(value,min,max,label){if(!Number.isSafeInteger(value)||value<min||value>max)throw new RangeError(label+' outside supported bounds');return value}
+const smallPrimes=[2n,3n,5n,7n,11n,13n,17n,19n,23n,29n,31n,37n,41n,43n,47n,53n,59n,61n,67n,71n,73n,79n,83n,89n,97n];
+// Deterministic bounded Pollard rho, for unsigned 64-bit cofactors only.
+// Budget counts polynomial evaluations, not elapsed time. No probabilistic factor claims.
+function rho(n,budget){
+  if(n%2n===0n)return 2n;
+  for(let seed=1n;seed<=24n&&budget.left>=3;seed++){
+    let x=2n+seed,y=x,d=1n;
+    const f=v=>(v*v+seed)%n;
+    while(d===1n&&budget.left>=3){
+      x=f(x);y=f(f(y));budget.left-=3;d=gcd(x-y,n);
+    }
+    if(d>1n&&d<n)return d;
+  }
+  return null;
+}
+function verifyFactorization(record){
+  try{
+    if(!record||typeof record.n!=='bigint'||record.n<1n||typeof record.unresolved!=='bigint'||record.unresolved<1n||!Array.isArray(record.factors))return false;
+    if(record.complete!==(record.unresolved===1n))return false;
+    const n=record.n;let product=record.unresolved,last=1n;
+    if(product>n||record.factors.length>n.toString(2).length)return false;
+    for(const f of record.factors){
+      if(typeof f.prime!=='bigint'||f.prime<=last||deterministicPrime64(f.prime)!==true||!Number.isSafeInteger(f.exponent)||f.exponent<1||f.exponent>n.toString(2).length)return false;
+      // Multiply in bounded steps, reject oversized or false certificates early.
+      for(let i=0;i<f.exponent;i++){product*=f.prime;if(product>n)return false}
+      last=f.prime;
+    }
+    return product===n;
+  }catch{return false}
+}
+function factorInteger(value,{maxRhoSteps=120000}={}){
+  const n=parsePositiveInteger(value),budget={left:boundedInt(maxRhoSteps,0,1000000,'rho budget')};
+  const factors=new Map();let unresolved=1n,remaining=n;
+  const push=(p,e=1)=>factors.set(p,(factors.get(p)||0)+e);
+  for(const p of smallPrimes){
+    let exponent=0;
+    while(remaining%p===0n){remaining/=p;exponent++}
+    if(exponent)push(p,exponent);
+    if(remaining===1n)break;
+  }
+  // Never factor arbitrary-size unresolved values using an unbounded computation.
+  const work=remaining===1n?[]:[remaining];
+  while(work.length){
+    const m=work.pop();
+    if(m===1n)continue;
+    if(m>=UINT64_LIMIT){unresolved*=m;continue}
+    if(deterministicPrime64(m)===true){push(m);continue}
+    const s=isqrtBigInt(m);
+    if(s*s===m){work.push(s,s);continue}
+    const d=rho(m,budget);
+    if(d===null){unresolved*=m;continue}
+    if(d<=1n||d>=m||m%d!==0n)throw Error('Invalid factor split');
+    work.push(d,m/d);
+  }
+  const record={n,factors:[...factors.entries()].sort((a,b)=>a[0]<b[0]?-1:1).map(([prime,exponent])=>({prime,exponent})),unresolved,complete:unresolved===1n,rhoSteps:maxRhoSteps-budget.left};
+  if(!verifyFactorization(record))throw Error('Factor reconstruction failed');
+  return record;
+}
+const noNeighbor=(status,checked=0)=>({status,value:null,address:null,checked});
+function primeNeighbor(value,direction,{maxDistance=10000}={}){
+  const n=parsePositiveInteger(value);
+  if(direction!==-1&&direction!==1)throw new RangeError('direction must be -1 or 1');
+  boundedInt(maxDistance,0,1000000,'distance');
+  if(n>=UINT64_LIMIT)return noNeighbor('unsupported-domain');
+  let checked=0;
+  for(let d=1;d<=maxDistance;d++){
+    const candidate=n+BigInt(direction)*BigInt(d);
+    if(candidate<2n){return noNeighbor('no-lower-prime',checked)}
+    if(candidate>=UINT64_LIMIT){return noNeighbor('unsupported-domain',checked)}
+    checked++;
+    if(deterministicPrime64(candidate)===true)return {status:'found',value:candidate,address:address(candidate),distance:BigInt(d),checked};
+  }
+  if(direction===-1&&n-BigInt(maxDistance)<=2n)return noNeighbor('no-lower-prime',checked);
+  return noNeighbor('distance-limit',checked);
+}
+function primeNeighbors(value,options={}){
+  const n=parsePositiveInteger(value),previous=primeNeighbor(n,-1,options),next=primeNeighbor(n,1,options);
+  const isPrime=deterministicPrime64(n);
+  // If n is itself prime, previous-to-next spans two gaps, not one.
+  const leftGap=isPrime===true&&previous.status==='found'?n-previous.value:null;
+  const rightGap=isPrime===true&&next.status==='found'?next.value-n:null;
+  const containingGap=isPrime===false&&n>1n&&previous.status==='found'&&next.status==='found'?next.value-previous.value:null;
+  return {n,previous,next,isPrime,leftGap,rightGap,containingGap};
+}
+const CONSTELLATIONS=Object.freeze({
+  twin:Object.freeze([0n,2n]),triplet026:Object.freeze([0n,2n,6n]),triplet046:Object.freeze([0n,4n,6n]),quadruplet:Object.freeze([0n,2n,6n,8n])
+});
+function offsetsFor(kind){if(!Object.hasOwn(CONSTELLATIONS,kind))throw new RangeError('Unknown constellation');return CONSTELLATIONS[kind]}
+function constellationAt(value,kind){
+  const start=parsePositiveInteger(value),offsets=offsetsFor(kind),values=offsets.map(d=>start+d);
+  const classifications=values.map(n=>deterministicPrime64(n));
+  const status=classifications.includes(false)?'absent':classifications.includes(null)?'unsupported-domain':'verified';
+  return {kind,start,values,status,addresses:status==='verified'?values.map(address):[]};
+}
+function constellationsContaining(value,kinds=Object.keys(CONSTELLATIONS)){
+  const n=parsePositiveInteger(value),results=[],unknown=[];
+  for(const kind of [...new Set(kinds)])for(const offset of offsetsFor(kind)){
+    const start=n-offset;if(start<1n)continue;
+    const item=constellationAt(start,kind);
+    if(item.status==='verified')results.push(item);
+    else if(item.status==='unsupported-domain')unknown.push({kind,start});
+  }
+  return {n,results,unknown,complete:unknown.length===0};
+}
+// Enumerate constellations entirely contained in an inclusive bounded interval.
+// No partial tuple at its upper/lower boundary is reported.
+function enumerateConstellations(first,last,kind,{maxWidth=100000}={}){
+  const start=parsePositiveInteger(first),end=parsePositiveInteger(last),offsets=offsetsFor(kind);
+  boundedInt(maxWidth,1,1000000,'interval width');
+  if(end<start||end-start+1n>BigInt(maxWidth)||end>=UINT64_LIMIT)throw new RangeError('Unsupported constellation interval');
+  const results=[],cache=new Map();
+  const prime=n=>{if(!cache.has(n))cache.set(n,deterministicPrime64(n));return cache.get(n)};
+  for(let n=start;n+offsets.at(-1)<=end;n++){
+    if(offsets.every(d=>prime(n+d)))results.push({kind,start:n,values:offsets.map(d=>n+d),status:'verified',addresses:offsets.map(d=>address(n+d))});
+  }
+  return results;
+}
+function inspectRelationships(value,{factorOptions={},neighborOptions={},classificationOptions={}}={}){
+  const basic=inspectInteger(value,classificationOptions),n=basic.address.n;
+  return {...basic,factorization:factorInteger(n,factorOptions),neighbors:primeNeighbors(n,neighborOptions),constellations:constellationsContaining(n)};
+}
+
+Object.assign(math,{verifyFactorization,factorInteger,primeNeighbor,primeNeighbors,CONSTELLATIONS,constellationAt,constellationsContaining,enumerateConstellations,inspectRelationships});})();
+(()=>{
+// M1 mathematical overlay contract. No renderer dependencies; exact addresses remain primary.
+const {address,parsePositiveInteger,deterministicPrime64,mod,trackValue,trackIdentity,tierBounds,classify}=math;
+const {inspectRelationships,CONSTELLATIONS}=math;
+const OVERLAY_SCHEMA='pp.overlay.v1';
+const bounded=(v,lo,hi,name)=>{if(!Number.isSafeInteger(v)||v<lo||v>hi)throw new RangeError(name+' outside supported bounds');return v};
+function primeModuli(values){
+  if(!Array.isArray(values)||values.length<1||values.length>32)throw new RangeError('1..32 distinct prime moduli required');
+  const primes=values.map(x=>parsePositiveInteger(x,2n));
+  if(new Set(primes).size!==primes.length||primes.some(p=>p>997n||deterministicPrime64(p)!==true))throw new RangeError('Distinct prime moduli <=997 required');
+  return primes;
+}
+function normalizeTrack(track){
+  if(!track||!['fixed-slot','right-edge-offset'].includes(track.kind)||!Number.isInteger(track.face)||track.face<0||track.face>3||typeof track.offset!=='bigint'||track.offset<0n)throw new RangeError('Invalid canonical track');
+  return {kind:track.kind,face:track.face,offset:track.offset};
+}
+function offsetsFor(pattern){
+  if(pattern==='single')return [0n];
+  if(!Object.hasOwn(CONSTELLATIONS,pattern))throw new RangeError('Unknown pattern');
+  return CONSTELLATIONS[pattern];
+}
+function trackPolynomial(track){
+  const t=normalizeTrack(track);
+  return {a:2n,b:t.kind==='fixed-slot'?2n:6n,c:(t.kind==='fixed-slot'?4n:-4n)*t.offset+BigInt(t.face)+1n,minRow:t.offset};
+}
+function evaluatePolynomial(p,r){return (p.a*r+p.b)*r+p.c}
+// These are periodic divisibility profiles, not proof that all values in a residue class are composite.
+// Actual equality n=p is handled when assessing a real row, not in the periodic mask.
+function modularTrackProfile(track,{moduli=[2n,3n,5n,7n,11n,13n],pattern='single'}={}){
+  const t=normalizeTrack(track),p=trackPolynomial(t),offsets=offsetsFor(pattern);
+  const profiles=primeModuli(moduli).map(prime=>{
+    const blocked=[],allowed=[];
+    for(let r=0n;r<prime;r++){
+      const base=evaluatePolynomial(p,r);
+      const divisibleOffsets=offsets.filter(d=>mod(base+d,prime)===0n);
+      if(divisibleOffsets.length)blocked.push({residue:r,divisibleOffsets:[...divisibleOffsets]});else allowed.push(r);
+    }
+    return {prime,period:prime,blocked,allowed,allowedCount:allowed.length,blockedCount:blocked.length};
+  });
+  // Exact rational fraction of row residues surviving all divisibility masks by CRT.
+  // This does not account for the finite prime-equality exceptions.
+  const numerator=profiles.reduce((v,x)=>v*BigInt(x.allowedCount),1n),denominator=profiles.reduce((v,x)=>v*x.period,1n);
+  return {schema:OVERLAY_SCHEMA,track:t,polynomial:p,pattern,offsets:[...offsets],profiles,periodicSurvival:{numerator,denominator},meaning:'periodic-divisibility-only; prime equality exceptions excluded'};
+}
+function residueAssessment(value,{moduli=[2n,3n,5n,7n,11n,13n],pattern='single'}={}){
+  const n=parsePositiveInteger(value),ps=primeModuli(moduli),offsets=offsetsFor(pattern);
+  const members=offsets.map(offset=>{
+    const v=n+offset,divisors=ps.filter(p=>v!==p&&v%p===0n),exceptions=ps.filter(p=>v===p);
+    return {n:v,offset,divisors,primeEqualityExceptions:exceptions,status:v===1n?'neither':divisors.length?'excluded-composite':'survivor'};
+  });
+  return {n,pattern,members,status:members.every(x=>x.status==='survivor')?'survivor':'excluded',meaning:'survival is not primality evidence'};
+}
+function trackOverlay(track,{firstRow,lastRow,moduli=[2n,3n,5n,7n,11n,13n],pattern='single',maxRows=512}={}){
+  const t=normalizeTrack(track),p=trackPolynomial(t);
+  if(typeof firstRow!=='bigint'||typeof lastRow!=='bigint'||firstRow<p.minRow||lastRow<firstRow)throw new RangeError('Invalid track interval');
+  bounded(maxRows,1,4096,'row limit');if(lastRow-firstRow+1n>BigInt(maxRows))throw new RangeError('Track overlay too wide');
+  const profile=modularTrackProfile(t,{moduli,pattern}),points=[];
+  for(let row=firstRow;row<=lastRow;row++){
+    const n=trackValue(row,t.face,t.offset,t.kind),assessment=residueAssessment(n,{moduli,pattern});
+    points.push({address:address(n),assessment});
+  }
+  return {schema:OVERLAY_SCHEMA,kind:'track-residue',profile,firstRow,lastRow,points,coverage:'every row in interval; constellation offsets can lie outside selected track'};
+}
+// A bounded row/face window. No fake intermediate coordinates, no inferred prime states.
+function residueOverlay({firstTier,lastTier,faces=[0,1,2,3],moduli=[2n,3n,5n,7n,11n,13n],maxPoints=4096}={}){
+  const first=parsePositiveInteger(firstTier),last=parsePositiveInteger(lastTier);
+  bounded(maxPoints,1,65536,'point limit');
+  if(last<first||!Array.isArray(faces)||!faces.length||new Set(faces).size!==faces.length||faces.some(f=>!Number.isInteger(f)||f<0||f>3))throw new RangeError('Invalid overlay window');
+  const ps=primeModuli(moduli),count=BigInt(faces.length)*(last-first+1n)*(first+last)/2n;
+  if(count>BigInt(maxPoints))throw new RangeError('Overlay window too large; narrow tiers/faces');
+  const points=[],counts={survivor:0,excluded:0,neither:0};
+  for(let tier=first;tier<=last;tier++)for(let slot=0n;slot<tier;slot++)for(const face of faces){
+    const n=trackValue(tier-1n,face,slot),assessment=residueAssessment(n,{moduli:ps});
+    const status=n===1n?'neither':assessment.status;counts[status]++;
+    points.push({address:address(n),status,divisors:assessment.members[0].divisors,primeEqualityExceptions:assessment.members[0].primeEqualityExceptions});
+  }
+  return {schema:OVERLAY_SCHEMA,kind:'residue-shadow',firstTier:first,lastTier:last,faces:[...faces],moduli:ps,points,counts,coverage:'complete bounded window'};
+}
+function relationshipGraph(value,{trackRadius=2,factorOptions={},neighborOptions={},classificationOptions={}}={}){
+  bounded(trackRadius,0,16,'track radius');
+  const info=inspectRelationships(value,{factorOptions,neighborOptions,classificationOptions}),n=info.address.n;
+  const nodes=new Map(),edges=[],groups=[],edgeKeys=new Set();
+  const node=v=>{
+    const id=String(v);
+    if(!nodes.has(id)){
+      const evidence=v===n?info.classification:classify(v);
+      nodes.set(id,{id,address:address(v),classification:evidence.status,exact:evidence.exact,method:evidence.method});
+    }
+    return id;
+  };
+  const link=(v,kind,evidence,detail={})=>{
+    const from=node(n),to=node(v);if(from===to)return;
+    const key=from+'|'+to+'|'+kind;
+    if(!edgeKeys.has(key)){edgeKeys.add(key);edges.push({from,to,kind,evidence,...detail})}
+  };
+  node(n);
+  for(const f of info.factorization.factors)link(f.prime,'prime-factor','verified',{exponent:f.exponent});
+  if(info.factorization.unresolved>1n&&info.factorization.unresolved!==n)link(info.factorization.unresolved,'unresolved-cofactor','exact-divisor; primality not established');
+  for(const [kind,x] of [['previous-prime',info.neighbors.previous],['next-prime',info.neighbors.next]])if(x.status==='found')link(x.value,kind,'verified',{distance:x.distance});
+  if(info.mersenneExponent!==null)link(info.mersenneExponent,'mersenne-exponent','exact identity; exponent not necessarily prime');
+  for(const tuple of info.constellations.results){
+    const ids=tuple.values.map(node);
+    groups.push({id:tuple.kind+':'+tuple.start,kind:tuple.kind,members:ids,evidence:'verified primes'});
+    for(const v of tuple.values)link(v,tuple.kind,'verified primes');
+  }
+  const id=trackIdentity(n);
+  for(const [kind,offset] of [['fixed-slot',id.fixedSlot],['right-edge-offset',id.rightEdgeOffset]]){
+    for(let delta=-trackRadius;delta<=trackRadius;delta++){
+      const row=id.row+BigInt(delta);if(!delta||row<offset)continue;
+      link(trackValue(row,id.face,offset,kind),kind,'exact geometric identity',{rowDelta:delta});
+    }
+  }
+  return {schema:OVERLAY_SCHEMA,kind:'relationship-graph',selected:String(n),nodes:[...nodes.values()],edges,groups,limits:{factorizationComplete:info.factorization.complete,unresolved:info.factorization.unresolved,previous:info.neighbors.previous.status,next:info.neighbors.next.status,constellationsComplete:info.constellations.complete},inspector:info};
+}
+// Scene adapter preserves exact address; only the displayed normalized face fraction is approximate.
+// The existing V17 renderer must supply its own radial compression and camera projection.
+function overlayAnchor(value){
+  const a=address(value),denominator=a.row===0n?1n:a.row;
+  return {schema:OVERLAY_SCHEMA,address:a,face:a.face,faceFraction:{numerator:a.slot,denominator},firstRow:a.row===0n};
+}
+function sceneData(graph){
+  if(graph?.schema!==OVERLAY_SCHEMA||graph.kind!=='relationship-graph')throw new TypeError('Relationship graph required');
+  return {schema:OVERLAY_SCHEMA,kind:'scene-data',selected:graph.selected,markers:graph.nodes.map(n=>({id:n.id,anchor:overlayAnchor(n.address.n),classification:n.classification,exact:n.exact})),links:graph.edges.map(e=>({...e,geometry:'relationship-link; not a traversed integer path'})),groups:graph.groups};
+}
+
+Object.assign(math,{OVERLAY_SCHEMA,trackPolynomial,modularTrackProfile,residueAssessment,trackOverlay,residueOverlay,relationshipGraph,overlayAnchor,sceneData});})();
+(()=>{
+const {parsePositiveInteger, address, trackValue, integerAtAddress, deterministicPrime64, UINT64_LIMIT}=math;
+const {relationshipGraph, sceneData, modularTrackProfile}=math;
+
+// Frozen replay policy. Change schema when output, limits or methods change.
+const EVIDENCE_SCHEMA = 'pp.inspection.v1';
+const MAX_RECORD = 524288;
+function evidence(value) {
+  const n = parsePositiveInteger(value);
+  if (n.toString().length > 1024) throw RangeError('Inspector supports up to 1024 digits');
+  const graph = relationshipGraph(n, {
+    trackRadius: n < UINT64_LIMIT ? 16 : 4, classificationOptions: {allowProbable: n < (1n << 512n)}
+  });
+  const {face, fixedSlot, rightEdgeOffset} = graph.inspector.tracks;
+  const profiles = [
+    modularTrackProfile({face, kind:'fixed-slot', offset:fixedSlot}),
+    modularTrackProfile({face, kind:'right-edge-offset', offset:rightEdgeOffset})
+  ];
+  return {schema:EVIDENCE_SCHEMA, n:String(n), graph, scene:sceneData(graph), profiles};
+}
+function serializeEvidence(record) {
+  const text = JSON.stringify(record, (_, v) => typeof v === 'bigint' ? String(v) : v);
+  if (text.length > MAX_RECORD) throw RangeError('Evidence size limit');
+  return text;
+}
+// Require canonical JSON, including key order. Duplicate keys, extra fields,
+// rounded numbers and any invented claims fail the same full replay check.
+function restoreEvidence(text) {
+  if (typeof text !== 'string' || text.length > MAX_RECORD) throw RangeError('Invalid evidence size');
+  const input = JSON.parse(text);
+  if (input?.schema !== EVIDENCE_SCHEMA || typeof input.n !== 'string' ||
+      !/^[1-9][0-9]{0,1023}$/.test(input.n)) throw TypeError('Invalid evidence header');
+  const fresh = evidence(input.n);
+  if (serializeEvidence(fresh) !== text.trim()) throw Error('Evidence differs from canonical replay');
+  return fresh;
+}
+function trackRow(value, track) {
+  const a = address(value);
+  if (track.face !== a.face || track.offset > a.row) return null;
+  return trackValue(a.row, track.face, track.offset, track.kind) === a.n ? a.row : null;
+}
+// A row window may start at an arbitrarily high slot. Gaps span consecutive
+// primes in the integer interval only, never consecutive dots on one face.
+function rowWindow(level, firstSlot=0n, count=16) {
+  const tier = parsePositiveInteger(level);
+  if (typeof firstSlot !== 'bigint' || firstSlot < 0n || firstSlot >= tier ||
+      !Number.isSafeInteger(count) || count < 1 || count > 512) throw RangeError('Invalid row window');
+  const points=[], gaps=[];
+  let previous=null;
+  for (let slot=firstSlot; slot<tier && slot<firstSlot+BigInt(count); slot++) {
+    for(let face=0; face<4; face++){
+      const n=integerAtAddress(tier-1n, face, slot), prime=deterministicPrime64(n);
+      points.push({n, face, slot, prime});
+      if(prime){
+        if(previous!==null) gaps.push({from:previous,to:n,width:n-previous});
+        previous=n;
+      }
+    }
+  }
+  return {points, gaps, completeTier:firstSlot===0n && BigInt(count)>=tier,
+    exactPrimality:points.at(-1).n<UINT64_LIMIT};
+}
+
+Object.assign(math,{EVIDENCE_SCHEMA,MAX_RECORD,evidence,serializeEvidence,restoreEvidence,trackRow,rowWindow});})();
+return math;}const math=makeMath();const {evidence,serializeEvidence,restoreEvidence}=math;
+const {isqrtBigInt,addressBigInt,integerAtAddress,parsePositiveInteger,deterministicPrime64,probablePrimeBigInt,modPowBig}=math;
+
+(()=>{const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d'),view=$('view');let W=1,H=1,dpr=1,tier=9,zoom=1,faceOpacity=18,yaw=.2,pitch=-.15,panX=0,panY=0,labelFontSize=10,selected=1,selectedBig=1n,selectedPoint=null,trail=1,trailBig=1n,pilotStarted=false,flightSeedPending=false,pilotOrigin=1n,followPilot=true,bigTrailPoints=[],bigTrailValues=[],bigFlight=false,pilotLens=false,bigScaleActive=false,bigScaleAnchor=1n,bigScaleWindow=32,running=false,timer=null,pts=[],labelCount=0,labelRects=[],renderedPointCount=0,mersennePoints=[],verifiedMersennePoints=[],msearchTrail=[],primeResults=[],primeDbChecks=0,engineWorker=null,engineRunning=false,mersenneSearchRunning=false,bigSearchRunning=false,bigSearchChecked=0n,bigSearchNext=2n,bigSearchFoundCount=0,bigBatchReported=0,checkedCount=0,primeCount=0,scanNext=2n,scanBatchSize=10000n,activeBatchStart=2n;
+function lookupPrimeDatabase(value,statusNode){statusNode.textContent='Checking FactorDB…';fetch('https://factordb.com/api?query='+encodeURIComponent(value),{mode:'cors',cache:'no-store',signal:AbortSignal.timeout(8000)}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(data=>{const s=String(data.status||'U');statusNode.textContent=s==='P'?'KNOWN PRIME · FactorDB P':s==='PRP'?'KNOWN PROBABLE PRIME · FactorDB PRP':s==='U'?'NOT LISTED · FactorDB U (not proof of newness)':'DATABASE STATUS · '+s}).catch(()=>{statusNode.textContent='Browser lookup unavailable · use the FactDB link'})}
+function addPrimeResult(value,source,proof,autoCheck=false){const n=BigInt(String(value)).toString();if(primeResults.some(x=>x.value===n))return;const item={value:n,source,proof};primeResults.unshift(item);if(primeResults.length>50)primeResults.pop();const li=document.createElement('li'),name=document.createElement('span'),status=document.createElement('small'),actions=document.createElement('div'),focus=document.createElement('button'),lookup=document.createElement('button'),link=document.createElement('a');name.className='result-name';name.textContent=n+' · '+source+' · '+proof;status.className='db-state';status.textContent='Database not checked';actions.className='result-actions';focus.textContent='FOCUS';focus.onclick=()=>focusBig(n,true);lookup.textContent='CHECK DB';lookup.onclick=()=>lookupPrimeDatabase(n,status);link.textContent='DB ↗';link.href='https://factordb.com/index.php?query='+encodeURIComponent(n);link.target='_blank';link.rel='noopener noreferrer';actions.append(focus,lookup,link);li.append(name,status,actions);$('primeResults').prepend(li);while($('primeResults').children.length>50)$('primeResults').lastElementChild.remove();$('primeResultCount').textContent=primeResults.length+' recent';if(autoCheck&&primeDbChecks<3){primeDbChecks++;lookupPrimeDatabase(n,status)}}
+const face=['A','B','C','D'],colors=['#7be0c3','#f5c66b','#c5a0ff','#ff8e75'];
+function addr(n){
+  if(!Number.isSafeInteger(n)||n<1)throw RangeError('Positive safe integer required');
+  const {face:f,row,slot}=addressBigInt(BigInt(n)),r=Number(row),c=Number(slot);
+  return {n,f,r,c,u:r?c/r:0};
+}
+const FACE_EDGE_INSET=.18,FACE_CORNERS=[[0,1],[1,0],[0,-1],[-1,0]];
+function exactTierRadius(row,faceIndex,visible){
+  const ordinary=row===0?(faceIndex===0?0:.025):.06+.9*(row-1)/Math.max(1,visible-2);
+  return bigScaleActive?ordinary*lensParameters(visible).base/.96:ordinary;
+}
+function facePoint(faceIndex,radius,rawU,firstRow){const u=firstRow?0:FACE_EDGE_INSET+(1-2*FACE_EDGE_INSET)*rawU,c=FACE_CORNERS[faceIndex],d=FACE_CORNERS[(faceIndex+1)%4];return{x:c[0]*radius+(d[0]-c[0])*u*radius,y:1-2*radius,z:c[1]*radius+(d[1]-c[1])*u*radius}}
+function xyz(a){const radius=a.r<tier?exactTierRadius(a.r,a.f,tier):compressedTierBigInt(BigInt(a.r),tier);return facePoint(a.f,radius,a.u,a.r===0)}
+const baseLimit=2*150*151;
+const composite=math.sieve(baseLimit).map(x=>1-x);
+function ordinaryKind(n){
+  if(n===1)return 'neither';
+  if(n<=baseLimit)return composite[n]?'composite':'prime';
+  return selectionClass(BigInt(n)).toLowerCase();
+}
+const kindColors={prime:'#ffd166',composite:'#50afa8',neither:'#9caab0'};
+let primeOnly=false,activeRingRadius=null;
+$('numberLayer').onchange=()=>{primeOnly=$('numberLayer').value==='prime';draw()};
+const labelWidths=new Map();
+let cachedTier=0,baseNodes,widthFont;
+function baseSamples(max,stride){
+  if(cachedTier===tier)return baseNodes;
+  baseNodes=new Map();
+  for(let n=1;n<=max;n++){
+    const a=addr(n),candidate=tier<=12||(a.r%Math.max(1,Math.floor(tier/70))===0&&a.c%Math.max(1,Math.ceil(a.r/48))===0);
+    const sample=tier<=12||(a.r%stride===0&&a.c%stride===0);
+    if(candidate||sample)baseNodes.set(n,{a,point:xyz(a),candidate,sample});
+  }
+  cachedTier=tier;
+  return baseNodes;
+}
+let drawnOrdinaryTrail=[],drawnOutsideMarkers=[],mappedGeometryKey=null,baseAggregated=false,flightMarks=[],overlayHits=[],baseHit=null;let flightResults=new Map(),flightCounts={prime:0,probable:0,composite:0,neither:0},flightWorker=null,flightPending=null,flightError='';
+function refreshMappedGeometry(){const key=tier+'|'+pilotLens+'|'+bigScaleActive+'|'+bigScaleWindow+'|'+bigScaleAnchor.toString();if(key===mappedGeometryKey)return;mappedGeometryKey=key;cachedTier=0;if(selectedPoint)selectedPoint=xyzBigInt(addressBigInt(selectedBig));bigTrailPoints=bigTrailValues.map(n=>xyzBigInt(addressBigInt(n)));for(const group of [mersennePoints,verifiedMersennePoints,msearchTrail])for(const m of group){if(!m.address)m.address=addressBigInt(m.value??((1n<<BigInt(m.p))-1n));m.point=xyzBigInt(m.address)}}
+
+function proj(p){let x=p.x*Math.cos(yaw)-p.z*Math.sin(yaw),z=p.x*Math.sin(yaw)+p.z*Math.cos(yaw),y=p.y*Math.cos(pitch)-z*Math.sin(pitch);z=p.y*Math.sin(pitch)+z*Math.cos(pitch);let k=Math.min(W,H)*(bigScaleActive&&pilotLens?.31:.4)*zoom/(1+z*.15);return{x:W/2+x*k+panX,y:H*(bigScaleActive&&pilotLens?.47:.51)-y*k+panY}}
+function draw(){trackIds=selectedTrackIds();refreshMappedGeometry();drawnOrdinaryTrail=[];drawnOutsideMarkers=[];ctx.clearRect(0,0,W,H);const atmosphere=ctx.createRadialGradient(W*.48,H*.42,0,W*.48,H*.42,Math.max(W,H));atmosphere.addColorStop(0,'#12323d');atmosphere.addColorStop(.52,'#071923');atmosphere.addColorStop(1,'#02070d');ctx.fillStyle=atmosphere;ctx.fillRect(0,0,W,H);for(let i=0;i<58;i++){const sx=(i*7919%997)/997*W,sy=(i*6151%991)/991*H;ctx.beginPath();ctx.arc(sx,sy,i%11===0?1.2:.55,0,7);ctx.fillStyle=i%7===0?'#b6f8e7':'#91b9c8';ctx.globalAlpha=i%9===0?.55:.18;ctx.fill()}ctx.globalAlpha=1;pts=[];overlayHits=[];baseHit=null;labelCount=0;labelRects=[];renderedPointCount=0;const denseFont=10-2.5*Math.max(0,Math.min(1,(tier-12)/20));labelFontSize=Math.max(7,denseFont/(1+Math.max(0,zoom-1)*.3));let max=tier*(tier+1)/2*4,pointStride=Math.max(1,Math.ceil(Math.sqrt(max/2600)));
+for(let f=0;f<4;f++){let a=proj({x:0,y:1,z:0}),c0=[[0,-1,1],[1,-1,0],[0,-1,-1],[-1,-1,0]][f],c1=[[0,-1,1],[1,-1,0],[0,-1,-1],[-1,-1,0]][(f+1)%4],b=proj({x:c0[0],y:-1,z:c0[2]}),c=proj({x:c1[0],y:-1,z:c1[2]});ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.closePath();ctx.fillStyle=colors[f]+Math.round(faceOpacity*2.55).toString(16).padStart(2,'0');ctx.fill();ctx.strokeStyle='#4f9a8c';ctx.stroke()}
+// Screen-space label packing: actual centered glyph bounds, priority first, then top-to-bottom.
+const labelGrid=new Map(),labelCellW=64,labelCellH=16,priorityIds=new Set([selected,trail]),candidates=[],dotMap=new Map();
+const cellsFor=box=>{const cells=[];for(let gx=Math.floor(box.x/labelCellW);gx<=Math.floor((box.x+box.w)/labelCellW);gx++)for(let gy=Math.floor(box.y/labelCellH);gy<=Math.floor((box.y+box.h)/labelCellH);gy++)cells.push(gx+','+gy);return cells};
+const overlapsPlaced=box=>{for(const key of cellsFor(box)){const entries=labelGrid.get(key);if(entries)for(const b of entries)if(box.x<b.x+b.w&&box.x+box.w>b.x&&box.y<b.y+b.h&&box.y+box.h>b.y)return true}return false};
+const placeLabel=box=>{for(const key of cellsFor(box)){let entries=labelGrid.get(key);if(!entries)labelGrid.set(key,entries=[]);entries.push(box)}labelRects.push({x:box.x,y:box.y,w:box.w,h:box.h,n:box.n})};
+ctx.font=labelFontSize+'px system-ui';ctx.textAlign='center';ctx.textBaseline='top';
+const baseApex=proj({x:0,y:1,z:0}),baseEdge=proj({x:0,y:1-2*exactTierRadius(tier-1,0,tier),z:0});
+ baseAggregated=bigScaleActive&&Math.hypot(baseEdge.x-baseApex.x,baseEdge.y-baseApex.y)<120;
+ $('frameTrail').hidden=!(pilotStarted&&bigScaleActive);
+ const nodes=baseAggregated?new Map():new Map(baseSamples(max,pointStride));
+if(widthFont!==ctx.font){widthFont=ctx.font;labelWidths.clear()}
+for(const n of priorityIds)if(!baseAggregated&&n!==null&&n<=max&&!nodes.has(n)){const a=addr(n);nodes.set(n,{a,point:xyz(a)})}
+for(const [n,node] of nodes){const kind=ordinaryKind(n);if(!visibleFace(node.a.f))continue;if(primeOnly&&kind!=='prime')continue;
+const priority=priorityIds.has(n),candidate=trackIds?trackIds.has(n):priority||node.candidate,sample=priority||node.sample||!!trackIds?.has(n),a=node.a,p=proj(node.point),point={n,x:p.x,y:p.y,f:a.f,kind};if(sample)dotMap.set(n,point);if(candidate){const text=n+face[a.f],w=labelWidths.get(text)??(ctx.measureText(text).width+2);labelWidths.set(text,w);candidates.push({x:trackIds?p.x-14-w:p.x-w/2,y:trackIds?p.y-labelFontSize/2:p.y+7,w,h:labelFontSize+2,n,point,text,priority})}}
+if(tier>12||bigScaleActive)candidates.sort((a,b)=>Number(b.n===selected)-Number(a.n===selected)||Number(b.priority)-Number(a.priority)||a.y-b.y||a.x-b.x||a.n-b.n);
+const accepted=[];for(const box of candidates){if((tier>12||bigScaleActive)&&overlapsPlaced(box))continue;placeLabel(box);accepted.push(box);dotMap.set(box.n,box.point)}
+for(const p of dotMap.values()){const n=p.n;pts.push({n,x:p.x,y:p.y});ctx.globalAlpha=dotAlpha(n,p.kind);ctx.beginPath();ctx.arc(p.x,p.y,n===selected?5.5:n===trail?4:2.5,0,7);ctx.fillStyle=kindColors[p.kind];ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=priorityIds.has(n)?12:0;ctx.fill();ctx.shadowBlur=0;if(priorityIds.has(n)){ctx.strokeStyle=n===selected?'#fff4be':'#ffd166';ctx.stroke()}ctx.globalAlpha=1;renderedPointCount++}
+ctx.font=labelFontSize+'px system-ui';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillStyle='#e6f4ff';for(const box of accepted){ctx.globalAlpha=dotAlpha(box.n,box.point.kind);if(trackIds)drawTrackLabel(box);else ctx.fillText(box.text,box.point.x,box.point.y+7);ctx.globalAlpha=1;labelCount++}drawRelations();
+
+if(baseAggregated){const p=baseEdge;ctx.beginPath();ctx.arc(p.x,p.y,5,0,Math.PI*2);ctx.strokeStyle='#9bbdb9';ctx.lineWidth=1.5;ctx.stroke();ctx.font='10px system-ui';ctx.textAlign='center';ctx.fillStyle='#a8cde6';const text='Base tiers 1–'+tier+' · tap to expand';const width=ctx.measureText(text).width+8;baseHit={x:p.x,y:p.y,rect:{x:p.x-width/2,y:p.y+7,w:width,h:16}};ctx.fillText(text,p.x,p.y+9)}
+ // Draw every integer in the ordinary trail, including B and D; the address window is bounded, not parity-filtered.
+if(!primeOnly&&!bigFlight&&trail!==null&&bigTrailValues.length>1){drawnOrdinaryTrail=bigTrailValues.slice(-61).map(Number);ctx.beginPath();drawnOrdinaryTrail.forEach((n,i)=>{const p=proj(xyz(addr(n)));if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y)});ctx.strokeStyle='#ffd166';ctx.globalAlpha=.7;ctx.lineWidth=1.5;ctx.stroke();ctx.globalAlpha=1}
+// Out-of-window ordinary markers use the same compressed projection, on every face.
+for(const n of new Set([selected,trail])){if(n!==null&&n>max&&visibleFace(addr(n).f)&&(!primeOnly||ordinaryKind(n)==='prime')){const p=proj(xyz(addr(n)));ctx.beginPath();ctx.arc(p.x,p.y,n===selected?7:5,0,7);ctx.fillStyle=kindColors[ordinaryKind(n)]??kindColors.neither;ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=18;ctx.fill();ctx.shadowBlur=0;pts.push({n,x:p.x,y:p.y});drawnOutsideMarkers.push(n)}}
+// Continuous exact-integer trail in compressed high-tier coordinates.
+flightMarks=[];
+ if(bigFlight){
+   // Discrete samples, not connecting chords through unvisited integers.
+   for(let i=bigTrailPoints.length-1;i>=0&&flightMarks.length<32;i--){
+     const p=proj(bigTrailPoints[i]);
+     if(p.x<5||p.x>W-5||p.y<5||p.y>H-5||flightMarks.some(q=>Math.hypot(p.x-q.x,p.y-q.y)<8))continue;
+     const classification=flightResults.get(bigTrailValues[i])||'pending';flightMarks.push({x:p.x,y:p.y,n:bigTrailValues[i].toString(),classification});overlayHits.push({x:p.x,y:p.y,n:bigTrailValues[i].toString(),kind:'flight'});
+     ctx.beginPath();ctx.arc(p.x,p.y,i===bigTrailPoints.length-1?4:2.5,0,Math.PI*2);
+     ctx.strokeStyle=classification==='prime'?'#ffd166':classification==='probable'?'#c5a8ff':classification==='composite'?'#50afa8':'#9caab0';ctx.lineWidth=classification==='prime'||classification==='probable'?2:1.2;ctx.globalAlpha=i===bigTrailPoints.length-1?1:.75;ctx.stroke();ctx.globalAlpha=1;
+   }
+ }else if(trail===null&&bigTrailPoints.length>1){ctx.beginPath();bigTrailPoints.forEach((q,i)=>{const p=proj(q);if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y)});ctx.strokeStyle='#ffd166';ctx.lineWidth=2;ctx.shadowColor='#ffd166';ctx.shadowBlur=12;ctx.stroke();ctx.shadowBlur=0}
+if(pilotStarted&&!bigFlight&&trail===null){const p=proj(xyzBigInt(addressBigInt(trailBig)));overlayHits.push({x:p.x,y:p.y,n:trailBig.toString(),kind:'trail'});ctx.beginPath();ctx.arc(p.x,p.y,6,0,7);ctx.fillStyle='#ffd166';ctx.shadowColor='#ffd166';ctx.shadowBlur=14;ctx.fill();ctx.shadowBlur=0;}
+// Exact BigInt focus marker, independent of ordinary integer range.
+if(selectedPoint){const p=proj(selectedPoint);overlayHits.push({x:p.x,y:p.y,n:selectedBig.toString(),kind:'focus'});ctx.beginPath();ctx.arc(p.x,p.y,8,0,7);ctx.strokeStyle='#fff1a8';ctx.lineWidth=2;ctx.shadowColor='#fff1a8';ctx.shadowBlur=18;ctx.stroke();ctx.shadowBlur=0;ctx.font='10px system-ui';ctx.fillStyle='#fff1a8';if(!trackIds)ctx.fillText('EXACT FOCUS',p.x+11,p.y-9)}
+activeRingRadius=null;if(pilotStarted){const ringPoint=xyzBigInt(addressBigInt(trailBig));const radius=activeRingRadius=(1-ringPoint.y)/2,pulse=2+Math.sin(Date.now()/190)*3,corners=[[0,1],[1,0],[0,-1],[-1,0]];ctx.beginPath();corners.forEach((q,i)=>{const p=proj({x:q[0]*radius,y:1-2*radius,z:q[1]*radius});if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y)});ctx.closePath();ctx.strokeStyle='#58d8c1';ctx.lineWidth=1.4+pulse*.15;ctx.globalAlpha=.42+pulse*.08;ctx.shadowColor='#58d8c1';ctx.shadowBlur=12+pulse*2;ctx.stroke();ctx.globalAlpha=1;ctx.shadowBlur=0}
+// Mersenne-family overlay: exact integer M(p) addresses, compressed only for display.
+if(mersennePoints.length){ctx.beginPath();let first=true;for(const m of mersennePoints){const p=proj(m.point);if(first){ctx.moveTo(p.x,p.y);first=false}else ctx.lineTo(p.x,p.y)}ctx.strokeStyle='#a78bfa';ctx.lineWidth=2.4;ctx.shadowColor='#a78bfa';ctx.shadowBlur=12;ctx.stroke();ctx.shadowBlur=0;for(const m of mersennePoints){const p=proj(m.point);overlayHits.push({x:p.x,y:p.y,n:m.value.toString(),kind:'mersenne'});ctx.beginPath();ctx.arc(p.x,p.y,4.5,0,7);ctx.fillStyle='#c5a8ff';ctx.fill();ctx.font='9px system-ui';ctx.fillStyle='#e7d9ff';ctx.fillText('M('+m.p+')',p.x+7,p.y-6)}}
+if(msearchTrail.length){ctx.beginPath();msearchTrail.forEach((m,i)=>{const p=proj(m.point);if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y)});ctx.strokeStyle='#67e8f9';ctx.lineWidth=2;ctx.globalAlpha=.78;ctx.stroke();ctx.globalAlpha=1;for(let i=0;i<msearchTrail.length;i++){const m=msearchTrail[i],p=proj(m.point);overlayHits.push({x:p.x,y:p.y,n:m.value.toString(),kind:'mersenne-search'});ctx.beginPath();ctx.arc(p.x,p.y,i===msearchTrail.length-1?6:2.7,0,7);ctx.fillStyle=m.prime?'#ffd166':'#67e8f9';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=i===msearchTrail.length-1?14:3;ctx.fill();ctx.shadowBlur=0;if(i===msearchTrail.length-1){ctx.font='bold 10px system-ui';ctx.fillStyle='#fff1a8';ctx.fillText('LL CANDIDATE · p='+m.p,p.x+10,p.y-10)}}}ctx.fillStyle='#a8cde6';ctx.font='10px system-ui';ctx.textAlign='center';if(W>600)ctx.fillText('CANONICAL INTEGER ADDRESS · '+tier+' DISPLAY TIERS',W/2,H-12)}
+function resize(){let r=cv.getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(devicePixelRatio||1,2);cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);draw()}
+
+const MAX_SAFE_BIG=9007199254740991n;
+
+function exactPrime(n){if(n===0||n===1)return false;return deterministicPrime64(parsePositiveInteger(n))}
+function compactInteger(n){const digits=n.toString();return digits.length>24?digits.slice(0,12)+'…'+digits.slice(-10):new Intl.NumberFormat('en-US').format(n)}
+function selectionClass(n){const sampled=flightResults.get(n);if(sampled)return sampled==='probable'?'PROBABLE PRIME (MR32)':sampled.toUpperCase();if(flightPending===n)return 'PRIMALITY TESTING';if(n===1n)return 'NEITHER';const p=deterministicPrime64(n);return p===null?'PRIMALITY NOT TESTED':p?'PRIME':'COMPOSITE'}
+function renderSelection(n,a=addressBigInt(n)){const kind=selectionClass(n);$('val').textContent=compactInteger(n);$('kind').textContent=kind;$('find').value=n.toString();$('selectionStatus').textContent='Exact address · face '+face[a.face]+' · tier '+a.tier+' · slot '+(a.slot+1n)+' · '+kind.toLowerCase()+' · '+(a.row<BigInt(tier)?'exact node':'compressed scale lens')}
+function selectInteger(n,{manual=true,center=false,lens=false}={}){const a=addressBigInt(n);if(manual){followPilot=false;if(!running)flightSeedPending=true}selectedBig=n;selected=n<=MAX_SAFE_BIG?Number(n):null;if(lens){pilotLens=!manual;bigScaleActive=a.row>=BigInt(tier);bigScaleAnchor=a.row||1n}selectedPoint=selected===null||lens?xyzBigInt(a):null;renderSelection(n,a);refreshInspection(n);if(center){const p=proj(xyzBigInt(a));panX+=W/2-p.x;panY+=H/2-p.y}return a}
+function show(value){const n=parsePositiveInteger(value);selectInteger(n);syncPilotReadout();draw()}
+function focusBig(value,center=true){const n=parsePositiveInteger(value),a=selectInteger(n,{center,lens:true});$('focusBig').value=n.toString();syncPilotReadout();draw();return a}
+function syncPilotReadout(){const mode=bigFlight?'Scale flight (sampled · four faces)':'Exact step trail';$('pilotCheckpoint').textContent=pilotStarted?mode+' · '+(running?'running':'paused')+' · origin '+compactInteger(pilotOrigin)+' · checkpoint '+compactInteger(trailBig)+(flightSeedPending?' · next Scale Flight starts at selection':'')+(followPilot?' · following':' · inspecting separately'):'Trail not started · starts at selection';$('pilotSeed').disabled=running}
+function setPilotStart(){if(running)return false;resetFlightTests();pilotStarted=true;flightSeedPending=false;followPilot=true;pilotOrigin=selectedBig;trailBig=selectedBig;trail=trailBig<=MAX_SAFE_BIG?Number(trailBig):null;bigFlight=false;bigTrailValues=[trailBig];bigTrailPoints=[xyzBigInt(addressBigInt(trailBig))];syncPilotReadout();$('status').textContent='Trail start set explicitly at '+compactInteger(trailBig);draw();return true}
+function advance(){if(!running)return;if(bigFlight&&!checkFlightSample(trailBig)){syncPilotReadout();draw();return}trailBig=bigFlight?nextScaleFlight(trailBig):trailBig+1n;trail=trailBig<=MAX_SAFE_BIG?Number(trailBig):null;const a=addressBigInt(trailBig);if(followPilot){pilotLens=true;bigScaleActive=a.row>=BigInt(tier);bigScaleAnchor=a.row||1n;selectInteger(trailBig,{manual:false})}bigTrailValues.push(trailBig);bigTrailPoints.push(xyzBigInt(a));if(bigTrailValues.length>240){flightResults.delete(bigTrailValues.shift());bigTrailPoints.shift()}$('status').textContent=(bigFlight?'Scale flight · sampled primality checks · cyclic A/B/C/D':'Exact sequential trail · no integer steps skipped')+' · face '+face[a.face];const ready=!bigFlight||checkFlightSample(trailBig);syncPilotReadout();draw();if(ready&&running)timer=setTimeout(advance,+$('speed').value)}
+// Every sampled position (including origin) must finish classification before
+// the next one is visited. Large expensive tests run on an independent worker.
+function updateFlightStats(){
+  const total=Object.values(flightCounts).reduce((a,b)=>a+b,0);
+  $('flightPrimality').textContent='Scale Flight · '+total+' samples classified · '+flightCounts.prime+' prime · '+flightCounts.probable+' probable · '+flightCounts.composite+' composite · '+flightCounts.neither+' neither'+(flightPending!==null?' · testing '+compactInteger(flightPending):'')+(flightError?' · '+flightError:'')+' · skipped integers not tested';
+}
+function resetFlightTests(){
+  if(flightWorker){flightWorker.terminate();flightWorker=null}
+  flightPending=null;flightError='';flightResults.clear();flightCounts={prime:0,probable:0,composite:0,neither:0};updateFlightStats();
+}
+function recordFlight(n,result){
+  if(flightResults.has(n))return;
+  flightResults.set(n,result);flightCounts[result]++;
+  if(result==='prime'||result==='probable')addPrimeResult(n,'Scale Flight sample',result==='prime'?'Deterministic MR (<2^64)':'MR32 probable · not proof');
+  if(selectedBig===n)renderSelection(n);
+  updateFlightStats();
+}
+function quickFlightClass(n){
+  if(n===1n)return 'neither';
+  const p=deterministicPrime64(n);if(p!==null)return p?'prime':'composite';
+  for(const d of [2n,3n,5n,7n,11n,13n,17n,19n,23n,29n,31n,37n])if(n%d===0n)return 'composite';
+  return null;
+}
+function checkFlightSample(n){
+  if(flightResults.has(n))return true;
+  if(flightPending!==null)return false;
+  flightError='';
+  const quick=quickFlightClass(n);
+  if(quick!==null){recordFlight(n,quick);return true}
+  if(n<(1n<<512n)){recordFlight(n,probablePrimeBigInt(n)?'probable':'composite');return true}
+  const source=[parsePositiveInteger,modPowBig,probablePrimeBigInt].map(f=>f.toString()).join('\n')+
+    '\nself.onmessage=e=>{const n=BigInt(e.data);self.postMessage({n:e.data,result:probablePrimeBigInt(n)?"probable":"composite"})}';
+  flightPending=n;if(selectedBig===n)renderSelection(n);updateFlightStats();
+  let url=null,job=null;
+  const fail=()=>{
+    if(job&&flightWorker!==job)return;
+    if(job)job.terminate();flightWorker=null;flightPending=null;running=false;clearTimeout(timer);timer=null;
+    flightError='Test interrupted; press Scale Flight to retry this same sample';
+    if(selectedBig===n)renderSelection(n);updateFlightStats();syncPilotReadout();draw();
+  };
+  try{
+    url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));job=new Worker(url);flightWorker=job;
+    job.onerror=fail;job.onmessageerror=fail;
+    job.onmessage=e=>{
+      if(flightWorker!==job)return;
+      if(e.data?.n!==n.toString()||!['probable','composite'].includes(e.data.result)){fail();return}
+      job.terminate();flightWorker=null;flightPending=null;recordFlight(n,e.data.result);syncPilotReadout();draw();
+      if(running&&bigFlight)timer=setTimeout(advance,+$('speed').value);
+    };
+    job.postMessage(n.toString());
+  }catch(e){fail()}finally{if(url)URL.revokeObjectURL(url)}
+  return false;
+}
+function startPilot(flight){if(running)return;if(!pilotStarted||(flight&&flightSeedPending))setPilotStart();if(bigFlight!==flight){resetFlightTests();pilotOrigin=trailBig;bigTrailValues=[trailBig];bigTrailPoints=[xyzBigInt(addressBigInt(trailBig))]}bigFlight=flight;flightSeedPending=false;running=true;advance()}
+$('go').onclick=()=>startPilot(false);$('flight').onclick=()=>startPilot(true);$('halt').onclick=()=>{running=false;clearTimeout(timer);timer=null;syncPilotReadout();$('status').textContent='Paused at '+compactInteger(trailBig)+' · resume continues from this exact checkpoint'};
+$('frameTrail').onclick=()=>{if(!pilotStarted)return;zoom=1;panX=0;panY=0;$('zoom').value=1;followPilot=true;selectInteger(trailBig,{manual:false,lens:true});syncPilotReadout();draw()};$('pilotSeed').onclick=setPilotStart;$('pilotFollow').onclick=()=>{if(!pilotStarted){$('status').textContent='Start the trail first';return}followPilot=true;selectInteger(trailBig,{manual:false,center:true,lens:true});syncPilotReadout();draw()};
+$('locate').onclick=()=>{try{show($('find').value)}catch(e){$('selectionStatus').textContent=e.message}};$('focusExact').onclick=()=>{try{focusBig($('focusBig').value,true)}catch(e){$('selectionStatus').textContent='Invalid integer · '+e.message}};$('focusBig').onkeydown=e=>{if(e.key==='Enter')$('focusExact').click()};$('focusMersenne').onclick=()=>{const p=Math.max(2,Math.min(100000,Math.floor(+$('llExponent').value||2)));focusBig((1n<<BigInt(p))-1n,true)};$('focusLastMersenne').onclick=()=>{const m=verifiedMersennePoints.at(-1);if(m)focusBig(m.value,true);else $('engineStatus').textContent='No verified Mersenne prime has been found in this session yet.'};$('bigScaleWindow').oninput=()=>{bigScaleWindow=+$('bigScaleWindow').value;refreshBigScale()};$('bigScaleRecenter').onclick=()=>{followPilot=false;pilotLens=false;syncPilotReadout();bigScaleAnchor=addressBigInt(selectedBig).row||1n;bigScaleActive=bigScaleAnchor>=BigInt(tier);refreshBigScale()};function refreshBigScale(){selectedPoint=xyzBigInt(addressBigInt(selectedBig));bigTrailPoints=bigTrailValues.map(n=>xyzBigInt(addressBigInt(n)));draw()}$('find').onkeydown=e=>{if(e.key==='Enter')$('locate').click()};$('tiers').oninput=()=>{tier=+$('tiers').value;draw()};$('zoom').oninput=()=>{zoom=+$('zoom').value;draw()};$('faceOpacity').oninput=()=>{faceOpacity=+$('faceOpacity').value;$('opacityValue').textContent=faceOpacity+'%';draw()};$('reset').onclick=()=>{yaw=.2;pitch=-.15;zoom=1;panX=0;panY=0;$('zoom').value=1;draw()};
+// Pick actual rendered markers and number labels, using exact integer identities.
+function openBase(){zoom=1;panX=0;panY=0;$('zoom').value=1;focusBig(1n,false)}
+$('inspectBase').onclick=openBase;
+function pickAt(clientX,clientY){
+  const r=cv.getBoundingClientRect(),x=clientX-r.left,y=clientY-r.top;
+  const inside=b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h;
+  const near=(items,limit)=>{let best=null,dist=limit;for(const p of items){if(p.x<0||p.x>W||p.y<0||p.y>H)continue;const d=Math.hypot(p.x-x,p.y-y);if(d<dist){dist=d;best=p}}return best};
+  if(baseHit&&(Math.hypot(baseHit.x-x,baseHit.y-y)<10||inside(baseHit.rect)))return {kind:'base'};
+  const points=[...pts,...overlayHits],direct=near(points,5);
+  if(direct)return {kind:'integer',n:String(direct.n)};
+  const labels=labelRects.filter(inside).map(b=>({x:b.x+b.w/2,y:b.y+b.h/2,n:b.n}));
+  const label=near(labels,Infinity);
+  if(label)return {kind:'integer',n:String(label.n)};
+  const closest=near(points,26);return closest?{kind:'integer',n:String(closest.n)}:null;
+}
+function applyPick(hit){
+  if(hit?.kind==='base'){openBase();$('tapStatus').textContent='M1 · Base tiers expanded';return true}
+  if(hit?.kind==='integer'){show(hit.n);$('tapStatus').textContent='M1 · Selected '+compactInteger(BigInt(hit.n));return true}
+  $('tapStatus').textContent='M1 · No number at tap — try a visible dot or label';return false;
+}
+const active=new Map();let one=null,two=null,tap=null;const centroid=()=>{let a=[...active.values()];return{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2}};const distance=()=>{let a=[...active.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};/* Native iOS touch path: claim the gesture at touchstart (not after Safari has begun scrolling).
+   preventDefault on the non-passive start suppresses compatibility pointer events; we rotate here directly. */
+let nativeTouchActive=false,nativeTouchStart=null,nativeTouchPinch=null,nativeTouchMoved=false,lastGestureEnd=-Infinity,touchPointer=null;
+const touchPoints=e=>Array.from(e.touches, q=>({x:q.clientX,y:q.clientY}));
+const startNativeTouch=e=>{e.preventDefault();touchPointer=null;nativeTouchActive=true;const p=touchPoints(e);nativeTouchMoved=p.length!==1;nativeTouchStart=p.length===1?{...p[0],yaw,pitch}:null;nativeTouchPinch=p.length>=2?{center:{x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2},dist:Math.max(1,Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)),panX,panY,zoom}:null;tap=p.length===1?{x:p[0].x,y:p[0].y,hit:pickAt(p[0].x,p[0].y)}:null;};
+const moveNativeTouch=e=>{if(!nativeTouchActive)return;e.preventDefault();const p=touchPoints(e);if(p.length===1&&nativeTouchStart){const dx=p[0].x-nativeTouchStart.x,dy=p[0].y-nativeTouchStart.y;if(!nativeTouchMoved&&Math.hypot(dx,dy)<10)return;nativeTouchMoved=true;yaw=nativeTouchStart.yaw+dx*.008;pitch=Math.max(-1,Math.min(1,nativeTouchStart.pitch+dy*.006));draw()}else if(p.length>=2&&nativeTouchPinch){nativeTouchMoved=true;const center={x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2},dist=Math.max(1,Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y));panX=nativeTouchPinch.panX+(center.x-nativeTouchPinch.center.x)*.25;panY=nativeTouchPinch.panY+(center.y-nativeTouchPinch.center.y);zoom=Math.max(.5,Math.min(3.5,nativeTouchPinch.zoom*dist/nativeTouchPinch.dist));$('zoom').value=zoom;draw()}};
+const endNativeTouch=e=>{if(!nativeTouchActive)return;e.preventDefault();if(!nativeTouchMoved&&tap&&e.changedTouches.length){const q=e.changedTouches[0];if(Math.hypot(q.clientX-tap.x,q.clientY-tap.y)<10)applyPick(tap.hit||pickAt(q.clientX,q.clientY));}lastGestureEnd=performance.now();if(e.touches.length){const p=touchPoints(e);nativeTouchStart=p.length===1?{...p[0],yaw,pitch}:null;nativeTouchPinch=p.length>=2?{center:{x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2},dist:Math.max(1,Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)),panX,panY,zoom}:null;tap=p.length===1?{x:p[0].x,y:p[0].y}:null;nativeTouchMoved=true}else{nativeTouchActive=false;nativeTouchStart=null;nativeTouchPinch=null;tap=null}};
+cv.addEventListener('touchstart',startNativeTouch,{passive:false});cv.addEventListener('touchmove',moveNativeTouch,{passive:false});cv.addEventListener('touchend',endNativeTouch,{passive:false});cv.addEventListener('touchcancel',e=>{lastGestureEnd=performance.now();touchPointer=null;nativeTouchActive=false;nativeTouchStart=null;nativeTouchPinch=null;tap=null},{passive:true});cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){if(!nativeTouchActive&&e.isPrimary!==false)touchPointer={id:e.pointerId,x:e.clientX,y:e.clientY,hit:pickAt(e.clientX,e.clientY),moved:false};else touchPointer=null;return;}e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch{}active.set(e.pointerId,{x:e.clientX,y:e.clientY});if(active.size===1){one={x:e.clientX,y:e.clientY,yaw,pitch};tap={x:e.clientX,y:e.clientY,hit:pickAt(e.clientX,e.clientY)};two=null}else if(active.size===2){one=null;let c=centroid();two={center:c,dist:Math.max(1,distance()),panX,panY,zoom};tap=null}});cv.addEventListener('pointermove',e=>{if(e.pointerType==='touch'){if(touchPointer?.id===e.pointerId&&Math.hypot(e.clientX-touchPointer.x,e.clientY-touchPointer.y)>=10)touchPointer.moved=true;return}if(!active.has(e.pointerId))return;e.preventDefault();active.set(e.pointerId,{x:e.clientX,y:e.clientY});if(active.size===1&&one){if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<8)return;tap=null;yaw=one.yaw+(e.clientX-one.x)*.008;pitch=Math.max(-1,Math.min(1,one.pitch+(e.clientY-one.y)*.006));draw()}else if(active.size>=2&&two){let c=centroid();panX=two.panX+(c.x-two.center.x);panY=two.panY+(c.y-two.center.y);zoom=Math.max(.5,Math.min(3.5,two.zoom*distance()/two.dist));$('zoom').value=zoom;draw()}});function release(e){if(e.pointerType==='touch'){const candidate=touchPointer;touchPointer=null;if(!nativeTouchActive&&candidate?.id===e.pointerId&&!candidate.moved&&Math.hypot(e.clientX-candidate.x,e.clientY-candidate.y)<10){lastGestureEnd=performance.now();applyPick(candidate.hit||pickAt(e.clientX,e.clientY))}return}lastGestureEnd=performance.now();const wasTap=e.type==='pointerup'&&tap&&active.size===1&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<8;active.delete(e.pointerId);if(wasTap)applyPick(tap.hit);tap=null;one=null;two=null;if(active.size===1){let a=[...active.values()][0];one={x:a.x,y:a.y,yaw,pitch};tap=null}else if(active.size===2){let c=centroid();two={center:c,dist:Math.max(1,distance()),panX,panY,zoom}}}cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',e=>{if(e.pointerType==='touch'){touchPointer=null;lastGestureEnd=performance.now();return}active.clear();tap=null;one=null;two=null;lastGestureEnd=performance.now()});cv.addEventListener('lostpointercapture',e=>{if(active.has(e.pointerId)){active.clear();tap=null;one=null;two=null}});
+// Some embedded iOS browser contexts deliver a compatibility click without a
+// complete TouchEvent sequence. Accept it only if no gesture was just handled.
+cv.addEventListener('click',e=>{if(nativeTouchActive||active.size||performance.now()-lastGestureEnd<650)return;lastGestureEnd=performance.now();applyPick(pickAt(e.clientX,e.clientY))});
+
+
+// Smallest integer >= 2*n on the next canonical face. Navigation, not primality testing.
+function nextScaleFlight(n){return 2n*n+(5n-n%4n)%4n}
+function log2BigInt(n){if(n<=0n)return-Infinity;const bits=n.toString(2).length,shift=Math.max(0,bits-53),head=Number(n>>BigInt(shift));return Math.log2(head)+shift}
+
+// One increasing radial scale for base rows, visited history and family overlays.
+let lensCache;
+function lensParameters(visible){
+  if(lensCache&&lensCache.visible===visible&&lensCache.anchor===bigScaleAnchor&&
+     lensCache.span===bigScaleWindow&&lensCache.pilot===pilotLens)return lensCache;
+  const baseLog=log2BigInt(BigInt(Math.max(1,visible-1)));
+  const extent=Math.max(0,log2BigInt(bigScaleAnchor)-baseLog);
+  const frontier=pilotLens?.96+.025*(-Math.expm1(-extent/bigScaleWindow)):.52;
+  const base=frontier/(1+extent/bigScaleWindow);
+  return lensCache={visible,anchor:bigScaleAnchor,span:bigScaleWindow,pilot:pilotLens,baseLog,extent,frontier,base};
+}
+function compressedTierBigInt(row,visible){
+  const ref=BigInt(Math.max(1,visible-1));
+  if(row<=ref)return exactTierRadius(Number(row),0,visible);
+  if(bigScaleActive){
+    const scale=lensParameters(visible),delta=log2BigInt(row)-scale.baseLog;
+    if(delta<=scale.extent)return scale.base*(1+delta/bigScaleWindow);
+    return scale.frontier+(.99-scale.frontier)*(-Math.expm1(-(delta-scale.extent)/bigScaleWindow));
+  }
+  const lr=(log2BigInt(row)-log2BigInt(ref))*Math.LN2;
+  return .96+.02*(-Math.expm1(-lr/3));
+}
+function xyzBigInt(a){const exact=a.row<BigInt(tier),radius=exact?exactTierRadius(Number(a.row),a.face,tier):compressedTierBigInt(a.row,tier),rawU=a.row===0n?0:a.row<=9007199254740991n?Number(a.slot)/Number(a.row):Number((a.slot<<53n)/a.row)/9007199254740992;return facePoint(a.face,radius,rawU,a.row===0n)}
+
+
+// Off-main-thread integer engine. It verifies every integer in the requested range;
+// deterministic Miller-Rabin bases are exact below 2^64. LL tests M(p) for prime p.
+const workerCode=`
+function pow(a,e,m){let z=1n;a%=m;while(e){if(e&1n)z=z*a%m;a=a*a%m;e>>=1n}return z}
+${modPowBig.toString()}\n${deterministicPrime64.toString()}
+function prime(n){return deterministicPrime64(n)}
+function pexp(p){if(p<2)return false;for(let d=2;d*d<=p;d++)if(p%d===0)return false;return true}
+${parsePositiveInteger.toString()}
+${probablePrimeBigInt.toString()}
+const probableMR32=probablePrimeBigInt;
+onmessage=async e=>{const m=e.data;if(m.type==='scan'){let n=BigInt(m.start),end=n+BigInt(m.batch)-1n,checked=0,found=[];for(;n<=end;n++){let r=prime(n);if(r===null){postMessage({type:'unsupported',n:n.toString(),checked,found});return}checked++;if(r)found.push(n.toString());if(checked%500===0){postMessage({type:'progress',next:(n+1n).toString(),checked,found});found=[];await new Promise(r=>setTimeout(r,0))}}postMessage({type:'done',next:n.toString(),checked,found})}
+if(m.type==='bigscan'){let n=BigInt(m.start),batch=Math.max(16,Math.min(10000,Number(m.batch)||128)),checked=0,found=[];if(n<2n)n=2n;if(n>2n&&n%2n===0n)n++;for(let i=0;i<batch;i++){const r=prime(n);let hit=r,proof='Deterministic MR (<2^64)';if(r===null){hit=probableMR32(n);proof='MR32 probable · not certified'}if(hit)found.push({n:n.toString(),proof});checked++;n=n===2n?3n:n+2n;if(checked%32===0){postMessage({type:'bigprogress',next:n.toString(),checked,found});found=[];await new Promise(r=>setTimeout(r,0))}}postMessage({type:'bigdone',next:n.toString(),checked,found})}
+if(m.type==='msearch'){let p=Math.max(2,m.start),end=Math.max(p,m.end),checked=0,primeExponents=0,mersennePrimes=[];const exponentSieve=(${math.sieve.toString()})(end);if(p>2&&p%2===0)p++;for(;p<=end;p+=(p===2?1:2)){if(!exponentSieve[p])continue;primeExponents++;if(p===2){mersennePrimes.push({p,m:'3'});checked++;postMessage({type:'msearchhit',p,m:'3'});postMessage({type:'msearchcandidate',p,prime:true});postMessage({type:'msearchcheckpoint',next:3,checked,primeExponents,mersennePrimes:mersennePrimes.map(x=>x.p)});continue}let M=(1n<<BigInt(p))-1n,s=4n;for(let i=0;i<p-2;i++){s=(s*s-2n)%M;if(s<0n)s+=M;if(i%Math.max(1,Math.floor((p-2)/100))===0)postMessage({type:'msearchllprogress',p,iteration:i+1,total:p-2})}checked++;const isMersennePrime=s===0n;postMessage({type:'msearchcandidate',p,prime:isMersennePrime});if(isMersennePrime){const hit={p,m:M.toString()};mersennePrimes.push(hit);postMessage({type:'msearchhit',p,m:hit.m})}postMessage({type:'msearchcheckpoint',next:p===2?3:p+2,checked,primeExponents,mersennePrimes:mersennePrimes.map(x=>x.p)});await new Promise(r=>setTimeout(r,0))}postMessage({type:'msearchdone',next:p,checked,primeExponents,mersennePrimes:mersennePrimes.map(x=>x.p)})}
+if(m.type==='ll'){let p=m.p;if(!pexp(p)){postMessage({type:'llresult',p,primeExponent:false,prime:false});return}if(p===2){postMessage({type:'llresult',p,primeExponent:true,prime:true});return}let M=(1n<<BigInt(p))-1n,s=4n;for(let i=0;i<p-2;i++){s=(s*s-2n)%M;if(s<0n)s+=M;if(i%Math.max(1,Math.floor((p-2)/100))===0)postMessage({type:'llprogress',p,iteration:i+1,total:p-2})}postMessage({type:'llresult',p,primeExponent:true,prime:s===0n,mersenne:M.toString()})}
+}`;
+
+function parseExactScanStart(){return parsePositiveInteger($('scanStart').value,2n)}
+let workerOwner=null;
+function releaseWorker(){
+  if(engineWorker){engineWorker.onmessage=null;engineWorker.terminate()}
+  engineWorker=null;workerOwner=null;engineRunning=false;mersenneSearchRunning=false;bigSearchRunning=false;
+}
+function makeWorker(owner){
+  if(engineWorker){$('engineStatus').textContent='Worker busy · '+workerOwner+' · pause it or wait for completion';return false}
+  let batchReported=0;
+  const url=URL.createObjectURL(new Blob([workerCode],{type:'text/javascript'}));
+  try{engineWorker=new Worker(url)}catch(error){$('engineStatus').textContent='Worker unavailable · '+error.message;return false}
+  finally{URL.revokeObjectURL(url)}
+  workerOwner=owner;
+  const worker=engineWorker;
+  const fail=()=>{if(worker!==engineWorker)return;releaseWorker();$('engineStatus').textContent=owner+' interrupted · retry from the last reported checkpoint'};
+  worker.onerror=fail;worker.onmessageerror=fail;
+  worker.onmessage=e=>{if(worker!==engineWorker)return;const m=e.data;if(m.type==='progress'||m.type==='done'){checkedCount+=m.checked-batchReported;batchReported=m.checked;const list=m.found||[];primeCount+=list.length;for(const n of list)if(BigInt(n)>1000000n)addPrimeResult(n,'Exact scan','Deterministic MR (<2^64)');scanNext=BigInt(m.next);$('scanStart').value=scanNext.toString();$('engineStatus').textContent='Continuous exact scan · checked '+checkedCount.toLocaleString()+' integers · primes found '+primeCount+' · current next '+m.next+(list.length?' · primes '+list.join(', '):'');if(m.type==='done'&&engineRunning){activeBatchStart=scanNext;batchReported=0;engineWorker.postMessage({type:'scan',start:scanNext.toString(),batch:scanBatchSize.toString()})}}else if(m.type==='unsupported'){checkedCount+=m.checked-batchReported;primeCount+=(m.found||[]).length;for(const n of m.found||[])if(BigInt(n)>1000000n)addPrimeResult(n,'Exact scan','Deterministic MR (<2^64)');scanNext=BigInt(m.n);$('scanStart').value=scanNext.toString();engineRunning=false;$('engineStatus').textContent='Stopped: deterministic exact engine currently supports values below 2^64; '+m.n+' exceeds that limit. All preceding integers in this batch were accounted for.'}else if(m.type==='bigprogress'||m.type==='bigdone'){bigSearchChecked+=BigInt(m.checked-bigBatchReported);bigBatchReported=m.checked;const found=m.found||[];for(const hit of found){bigSearchFoundCount++;addPrimeResult(hit.n,'BigInt odd-candidate search',hit.proof,true)}bigSearchNext=BigInt(m.next);$('bigSearchStart').value=bigSearchNext.toString();$('engineStatus').textContent='BigInt candidate search · '+bigSearchChecked.toLocaleString()+' odd candidates checked · exact/probable hits '+bigSearchFoundCount+' · next '+bigSearchNext.toString();if(m.type==='bigdone'&&bigSearchRunning){bigBatchReported=0;engineWorker.postMessage({type:'bigscan',start:bigSearchNext.toString(),batch:Math.max(16,Math.min(10000,Math.floor(+$('bigScanBatch').value||128)))})}}else if(m.type==='msearchhit'){const value=(1n<<BigInt(m.p))-1n;addPrimeResult(value.toString(),'M('+m.p+')','Lucas–Lehmer proof',true);const point=xyzBigInt(addressBigInt(value));if(!mersennePoints.some(x=>x.p===m.p))mersennePoints.push({p:m.p,value,point});if(!verifiedMersennePoints.some(x=>x.p===m.p))verifiedMersennePoints.push({p:m.p,value,point});draw();$('engineStatus').textContent='EXACT MERSENNE PRIME FOUND · M('+m.p+') · '+value.toString()}else if(m.type==='msearchcandidate'){const value=(1n<<BigInt(m.p))-1n,point=xyzBigInt(addressBigInt(value));msearchTrail.push({p:m.p,value,prime:m.prime,point});if(msearchTrail.length>240)msearchTrail.shift();draw()}else if(m.type==='msearchcheckpoint'){$('mexpStart').value=m.next.toString();$('engineStatus').textContent='Mersenne exponent research · LL-tested '+m.checked+' prime exponents · next p '+m.next+' · Mersenne primes '+m.mersennePrimes.join(', ')}else if(m.type==='msearchdone'){mersenneSearchRunning=false;$('mexpStart').value=m.next.toString();$('engineStatus').textContent='Mersenne exponent range complete · tested '+m.checked+' prime exponents · exact Mersenne primes p='+m.mersennePrimes.join(', ')}else if(m.type==='msearchllprogress')$('engineStatus').textContent='Exact Lucas–Lehmer M('+m.p+') · iteration '+m.iteration.toLocaleString()+' / '+m.total.toLocaleString();else if(m.type==='llprogress')$('engineStatus').textContent='Lucas–Lehmer M('+m.p+') · iteration '+m.iteration.toLocaleString()+' / '+m.total.toLocaleString();else if(m.type==='llresult'){if(m.primeExponent&&m.prime){const value=(1n<<BigInt(m.p))-1n;addPrimeResult(value.toString(),'M('+m.p+')','Lucas–Lehmer proof',true);const point=xyzBigInt(addressBigInt(value));if(!verifiedMersennePoints.some(x=>x.p===m.p))verifiedMersennePoints.push({p:m.p,value,point});if(!mersennePoints.some(x=>x.p===m.p))mersennePoints.push({p:m.p,value,point});draw()}$('engineStatus').textContent=m.primeExponent?'Lucas–Lehmer exact result: M('+m.p+') '+(m.prime?'is PRIME':'is COMPOSITE'):'Exponent '+m.p+' is composite; LL test not applicable';}if(['unsupported','llresult','msearchdone'].includes(m.type))releaseWorker()};return true}
+$('bigSearchGo').onclick=()=>{if(bigSearchRunning)return;let start;try{start=parsePositiveInteger($('bigSearchStart').value,2n)}catch(err){$('engineStatus').textContent='BigInt search start invalid: '+err.message;return}if(!makeWorker('BigInt search'))return;bigSearchRunning=true;if(bigSearchNext!==start){bigSearchChecked=0n;bigSearchFoundCount=0}bigSearchNext=start;bigBatchReported=0;const batch=Math.max(16,Math.min(10000,Math.floor(+$('bigScanBatch').value||128)));engineWorker.postMessage({type:'bigscan',start:bigSearchNext.toString(),batch});$('engineStatus').textContent='BigInt candidate search starting at '+start.toString()+' · exact below 2^64, MR32 probable above · even composites skipped'};$('bigSearchStop').onclick=()=>{if(workerOwner!=='BigInt search')return;releaseWorker();$('bigSearchStart').value=bigSearchNext.toString();$('engineStatus').textContent='BigInt candidate search paused · tested '+bigSearchChecked.toLocaleString()+' odd candidates · resume at '+bigSearchNext.toString()};$('scanGo').onclick=()=>{if(engineRunning)return;let start;try{start=parseExactScanStart()}catch(err){$('engineStatus').textContent=err.message;return}if(!makeWorker('exact scan'))return;scanNext=start;engineRunning=true;scanBatchSize=BigInt(Math.max(100,Math.min(100000,Math.floor(+$('scanBatch').value||10000))));activeBatchStart=scanNext;engineWorker.postMessage({type:'scan',start:scanNext.toString(),batch:scanBatchSize.toString()});$('engineStatus').textContent='Continuous worker scan starting at '+scanNext.toString()+'; batch '+scanBatchSize.toString()+'. Deterministic Miller–Rabin coverage is exact below 2^64. Stop pauses safely at the reported checkpoint.'};
+$('scanStop').onclick=()=>{if(workerOwner!=='exact scan')return;releaseWorker();$('engineStatus').textContent='Paused at checkpoint '+scanNext.toLocaleString()+'; the unreported tail of the current batch will be rechecked, so no integers are skipped. Checked attempts '+checkedCount.toLocaleString()};
+$('plotMersenne').onclick=()=>{let a=Math.max(2,Math.floor(+$('mersenneStart').value||2)),b=Math.min(20000,Math.max(a,Math.floor(+$('mersenneEnd').value||a))),candidates=[];for(let p=a;p<=b;p++)if(exactPrime(p))candidates.push(p);if(candidates.length>80)candidates=Array.from({length:80},(_,i)=>candidates[Math.round(i*(candidates.length-1)/79)]);mersennePoints=candidates.map(p=>{const value=(1n<<BigInt(p))-1n;return{p,value,point:xyzBigInt(addressBigInt(value))}});draw();$('engineStatus').textContent='Mapped '+mersennePoints.length+' exact M(p) values at prime exponents; geometric address trail only, not a primality claim.'};
+$('llStop').onclick=()=>{if(workerOwner==='Lucas–Lehmer'){releaseWorker();$('engineStatus').textContent='Lucas–Lehmer interrupted · rerun the selected exponent'}};
+$('llRun').onclick=()=>{if(!makeWorker('Lucas–Lehmer'))return;let p=Math.max(2,Math.min(20000,Math.floor(+$('llExponent').value||2)));engineWorker.postMessage({type:'ll',p});$('engineStatus').textContent='Running Lucas–Lehmer test for M('+p+') in worker…'};
+$('mexpGo').onclick=()=>{if(mersenneSearchRunning)return;if(!makeWorker('Mersenne search'))return;msearchTrail=[];draw();mersenneSearchRunning=true;const start=Math.max(2,Math.min(100000,Math.floor(+$('mexpStart').value||2))),end=Math.max(start,Math.min(100000,Math.floor(+$('mexpEnd').value||start)));engineWorker.postMessage({type:'msearch',start,end});$('engineStatus').textContent='Searching every prime exponent from '+start+' through '+end+' with exact Lucas–Lehmer tests…'};
+$('mexpStop').onclick=()=>{if(workerOwner!=='Mersenne search')return;releaseWorker();$('engineStatus').textContent='Mersenne search paused at next exponent '+$('mexpStart').value+'; current LL test is safely interrupted and will be repeated on resume.'};
+
+// Inspector tasks have a separate worker and never acquire the scan or flight worker.
+let localOnly=false, trackIds=null;
+let current=null, pinned=null, request=0, inspectorWorker=null;
+const note = text => $('mStatus').textContent=text;
+const small = n => math.compactInteger(n,18);
+function visibleFace(f) {
+  const filter=$('faces').value;
+  return filter==='*' || filter===face[f];
+}
+const survives = n => n>1 && [2,3,5,7,11,13].every(p=>n===p||n%p!==0);
+function selectedTrackIds(){
+  const mode=$('layer').value;
+  if(!current||selectedBig>MAX_SAFE_BIG||!['fixed-slot','right-edge-offset'].includes(mode))return null;
+  return new Set([Number(current.n),...current.graph.edges.filter(e=>e.kind===mode).map(e=>Number(e.to))].filter(Number.isSafeInteger));
+}
+function dotAlpha(n,kind) {
+  if(n===selected||n===trail)return 1;
+  if(trackIds&&!trackIds.has(n))return survives(n)?.28:.10;
+  if($('shadow').value && !survives(n))return .16;
+  return $('dim').value && kind==='prime' ? .28 : 1;
+}
+function drawTrackLabel(box){
+  const {x,y,w,h,point,text}=box;
+  ctx.save();
+  ctx.fillStyle='#04131bec';ctx.fillRect(x-2,y-1,w+4,h+1);
+  ctx.fillStyle=point.kind==='prime'?'#ffd166':'#d2fff9';
+  ctx.fillText(text,x+w/2,y);
+  ctx.strokeStyle='#87c4c9';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(x+w+2,point.y);ctx.lineTo(point.x-7,point.y);ctx.stroke();
+  ctx.restore();
+}
+function drawRelations() {
+  const mode=$('layer').value;
+  ctx.save();
+  if($('shadow').value){
+    if($('shadow').value==='heat'){
+      for(const p of pts){
+        const count=[2,3,5,7,11,13].filter(q=>p.n!==q&&p.n%q===0).length;
+        if(!count)continue;
+        ctx.strokeStyle='rgba(255,125,88,'+Math.min(1,.18*count)+')';
+        ctx.lineWidth=1+count/2;
+        ctx.beginPath();ctx.arc(p.x,p.y,4,0,2*Math.PI);ctx.stroke();
+      }
+    }
+    ctx.strokeStyle='#73ffcb88';ctx.lineWidth=1.4;
+    ctx.beginPath();
+    for(const p of pts)if(survives(p.n)&&(!trackIds||trackIds.has(p.n))){
+      ctx.moveTo(p.x+5,p.y);ctx.arc(p.x,p.y,5,0,2*Math.PI);
+    }
+    ctx.stroke();
+  }
+  if(mode && current?.n===String(selectedBig)){
+    const origin=proj(xyzBigInt(current.graph.inspector.address));
+    const points=new Map(current.scene.markers.map(m=>[m.id,proj(xyzBigInt(m.anchor.address))]));
+    const used=new Set();
+    for(const link of current.scene.links){
+      const kind=link.kind;
+      const group=['fixed-slot','right-edge-offset'].includes(kind)?'track':
+        ['prime-factor','unresolved-cofactor','mersenne-exponent'].includes(kind)?'factor':'prime';
+      if(mode!=='all' && mode!==group && mode!==kind)continue;
+      const p=points.get(link.to);
+      ctx.strokeStyle=group==='prime'?'#ffd166':group==='factor'?'#ff9878':
+        kind==='fixed-slot'?'#58f4ed':'#c5a8ff';
+      let start=origin;
+      if(group==='track' && Math.abs(link.rowDelta)>1){
+        const prior=current.scene.links.find(x=>x.kind===kind && x.rowDelta===link.rowDelta-Math.sign(link.rowDelta));
+        start=points.get(prior.to);
+      }
+      ctx.beginPath();ctx.moveTo(start.x,start.y);ctx.lineTo(p.x,p.y);
+      ctx.globalAlpha=.62;ctx.lineWidth=1.4;ctx.stroke();
+      ctx.globalAlpha=1;ctx.beginPath();ctx.arc(p.x,p.y,6,0,2*Math.PI);ctx.stroke();
+      if(!used.has(link.to))overlayHits.push({x:p.x,y:p.y,n:link.to,kind:'relationship'});
+      used.add(link.to);
+    }
+  }
+  ctx.restore();
+}
+function comparison(){
+  if(!pinned || !current){$('compare').textContent='';return}
+  const a=pinned.graph.inspector,b=current.graph.inspector;
+  const common=a.modularSignature.filter((v,i)=>v.residue===b.modularSignature[i].residue);
+  const match=current.profiles.filter(p=>math.trackRow(a.address.n,p.track)!==null);
+  $('compare').textContent='Pinned '+small(a.address.n)+' '+a.address.faceName+' · '+a.classification.status+
+    '   Δn '+(b.address.n-a.address.n)+'   Δrow '+(b.address.row-a.address.row)+
+    '\nShared residues mod '+(common.map(x=>x.modulus).join(', ')||'none')+
+    ' · Shared tracks '+(match.map(p=>p.track.kind).join(', ')||'none');
+}
+function showRecord(data){
+  current=data;
+  const {address:a,classification:c,factorization:f,neighbors:g,constellations:t,
+    modularSignature:s,mersenneExponent:p,wheel6,wheel30}=data.graph.inspector;
+  const factors=f.factors.map(x=>x.prime+(x.exponent===1?'':'^'+x.exponent));
+  if(!f.complete)factors.push(f.unresolved+' (unresolved)');
+  const lines=[
+    a.n+' · '+a.faceName+' · tier '+a.tier+' · slot '+(a.slot+1n),
+    c.status.toUpperCase()+' · '+c.method+(c.exact?'':' · unproven'),
+    'Factors  '+(factors.join(' × ')||'unit'),
+    'Previous  '+(g.previous.value??g.previous.status)+'   Next  '+(g.next.value??g.next.status),
+    g.containingGap!==null?'Containing gap  '+g.containingGap:'Left / right gaps  '+(g.leftGap??'—')+' / '+(g.rightGap??'—'),
+    'Tuples  '+(t.results.map(x=>x.kind+' ('+x.values.join(', ')+')').join(' · ')||(t.complete?'none':'outside exact range')),
+    'Residues  '+s.map(x=>x.residue+' mod '+x.modulus).join(' · '),
+    'Wheels  6 '+(wheel6?'pass':'out')+' · 30 '+(wheel30?'pass':'out'),
+    'Mersenne exponent  '+(p??'none'),
+    'Tracks through row r = '+a.row+' (zero-based)'
+  ];
+  for(const {track,polynomial:q,periodicSurvival:k} of data.profiles){
+    const ids=new Set([data.n,...data.graph.edges.filter(e=>e.kind===track.kind).map(e=>e.to)]);
+    const path=data.graph.nodes.filter(x=>ids.has(x.id)).sort((x,y)=>x.address.row<y.address.row?-1:1);
+    const primes=path.filter(x=>x.classification==='prime').length;
+    const unknown=path.filter(x=>!x.exact).length;
+    lines.push(track.kind+' '+track.offset+' · 2r² + '+q.b+'r '+(q.c<0n?'− '+(-q.c):'+ '+q.c)+
+      ' · r ≥ '+q.minRow+' · '+k.numerator+'/'+k.denominator+' residues survive');
+    lines.push(small(path[0].id)+' → '+small(path.at(-1).id)+' · '+primes+'/'+path.length+' verified primes · '+unknown+' unconfirmed');
+  }
+  lines.push('Periodic masks ignore prime equality exceptions. Survival does not prove primality.');
+  $('facts').textContent=lines.join('\n');
+  $('links').replaceChildren();
+  for(const {kind,to} of data.graph.edges){
+    const b=document.createElement('button');
+    b.textContent=kind+' · '+small(to);b.title=to;b.onclick=()=>focusBig(to,true);
+    $('links').append(b);
+  }
+  comparison();draw();
+}
+function localInspection(n){
+  localOnly=true;
+  const id=++request;
+  note('Worker unavailable · local inspection');
+  setTimeout(()=>{
+    if(id!==request||n!==selectedBig)return;
+    try{showRecord(evidence(n))}catch(e){$('facts').textContent=e.message}
+  },0);
+}
+function task(payload){
+  if(localOnly)return localInspection(payload.n);
+  if(!inspectorWorker){
+    const source=makeMath.toString()+';const api=makeMath();onmessage=({data:d})=>{try{postMessage({id:d.id,result:d.text!==undefined?api.restoreEvidence(d.text):api.evidence(d.n)})}catch(e){postMessage({id:d.id,error:e.message})}}';
+    const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
+    try{inspectorWorker=new Worker(url)}finally{URL.revokeObjectURL(url)}
+    inspectorWorker.onerror=event=>{
+      event.preventDefault();
+      inspectorWorker.terminate();inspectorWorker=null;
+      if(selectedBig.toString().length<=1024)localInspection(selectedBig);
+    };
+    inspectorWorker.onmessage=({data})=>{
+      if(data.id!==request)return;
+      if(data.error){note(data.error);return}
+      if(data.result.n!==String(selectedBig))return;
+      showRecord(data.result);
+    };
+  }
+  inspectorWorker.postMessage({id:++request,...payload});
+}
+function refreshInspection(n){
+  ++request;current=null;
+  $('chip').textContent=small(n);$('links').replaceChildren();
+  $('facts').textContent='';comparison();
+  if(!$('m1').open && !$('layer').value)return;
+  if(n.toString().length>1024){$('facts').textContent='Inspector limited to 1024 digits. Exact focus remains available.';return}
+  $('facts').textContent='Checking '+small(n)+'…';
+  try{task({n})}catch{localInspection(n)}
+}
+$('m1').ontoggle=()=>{if($('m1').open&&!current)refreshInspection(selectedBig)};
+for(const id of ['faces','dim','layer','shadow'])$(id).onchange=()=>{
+  if($('layer').value&&!current)refreshInspection(selectedBig);
+  draw();
+};
+$('jump').onclick=()=>{try{focusBig($('target').value,true);note('')}catch(e){note(e.message)}};
+$('target').onkeydown=e=>{if(e.key==='Enter')$('jump').click()};
+$('returnN').onclick=()=>{$('reset').click();focusBig(selectedBig,true)};
+$('pin').onclick=()=>{
+  if(!pinned&&!current)return note('Wait for inspection.');
+  pinned=pinned?null:current;$('pin').textContent=pinned?'Unpin':'Pin for comparison';comparison();
+};
+$('copyN').onclick=async()=>{
+  if(!current)return note('Wait for inspection.');
+  const text=$('facts').textContent;
+  try{await navigator.clipboard.writeText(text);note('Details copied.')}
+  catch{$('record').value=text;$('record').select();note('Select Copy to copy the highlighted details.')}
+};
+function exportRecord(save){
+  if(!current)return note('Wait for inspection.');
+  const text=serializeEvidence(current);
+  $('record').value=text;$('record').select();note('Canonical JSON prepared for '+small(current.n));
+  if(save){
+    const url=URL.createObjectURL(new Blob([text],{type:'application/json'}));
+    const a=document.createElement('a');a.href=url;a.download='prime-pyramid-evidence.json';a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }
+}
+$('exportN').onclick=()=>exportRecord(false);
+$('downloadN').onclick=()=>exportRecord(true);
+$('restoreN').onclick=()=>{
+  try{
+    const record=restoreEvidence($('record').value);
+    focusBig(record.n,true);note('Replayed and verified '+small(record.n));
+  }catch(e){note('Rejected · '+e.message)}
+};
+const dev=text=>$('devState').textContent=text;
+$('continueDev').onclick=()=>dev('Next checkpoint · Test selection, running flight, offline reload and both orientations on iPhone Safari and Brave. Send “Continue M1 validation” in chat to resume development.');
+$('viewBuild').onclick=()=>view.scrollIntoView();
+$('auditDev').onclick=()=>dev('M1 preview · V17 production separate · selected '+small(selectedBig)+' · checkpoint '+small(trailBig)+' · '+(running?'running':'paused')+' · '+overlayHits.length+' overlay targets');
+$('faultDev').onclick=()=>dev('Copy into chat with what happened and what you expected. M1 · '+W+'×'+H+' · tier '+tier+' · selected '+selectedBig+' · trail '+trailBig+' · layer '+($('layer').value||'off'));
+$('testDev').onclick=()=>{
+  try{
+    const a=addressBigInt(selectedBig);
+    if(integerAtAddress(a.row,a.face,a.slot)!==selectedBig)throw Error('Address mismatch');
+    restoreEvidence(serializeEvidence(evidence(59n)));
+    draw();dev('Address and 59 replay passed. Canvas redrawn. Report any remaining fault in chat.');
+  }catch(e){dev(e.message)}
+};
+$('researchDev').onclick=()=>{
+  $('m1').open=true;$('dim').value='';$('layer').value='fixed-slot';$('shadow').value='on';
+  $('faces').value='C';$('tiers').value=21;$('tiers').oninput();
+  $('numberLayer').value='all';$('numberLayer').onchange();
+  $('reset').click();yaw=Math.PI/4;pitch=.05;zoom=1.08;$('zoom').value=zoom;
+  focusBig(59n,false);view.scrollIntoView();
+  dev('Face C · 59 to 859 · fixed slot 5 · 15 of 17 prime. Composite exceptions 703 and 779.');
+};
+$('designDev').onclick=()=>{const d=$('faceOpacity').closest('details');d.open=true;d.scrollIntoView()};
+
+$('corridor').onclick=()=>$('researchDev').click();
+$('clearLayers').onclick=()=>{
+  for(const id of ['dim','shadow','layer'])$(id).value='';
+  $('faces').value='*';$('numberLayer').value='all';$('numberLayer').onchange();
+  $('reset').click();
+};
+$('originView').onclick=()=>{
+  const grid=$('originGrid');grid.replaceChildren();
+  const start=selectedBig;
+  $('originNote').textContent='Local origin '+small(start)+' · 3 levels. Each column is a local face. Letters on buttons give canonical faces.';
+  for(const text of ['Local A','Local B','Local C','Local D']){
+    const label=document.createElement('span');label.textContent=text;grid.append(label);
+  }
+  for(const {local,canonical:a} of math.offsetView(start)){
+    const b=document.createElement('button');
+    b.textContent=small(a.n)+a.faceName;
+    b.title='Local level '+local.tier+' slot '+(local.slot+1n)+' · exact n '+a.n;
+    if(local.slot===0n)b.style.borderTopColor='#71dfb1';
+    b.onclick=()=>focusBig(a.n,true);grid.append(b);
+  }
+};
+$('closeOrigin').onclick=()=>{$('originNote').textContent='';$('originGrid').replaceChildren()};
+$('symbol').onclick=()=>{
+  try{
+    const m=math.mersenneSymbol($('power').value);
+    $('symbolText').textContent=m.expression+' · '+m.bits+' bits · face '+face[m.face]+
+      (m.exponent<=3401n?' · exact value selected':' · symbolic only, selection unchanged');
+    if(m.exponent<=3401n)focusBig(math.mersenneValue(m.exponent),true);
+  }catch(e){$('symbolText').textContent=e.message}
+};
+
+window.ppCoreRebuildTestAPI={nextScaleFlight,probablePrimeBigInt,parsePositiveInteger,deterministicPrime64,parseScanStart:parseExactScanStart,inspect:show,address:addr,xyz,addressBigInt,integerAtAddress,compressedTierBigInt,xyzBigInt,focusBig,isPrime:exactPrime,getState:()=>({flightClassifications:bigTrailValues.map(n=>({n:n.toString(),classification:flightResults.get(n)||'pending'})),flightCounts:{...flightCounts},flightPending:flightPending?.toString()??null,flightError,flightSeedPending,pilotOrigin:pilotOrigin.toString(),flightHistory:bigTrailValues.map(String),baseAggregated,baseHit,overlayHits:[...overlayHits],flightMarks:[...flightMarks],activeRingRadius,primeOnly,workerOwner,selected,trail,pilotStarted,followPilot,running,tier,zoom,faceOpacity,labelFontSize,yaw,pitch,panX,panY,labelRects,drawnOrdinaryTrail:[...drawnOrdinaryTrail],drawnOutsideMarkers:[...drawnOutsideMarkers],mersenneGeometry:mersennePoints.map(m=>({p:m.p,point:m.point})),renderedPointNumbers:pts.map(p=>p.n),renderedPoints:pts.map(p=>({n:p.n,x:p.x,y:p.y})),engineRunning,checkedCount,primeCount,scanNext:scanNext.toString(),mersenneCount:mersennePoints.length,verifiedMersenneCount:verifiedMersennePoints.length,selectedBig:selectedBig.toString(),selectedPoint,trailBig:trailBig.toString(),bigTrailLength:bigTrailPoints.length,bigTrailValueCount:bigTrailValues.length,bigFlight,bigScaleActive,bigScaleAnchor:bigScaleAnchor.toString(),bigScaleWindow,labelCount,visibleLabelCount:labelRects.filter(b=>b.x>=0&&b.y>=0&&b.x+b.w<=W&&b.y+b.h<=H).length,renderedPointCount,mersenneSearchRunning,msearchTrailCount:msearchTrail.length,primeResultCount:primeResults.length,bigSearchRunning,bigSearchChecked:bigSearchChecked.toString(),bigSearchNext:bigSearchNext.toString(),bigSearchFoundCount})};new ResizeObserver(resize).observe(view);tier=+$('tiers').value;selectInteger(1n,{manual:false});syncPilotReadout();resize()})();
+</script></html>

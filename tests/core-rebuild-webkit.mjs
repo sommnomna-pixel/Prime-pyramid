@@ -3,13 +3,15 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { webkit, devices } from 'playwright';
 
+const preview = process.env.PP_M1 === '1';
+const build = preview ? 'Prime-Pyramid-M1.html' : 'core-rebuild.html';
 // Independent face-cycle oracle: increment from twice n until the next face matches.
 function expectedFlight(n){let m=n*2n;while((m-1n)%4n!==n%4n)m++;return m;}
 function flightSequence(seed,count){const values=[seed];for(let i=0;i<count;i++)values.push(expectedFlight(values.at(-1)));return values;}
 
 // Desktop-hosted WebKit with phone-sized emulation, not physical Safari.
 const files = {
-  '/core-rebuild.html':['core-rebuild.html','text/html'],
+  '/core-rebuild.html':[build,'text/html'],
   '/service-worker.js':['service-worker.js','application/javascript'],
   '/manifest.webmanifest':['manifest.webmanifest','application/manifest+json'],
   '/icons/prime-pyramid.svg':['icons/prime-pyramid.svg','image/svg+xml']
@@ -144,7 +146,7 @@ try {
   for(const p of targets.slice(0,2)){
     await page.touchscreen.tap(p.x,p.y);
     await page.waitForFunction(n=>window.ppCoreRebuildTestAPI.getState().selectedBig===String(n),p.n,{timeout:3000});
-    assert.match(await page.locator('#tapStatus').textContent(),/V17 · Selected/);
+    assert.match(await page.locator('#tapStatus').textContent(),preview ? /M1 · Selected/ : /V17 · Selected/);
   }
   // Touch pointer fallback in isolation (no TouchEvent sequence).
   const pointerAudit=await page.evaluate(()=>{

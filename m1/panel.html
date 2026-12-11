@@ -1,0 +1,47 @@
+<style>
+#m1,#dev{overflow-wrap:anywhere}
+#m1 .tools,#dev .tools{grid-template-columns:1fr 1fr}
+#m1 .tools>*,#dev .tools>*{min-width:0}
+#m1 select,#m1 input,#m1 textarea{font-size:16px;width:100%;min-width:0}
+#m1 textarea{background:#061419;color:var(--ink);border:1px solid var(--edge);border-radius:10px;padding:10px}
+#facts,#compare,#devState{white-space:pre-wrap;font-variant-numeric:tabular-nums;line-height:1.65;color:#c0e4dc}
+#facts{border-left:2px solid var(--teal);padding-left:12px}
+#links{display:flex;gap:6px;flex-wrap:wrap}
+#links button{max-width:100%;letter-spacing:0}
+#chip,#mStatus,#dev a{color:var(--gold)}
+#dev button{border-radius:32px}
+#dev a{text-align:center;padding:10px}
+#originGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;text-align:center}
+#originGrid button{padding:4px;letter-spacing:0;min-width:0}
+</style>
+<details id="m1"><summary>Mathematical inspector · <span id="chip">1</span></summary>
+<div class="tools">
+<label>Exact integer<input type="text" inputmode="numeric" id="target" placeholder="59"></label>
+<button id="jump" class="run">Locate</button>
+<button id="returnN">Centre selection</button><button id="pin">Pin for comparison</button>
+<div class="wide" id="compare"></div>
+<button id="corridor">Explore 59 → 859</button><button id="clearLayers">Clear layers &amp; reset view</button>
+<label>Ordinary faces<select id="faces"><option value="*">All faces</option><option>A</option><option>B</option><option>C</option><option>D</option><option value="-">Hide dots</option></select></label>
+<label>Relationship layer<select id="layer"><option value="">Off</option><option value="all">All links</option><option value="fixed-slot">Fixed slot</option><option value="right-edge-offset">Right offset</option><option value="track">Both tracks</option><option value="prime">Prime neighbours &amp; tuples</option><option value="factor">Factors &amp; exponent</option></select></label>
+<label>Modular shading<select id="shadow"><option value="">Off</option><option value="on">Sieve &amp; glow</option><option value="heat">Divisor count</option></select></label>
+<label>Proven prime dots<select id="dim"><option value="">Bright</option><option value="on">Dim</option></select></label>
+<div class="wide status">Shading fades displayed multiples of 2, 3, 5, 7, 11 and 13 except the primes themselves. Divisor count uses stronger coral rings for more distinct small divisors. Mint halos mark survivors, including possible composites. Cyan and lilac lines follow fixed slots and right offsets. Gold links show prime neighbours or tuples. Coral marks factors or exponents. Links can overlap under compression. Tap a ring or choose a value below. Single-track views label only that track. Face and prime filters affect ordinary dots only.</div>
+<div id="facts" class="wide"></div><div id="links" class="wide"></div>
+<button id="originView">Local origin at selection</button><button id="closeOrigin">Hide local view</button>
+<div id="originNote" class="wide status"></div><div id="originGrid" class="wide"></div>
+<label>Mersenne exponent<input type="text" id="power" inputmode="numeric" maxlength="1024" placeholder="127"></label><button id="symbol">Inspect 2ᵖ − 1</button>
+<div id="symbolText" class="wide status"></div>
+<button id="copyN">Copy details</button><button id="exportN">Export JSON</button>
+<label class="wide">Canonical evidence · paste an exported record to check it<textarea id="record" rows="2" maxlength="524288" spellcheck="false"></textarea></label>
+<button id="restoreN">Verify &amp; locate</button><button id="downloadN">Save JSON file</button>
+<div class="wide status" id="mStatus" role="status"></div>
+</div></details>
+<details id="dev"><summary>Development controls</summary><div class="tools">
+<div class="wide" id="devState" role="status">M1 · Isolated inspector preview</div>
+<button class="wide run" id="continueDev">▷ Continue development</button>
+<button id="viewBuild">◉ View build</button><button id="testDev">✓ Test &amp; fix</button>
+<button id="faultDev">⚑ Report fault</button><button id="auditDev">◎ Audit &amp; status</button>
+<button id="researchDev">◇ Research</button><button id="designDev">⚙ Adjust design</button>
+<a href="https://github.com/sommnomna-pixel/Prime-pyramid/blob/m1-canonical-preparation/docs/MASTER_IMPLEMENTATION_PLAN.md">Master plan</a>
+<a href="https://github.com/sommnomna-pixel/Prime-pyramid/blob/m1-canonical-preparation/PRIME_PYRAMID_HANDOVER.md">Handover</a>
+</div></details>

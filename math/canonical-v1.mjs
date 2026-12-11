@@ -10,7 +10,7 @@ export function integerAtAddress(row,faceIndex,slot){if(typeof row!=='bigint'||t
 // One increasing radial scale for base rows, visited history and family overlays.
 let lensCache;
 export function deterministicPrime64(n){if(typeof n!=='bigint')throw new TypeError('Expected BigInt');if(n<2n)return false;if(n>18446744073709551615n)return null;for(let p of [2n,3n,5n,7n,11n,13n,17n,19n,23n,29n,31n,37n]){if(n===p)return true;if(n%p===0n)return false}let d=n-1n,s=0;while((d&1n)===0n){d>>=1n;s++}for(let a of [2n,325n,9375n,28178n,450775n,9780504n,1795265022n]){a%=n;if(a===0n)continue;let x=modPowBig(a,d,n);if(x===1n||x===n-1n)continue;let pass=false;for(let j=1;j<s;j++){x=x*x%n;if(x===n-1n){pass=true;break}}if(!pass)return false}return true}
-export function probablePrimeBigInt(n){n=parsePositiveInteger(n);if(n<2n)return false;const small=[2n,3n,5n,7n,11n,13n,17n,19n,23n,29n,31n,37n];for(const p of small){if(n===p)return true;if(n%p===0n)return false}let d=n-1n,s=0;while((d&1n)===0n){d>>=1n;s++}const bases=[2n,3n,5n,7n,11n,13n,17n,19n,23n,29n,31n,37n,41n,43n,47n,53n,59n,61n,67n,71n,73n,79n,83n,89n,97n,101n,103n,107n,109n,113n,127n,131n];for(let a of bases){a%=n;if(a===0n)continue;let x=modPowBig(a,d,n);if(x===1n||x===n-1n)continue;let pass=false;for(let r=1;r<s;r++){x=x*x%n;if(x===n-1n){pass=true;break}}if(!pass)return false}return true}export function modPowBig(a,e,m){let z=1n;a%=m;while(e){if(e&1n)z=z*a%m;a=a*a%m;e>>=1n}return z}
+export function probablePrimeBigInt(n){n=parsePositiveInteger(n);if(n<2n)return false;const small=[2n,3n,5n,7n,11n,13n,17n,19n,23n,29n,31n,37n];for(const p of small){if(n===p)return true;if(n%p===0n)return false}let d=n-1n,s=0;while((d&1n)===0n){d>>=1n;s++}const bases=[2n,3n,5n,7n,11n,13n,17n,19n,23n,29n,31n,37n,41n,43n,47n,53n,59n,61n,67n,71n,73n,79n,83n,89n,97n,101n,103n,107n,109n,113n,127n,131n];for(let a of bases){a%=n;if(a===0n)continue;let x=modPowBig(a,d,n);if(x===1n||x===n-1n)continue;let pass=false;for(let r=1;r<s;r++){x=x*x%n;if(x===n-1n){pass=true;break}}if(!pass)return false}return true}export function modPowBig(a,e,m){if(typeof a!=="bigint"||typeof e!=="bigint"||typeof m!=="bigint"||m<1n||e<0n)throw RangeError("Invalid modular power");let z=1n%m;a=(a%m+m)%m;while(e){if(e&1n)z=z*a%m;a=a*a%m;e>>=1n}return z}
 export function address(value){const a=addressBigInt(parsePositiveInteger(value));return Object.freeze({...a,schema:ADDRESS_SCHEMA,faceName:FACE_NAMES[a.face]})}
 export function tierBounds(tier){const t=parsePositiveInteger(tier);return {tier:t,first:2n*(t-1n)*t+1n,last:2n*t*(t+1n),count:4n*t}}
 export function serializeAddress(value){const a=address(value);return {schema:a.schema,n:String(a.n),face:a.face,row:String(a.row),slot:String(a.slot),tier:String(a.tier)}}
@@ -30,3 +30,20 @@ export function compactInteger(value,maxDigits=24){const s=String(parsePositiveI
 export function sieve(limit){if(!Number.isSafeInteger(limit)||limit<0||limit>10000000)throw new RangeError('sieve limit 0..10,000,000');const flags=new Uint8Array(limit+1);flags.fill(1,2);for(let p=2;p*p<=limit;p++)if(flags[p])for(let n=p*p;n<=limit;n+=p)flags[n]=0;return flags}
 export function segmentedPrimes(start,end){if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<start||end>1e12||end-start+1>1000000)throw new RangeError('segment bounds: 0..10^12, max width 1,000,000');const flags=new Uint8Array(end-start+1);flags.fill(1);const root=Math.floor(Math.sqrt(end)),base=sieve(root);for(let p=2;p<=root;p++)if(base[p])for(let n=Math.max(p*p,Math.ceil(start/p)*p);n<=end;n+=p)flags[n-start]=0;const primes=[];for(let n=Math.max(2,start);n<=end;n++)if(flags[n-start])primes.push(n);return primes}
 export function inspectInteger(value,options={}){const a=address(value);return {address:a,classification:classify(a.n,options),modularSignature:modularSignature(a.n),wheel6:wheelCandidate(a.n,6),wheel30:wheelCandidate(a.n,30),tracks:trackIdentity(a.n),mersenneExponent:mersenneExponent(a.n)}}
+
+// Exact notation survives even when materializing the integer is impractical.
+export function mersenneSymbol(exponent){
+  const p=parsePositiveInteger(exponent);
+  return {kind:'mersenne',exponent:p,expression:'2^'+p+' − 1',bits:p,face:p===1n?0:2};
+}
+
+// An alternate audience-facing origin is a view transform only. Never serialize
+// the local slots as canonical coordinates or substitute them in a proof.
+export function offsetView(origin,tiers=3){
+  const start=parsePositiveInteger(origin);
+  if(!Number.isSafeInteger(tiers)||tiers<1||tiers>16)throw RangeError('Expected 1 to 16 local tiers');
+  const result=[];
+  for(let k=1n;k<=2n*BigInt(tiers*(tiers+1));k++)
+    result.push({local:address(k),canonical:address(start+k-1n)});
+  return result;
+}
