@@ -1,0 +1,36 @@
+<style>
+#routeToggle{position:absolute;z-index:3;bottom:74px;left:12px;min-height:38px;max-width:92%;background:#07242be8;touch-action:manipulation}
+#paths .tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+#paths .tools>*{min-width:0;overflow-wrap:anywhere}
+#paths input,#paths select{width:100%;min-width:0;font-size:16px}
+#pathRead,#pathInfo{white-space:pre-wrap;color:#bdf8ea;line-height:1.6}
+#pathChip{color:var(--gold)}
+#pathHits{display:flex;flex-wrap:wrap;gap:6px}
+@media(max-height:500px){#routeToggle{left:auto;right:9px;bottom:72px}}
+</style>
+<details id="paths"><summary>Follow a path · <span id="pathChip">Start at selection</span></summary>
+<div class="tools">
+<label>Path rule<select id="pathMode"><option value="fixed">Fixed slot</option><option value="right">Right offset</option><option value="wrap">Four-face spiral</option><option value="zigzag">Alternating slot</option><option value="prime">All integers</option><option value="twin">Twins +2</option><option value="026">Triplet +2 +6</option><option value="046">Triplet +4 +6</option><option value="mersenne">2ᵖ − 1</option><option value="plus">2ᵖ + 1</option></select></label>
+<label>Family exponent p<input id="pathP" type="text" inputmode="numeric" value="2"></label>
+<button id="newPath" class="run">New from selection</button><button id="demoPath">59 → 859 and beyond</button>
+<button id="runPath">Start / resume</button><button id="stopPath" class="stop">Pause path</button>
+<button id="onePath">One step</button><button id="centerPath">Follow current point</button>
+<label class="wide">Step interval <output id="delayText">220 ms</output><input id="pathDelay" type="range" min="80" max="1000" step="20" value="220"></label>
+<div class="wide" id="pathRead"></div>
+<div class="wide status" role="status" id="pathMessage"></div>
+<div class="wide" id="pathHits"></div>
+<div class="wide status">Choose New to apply a rule. Family modes use p instead of the selection and advance every exponent through 4096. Tuple modes test offsets from each fixed-slot value. Gold marks exact hits, teal excludes a hit and violet means unresolved. Path counts cover visited positions only. The last 64 positions are drawn. Tap to inspect without stopping. Stop pauses both navigation modes. Restored counts start fresh.</div>
+<button id="saveCursor">Copy checkpoint</button><button id="loadCursor">Restore paused</button>
+<textarea class="wide" id="cursorText" aria-label="Path checkpoint JSON" rows="2" maxlength="4096"></textarea>
+</div></details>
+<details id="proofs"><summary>Prime evidence &amp; Mersenne frontier</summary>
+<div class="tools">
+<label class="wide">GIMPS catalogue snapshot · 30 Nov 2026<select id="knownP"></select></label>
+<label class="wide">Exponent<input id="proofP" type="text" value="127" inputmode="numeric"></label>
+<button id="showM">Show address</button><button id="nextM">Next prime exponent</button>
+<button id="proveM">Lucas–Lehmer ≤ 4096</button><button id="proveN">Pratt for selection ≤ 1M</button>
+<div id="pathInfo" class="wide" role="status"></div>
+<textarea id="proofText" class="wide" aria-label="Proof JSON" maxlength="65536" rows="4"></textarea>
+<button id="verifyProof" class="wide">Verify pasted record</button>
+<div class="wide status">Large Mersenne addresses remain symbolic. A prime exponent alone cannot establish primality. Lucas–Lehmer compares two reductions on this device. Independent verification and novelty checks remain separate.</div>
+</div></details>
